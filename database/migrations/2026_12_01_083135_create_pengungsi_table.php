@@ -33,9 +33,7 @@ return new class extends Migration
             $table->string('kecamatan_asal', 100);
 
             $table->enum('kelompok_rentan', [
-                'bayi',
                 'balita',
-                'anak',
                 'ibu_hamil',
                 'lansia'
             ]);

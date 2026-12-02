@@ -27,7 +27,7 @@ return new class extends Migration
 
             $table->enum('role', [
                 'publik',
-                'relawan',
+                'admin_posko',
                 'super_admin'
             ])->default('publik')->after('password');
 
