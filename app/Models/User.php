@@ -80,4 +80,9 @@ class User extends Authenticatable
     {
         return $this->role === 'admin_posko';
     }
+
+    public function belongsToPosko(?int $id_posko): bool
+    {
+        return $id_posko !== null && (int) $this->$id_posko === (int) $id_posko;
+    }
 }
