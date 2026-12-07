@@ -15,7 +15,7 @@ class PengungsiController extends Controller
     {
         Gate::authorize('viewAny', Pengungsi::class);
 
-        // Otomatis hanya mengambil pengungsi di posko milik user yang login
+        // Otomatis tersaring berdasarkan id_posko petugas yang login via PoskoScope
         $daftarPengungsi = Pengungsi::latest('tanggal_masuk')->paginate(15);
 
         return view('posko.pengungsi.index', compact('daftarPengungsi'));
@@ -26,14 +26,13 @@ class PengungsiController extends Controller
         Gate::authorize('create', Pengungsi::class);
 
         $validated = $request->validate([
-            'nik' => ['nullable', 'digits:16'],
+            'nik' => ['required', 'digits:16'],
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'jenis_kelamin' => ['required', 'in:laki_laki,perempuan'],
             'usia' => ['required', 'integer', 'min:0', 'max:130'],
             'desa_asal' => ['required', 'string', 'max:100'],
             'kecamatan_asal' => ['required', 'string', 'max:100'],
-            'kelompok_rentan' => ['required', 'in:tidak_ada,balita,lansia,ibu_hamil,disabilitas'],
-            'kondisi_kesehatan' => ['nullable', 'string'],
+            'kelompok_rentan' => ['required', 'in:balita,ibu_hamil,lansia'],
             'kebutuhan_khusus' => ['nullable', 'string'],
             'tanggal_masuk' => ['required', 'date'],
         ]);
@@ -42,7 +41,7 @@ class PengungsiController extends Controller
         Pengungsi::create([
             ...$validated,
             'recorded_by' => $request->user()->id,
-            'status_pengungsi' => 'mengungsi',
+            'status_pengungsi' => 'terdaftar',
         ]);
 
         return back()->with('status', 'Data pengungsi berhasil ditambahkan ke posko Anda.');
@@ -56,10 +55,9 @@ class PengungsiController extends Controller
         $validated = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'usia' => ['required', 'integer', 'min:0', 'max:130'],
-            'kelompok_rentan' => ['required', 'in:tidak_ada,balita,lansia,ibu_hamil,disabilitas'],
-            'kondisi_kesehatan' => ['nullable', 'string'],
+            'kelompok_rentan' => ['required', 'in:balita,ibu_hamil,lansia'],
             'kebutuhan_khusus' => ['nullable', 'string'],
-            'status_pengungsi' => ['required', 'in:mengungsi,pulang,dirujuk'],
+            'status_pengungsi' => ['required', 'in:terdaftar,pindah_posko,kembali,selesai'],
             'tanggal_keluar' => ['nullable', 'date'],
         ]);
 

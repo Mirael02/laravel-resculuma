@@ -31,6 +31,17 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
 
+            // Tolak login jika bukan peran petugas internal
+            if (! in_array($user->role, ['super_admin', 'admin_posko'], true)) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Akses login hanya diperuntukkan bagi petugas BPBD dan Admin Posko.',
+                ])->onlyInput('email');
+            }
+
             // Tolak login jika akun dinonaktifkan
             if (! $user->is_active) {
                 Auth::logout();
@@ -47,7 +58,6 @@ class LoginController extends Controller
             return match ($user->role) {
                 'super_admin' => redirect()->intended(route('admin.dashboard')),
                 'admin_posko' => redirect()->intended(route('posko.dashboard')),
-                default => redirect()->intended(route('home')),
             };
         }
 

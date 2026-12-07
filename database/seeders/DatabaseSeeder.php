@@ -31,17 +31,6 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ]);
 
-            // Akun Publik / Warga Relawan
-            $userPublik = User::create([
-                'id_posko' => null,
-                'nama' => 'Rizky Pratama',
-                'email' => 'warga@resculuma.id',
-                'nomor_telepon' => '085700112233',
-                'password' => 'password123',
-                'role' => 'publik',
-                'is_active' => true,
-            ]);
-
             // 2. Data Bencana Aktif (Gunung Semeru)
             $bencanaSemeru = Bencana::create([
                 'nama_bencana' => 'Erupsi & Awan Panas Guguran Gunung Semeru',
