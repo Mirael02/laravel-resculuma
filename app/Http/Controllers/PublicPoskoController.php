@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Posko;
-use Illuminate\\View\\View;
+use App\Models\Posko;
+use Illuminate\View\View;
 
 class PublicPoskoController extends Controller
 {
