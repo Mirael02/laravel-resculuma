@@ -54,6 +54,7 @@ class StokController extends Controller
             ->get();
 
         $riwayatTransaksi = LogistikTransaction::with(['item', 'pencatat'])
+            ->where('id_posko', $idPosko)
             ->latest('tanggal_transaksi')
             ->latest('id')
             ->paginate(10);
