@@ -27,6 +27,10 @@
         <p class="mt-4 text-sm text-slate-600">Akses panel operasional posko berhasil diverifikasi.</p>
 
         <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{{ route('posko.pengungsi.index') }}"
+                class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition">
+                Kelola Data Pengungsi
+            </a>
             <a href="{{ route('posko.stok.index') }}"
                 class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-lg transition">
                 Kelola Inventaris & Transaksi Logistik
