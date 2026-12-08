@@ -1,25 +1,33 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Pengungsi — RescuLuma</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+
 <body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
     <div class="max-w-7xl mx-auto space-y-6">
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+            class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-1 rounded">Admin Posko</span>
-                    <a href="{{ route('posko.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">&larr; Dashboard Posko</a>
+                    <span
+                        class="text-xs font-semibold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-1 rounded">Admin
+                        Posko</span>
+                    <a href="{{ route('posko.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">&larr;
+                        Dashboard Posko</a>
                 </div>
                 <h1 class="text-xl font-bold mt-2">Manajemen Data Pengungsi</h1>
-                <p class="text-sm text-slate-500">{{ auth()->user()->posko?->nama_posko ?? 'Posko Belum Ditugaskan' }} — pencatatan dan pemutakhiran data pengungsi di Posko Anda.</p>
+                <p class="text-sm text-slate-500">{{ auth()->user()->posko?->nama_posko ?? 'Posko Belum Ditugaskan' }} —
+                    pencatatan dan pemutakhiran data pengungsi di Posko Anda.</p>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">Logout</button>
+                <button type="submit"
+                    class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">Logout</button>
             </form>
         </div>
 
@@ -39,27 +47,45 @@
         @endif
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Pengungsi Aktif</p><p class="text-2xl font-bold">{{ $statistik['total'] }}</p></div>
-            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Balita</p><p class="text-2xl font-bold">{{ $statistik['balita'] }}</p></div>
-            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Lansia</p><p class="text-2xl font-bold">{{ $statistik['lansia'] }}</p></div>
-            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Kondisi Lain</p><p class="text-2xl font-bold">{{ $statistik['kondisi_lain'] }}</p></div>
+            <div class="bg-white p-4 rounded-xl border">
+                <p class="text-xs text-slate-500">Pengungsi Aktif</p>
+                <p class="text-2xl font-bold">{{ $statistik['total'] }}</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border">
+                <p class="text-xs text-slate-500">Balita</p>
+                <p class="text-2xl font-bold">{{ $statistik['balita'] }}</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border">
+                <p class="text-xs text-slate-500">Lansia</p>
+                <p class="text-2xl font-bold">{{ $statistik['lansia'] }}</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border">
+                <p class="text-xs text-slate-500">Kondisi Lain</p>
+                <p class="text-2xl font-bold">{{ $statistik['kondisi_lain'] }}</p>
+            </div>
         </div>
 
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h2 class="text-base font-bold mb-4">Tambah Data Pengungsi</h2>
-            <form method="POST" action="{{ route('posko.pengungsi.store') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <form method="POST" action="{{ route('posko.pengungsi.store') }}"
+                class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 @csrf
                 <div>
                     <label for="nik" class="block text-xs font-semibold text-slate-700 mb-1">NIK *</label>
-                    <input id="nik" name="nik" value="{{ old('nik') }}" inputmode="numeric" maxlength="16" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <input id="nik" name="nik" value="{{ old('nik') }}" inputmode="numeric" maxlength="16" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
-                    <label for="nama_lengkap" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-                    <input id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <label for="nama_lengkap" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap
+                        *</label>
+                    <input id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required
+                        maxlength="255" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
-                    <label for="jenis_kelamin" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin *</label>
-                    <select id="jenis_kelamin" name="jenis_kelamin" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <label for="jenis_kelamin" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin
+                        *</label>
+                    <select id="jenis_kelamin" name="jenis_kelamin" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
                         <option value="">— Pilih —</option>
                         <option value="laki_laki" @selected(old('jenis_kelamin') === 'laki_laki')>Laki-laki</option>
                         <option value="perempuan" @selected(old('jenis_kelamin') === 'perempuan')>Perempuan</option>
@@ -67,44 +93,60 @@
                 </div>
                 <div>
                     <label for="usia" class="block text-xs font-semibold text-slate-700 mb-1">Usia (tahun) *</label>
-                    <input id="usia" type="number" name="usia" min="0" max="130" value="{{ old('usia') }}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <input id="usia" type="number" name="usia" min="0" max="130" value="{{ old('usia') }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label for="desa_asal" class="block text-xs font-semibold text-slate-700 mb-1">Desa Asal *</label>
-                    <input id="desa_asal" name="desa_asal" value="{{ old('desa_asal') }}" maxlength="100" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <input id="desa_asal" name="desa_asal" value="{{ old('desa_asal') }}" maxlength="100" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
-                    <label for="kecamatan_asal" class="block text-xs font-semibold text-slate-700 mb-1">Kecamatan Asal *</label>
-                    <input id="kecamatan_asal" name="kecamatan_asal" value="{{ old('kecamatan_asal') }}" maxlength="100" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <label for="kecamatan_asal" class="block text-xs font-semibold text-slate-700 mb-1">Kecamatan Asal
+                        *</label>
+                    <input id="kecamatan_asal" name="kecamatan_asal" value="{{ old('kecamatan_asal') }}" maxlength="100"
+                        required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div class="md:col-span-2">
                     <p class="block text-xs font-semibold text-slate-700 mb-2">Validasi Kondisi Rentan</p>
-                    <p class="text-xs text-slate-500 mb-2">Balita (usia di bawah 5 tahun) dan lansia (usia 60 tahun ke atas) ditentukan otomatis dari usia.</p>
+                    <p class="text-xs text-slate-500 mb-2">Balita (usia di bawah 5 tahun) dan lansia (usia 60 tahun ke
+                        atas) ditentukan otomatis dari usia.</p>
                     <div class="flex flex-wrap gap-4 text-sm">
                         @foreach (['ibu_hamil' => 'Ibu hamil', 'ibu_menyusui' => 'Ibu menyusui', 'disabilitas' => 'Penyandang disabilitas'] as $value => $label)
-                            <label class="inline-flex items-center gap-2"><input type="checkbox" name="kondisi[]" value="{{ $value }}" @checked(in_array($value, old('kondisi', [])))> {{ $label }}</label>
+                            <label class="inline-flex items-center gap-2"><input type="checkbox" name="kondisi[]"
+                                    value="{{ $value }}" @checked(in_array($value, old('kondisi', [])))>
+                                {{ $label }}</label>
                         @endforeach
                     </div>
                 </div>
                 <div>
-                    <label for="tanggal_masuk" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Masuk *</label>
-                    <input id="tanggal_masuk" type="date" name="tanggal_masuk" value="{{ old('tanggal_masuk', now()->toDateString()) }}" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <label for="tanggal_masuk" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Masuk
+                        *</label>
+                    <input id="tanggal_masuk" type="date" name="tanggal_masuk"
+                        value="{{ old('tanggal_masuk', now()->toDateString()) }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div class="md:col-span-3">
-                    <label for="kebutuhan_khusus" class="block text-xs font-semibold text-slate-700 mb-1">Kebutuhan Khusus</label>
-                    <textarea id="kebutuhan_khusus" name="kebutuhan_khusus" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('kebutuhan_khusus') }}</textarea>
+                    <label for="kebutuhan_khusus" class="block text-xs font-semibold text-slate-700 mb-1">Kebutuhan
+                        Khusus</label>
+                    <textarea id="kebutuhan_khusus" name="kebutuhan_khusus" rows="2"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('kebutuhan_khusus') }}</textarea>
                 </div>
                 <div class="md:col-span-3 flex justify-end pt-2 border-t border-slate-100">
-                    <button type="submit" class="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm rounded-lg transition">Simpan Data Pengungsi</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm rounded-lg transition">Simpan
+                        Data Pengungsi</button>
                 </div>
             </form>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div
+                class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold">Daftar Pengungsi</h2>
-                    <p class="text-xs text-slate-500 mt-1">Data yang ditampilkan hanya milik Posko tempat akun Anda ditugaskan.</p>
+                    <p class="text-xs text-slate-500 mt-1">Data yang ditampilkan hanya milik Posko tempat akun Anda
+                        ditugaskan.</p>
                 </div>
                 <span class="text-sm text-slate-500">Total pada halaman ini: {{ $daftarPengungsi->count() }}</span>
             </div>
@@ -127,50 +169,77 @@
                                 <td class="py-3.5 px-4 min-w-48">
                                     <p class="font-semibold" data-field="nama_lengkap">{{ $pengungsi->nama_lengkap }}</p>
                                     <p class="text-xs text-slate-500">NIK: {{ $pengungsi->nik }}</p>
-                                    <p class="text-xs text-slate-500">{{ ucfirst(str_replace('_', '-', $pengungsi->jenis_kelamin)) }} · {{ $pengungsi->usia }} tahun</p>
+                                    <p class="text-xs text-slate-500">
+                                        {{ ucfirst(str_replace('_', '-', $pengungsi->jenis_kelamin)) }} ·
+                                        {{ $pengungsi->usia }} tahun</p>
                                 </td>
                                 <td class="py-3.5 px-4">{{ $pengungsi->desa_asal }}, {{ $pengungsi->kecamatan_asal }}</td>
-                                <td class="py-3.5 px-4" data-field="kelompok_rentan">{{ $pengungsi->kelompokRentan->pluck('nama')->join(', ') ?: 'Tidak ada' }}</td>
-                                <td class="py-3.5 px-4 whitespace-nowrap" data-field="tanggal_masuk">{{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</td>
-                                <td class="py-3.5 px-4" data-field="status_pengungsi">{{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
+                                <td class="py-3.5 px-4" data-field="kelompok_rentan">
+                                    {{ $pengungsi->kelompokRentan->pluck('nama')->join(', ') ?: 'Tidak ada' }}</td>
+                                <td class="py-3.5 px-4 whitespace-nowrap" data-field="tanggal_masuk">
+                                    {{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</td>
+                                <td class="py-3.5 px-4" data-field="status_pengungsi">
+                                    {{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
                                 <td class="py-3.5 px-4 min-w-72">
-                                    <form method="POST" action="{{ route('posko.pengungsi.update', $pengungsi) }}" class="space-y-2" data-async-update>
+                                    <form method="POST" action="{{ route('posko.pengungsi.update', $pengungsi) }}"
+                                        class="space-y-2" data-async-update>
                                         @csrf
                                         @method('PUT')
-                                        <input type="text" name="nama_lengkap" value="{{ $pengungsi->nama_lengkap }}" required maxlength="255" aria-label="Nama lengkap" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                                        <input type="text" name="nama_lengkap" value="{{ $pengungsi->nama_lengkap }}"
+                                            required maxlength="255" aria-label="Nama lengkap"
+                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
                                         <div class="grid grid-cols-2 gap-2">
-                                            <input type="number" name="usia" value="{{ $pengungsi->usia }}" min="0" max="130" required aria-label="Usia" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                                            <input type="number" name="usia" value="{{ $pengungsi->usia }}" min="0"
+                                                max="130" required aria-label="Usia"
+                                                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
                                             <div class="col-span-2 rounded border p-2">
                                                 <p class="text-xs font-semibold mb-1">Validasi kondisi</p>
-                                                <p class="text-[11px] text-slate-500 mb-1">Balita/lansia otomatis berdasarkan usia.</p>
+                                                <p class="text-[11px] text-slate-500 mb-1">Balita/lansia otomatis
+                                                    berdasarkan usia.</p>
                                                 @foreach (['ibu_hamil' => 'Ibu hamil', 'ibu_menyusui' => 'Ibu menyusui', 'disabilitas' => 'Disabilitas'] as $value => $label)
-                                                    <label class="mr-2 text-xs"><input type="checkbox" name="kondisi[]" value="{{ $value }}" @checked($pengungsi->kelompokRentan->contains('kode', $value))> {{ $label }}</label>
+                                                    <label class="mr-2 text-xs"><input type="checkbox" name="kondisi[]"
+                                                            value="{{ $value }}"
+                                                            @checked($pengungsi->kelompokRentan->contains('kode', $value))>
+                                                        {{ $label }}</label>
                                                 @endforeach
                                             </div>
                                         </div>
-                                        <textarea name="kebutuhan_khusus" rows="2" aria-label="Kebutuhan khusus" placeholder="Kebutuhan khusus" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">{{ $pengungsi->kebutuhan_khusus }}</textarea>
+                                        <textarea name="kebutuhan_khusus" rows="2" aria-label="Kebutuhan khusus"
+                                            placeholder="Kebutuhan khusus"
+                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">{{ $pengungsi->kebutuhan_khusus }}</textarea>
                                         <label class="block text-xs text-slate-600">Tanggal masuk
-                                            <input type="date" name="tanggal_masuk" value="{{ $pengungsi->tanggal_masuk?->format('Y-m-d') }}" required aria-label="Tanggal masuk" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                                            <input type="date" name="tanggal_masuk"
+                                                value="{{ $pengungsi->tanggal_masuk?->format('Y-m-d') }}" required
+                                                aria-label="Tanggal masuk"
+                                                class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
                                         </label>
-                                        <select name="status_pengungsi" required aria-label="Status pengungsi" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+                                        <select name="status_pengungsi" required aria-label="Status pengungsi"
+                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
                                             @foreach (['terdaftar' => 'Terdaftar', 'kembali' => 'Kembali', 'selesai' => 'Selesai'] as $value => $label)
-                                                <option value="{{ $value }}" @selected($pengungsi->status_pengungsi === $value)>{{ $label }}</option>
+                                                <option value="{{ $value }}" @selected($pengungsi->status_pengungsi === $value)>
+                                                    {{ $label }}</option>
                                             @endforeach
                                         </select>
-                                        <input type="date" name="tanggal_keluar" value="{{ $pengungsi->tanggal_keluar?->format('Y-m-d') }}" aria-label="Tanggal keluar" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                        <button type="submit" class="w-full px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg">Simpan Perubahan</button>
+                                        <button type="submit"
+                                            class="w-full px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg">Simpan
+                                            Perubahan</button>
                                     </form>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <form method="POST" action="{{ route('posko.pengungsi.destroy', $pengungsi) }}" onsubmit="return confirm('Hapus data pengungsi ini?')">
+                                    <form method="POST" action="{{ route('posko.pengungsi.destroy', $pengungsi) }}"
+                                        onsubmit="return confirm('Hapus data pengungsi ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg">Hapus</button>
+                                        <button type="submit"
+                                            class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="py-8 px-4 text-center text-slate-500">Belum ada data pengungsi pada Posko ini.</td></tr>
+                            <tr>
+                                <td colspan="7" class="py-8 px-4 text-center text-slate-500">Belum ada data pengungsi pada
+                                    Posko ini.</td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -260,4 +329,5 @@
     </script>
 
 </body>
+
 </html>
