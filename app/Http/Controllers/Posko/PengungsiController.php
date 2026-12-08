@@ -67,6 +67,21 @@ class PengungsiController extends Controller
         $pengungsi->update($validated);
         app(LogistikStockService::class)->sinkronkanSemuaStokPosko((int) $pengungsi->id_posko);
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Data pengungsi berhasil diperbarui.',
+                'pengungsi' => [
+                    'id' => $pengungsi->id,
+                    'nama_lengkap' => $pengungsi->nama_lengkap,
+                    'usia' => $pengungsi->usia,
+                    'kelompok_rentan' => $pengungsi->kelompok_rentan,
+                    'kebutuhan_khusus' => $pengungsi->kebutuhan_khusus,
+                    'status_pengungsi' => $pengungsi->status_pengungsi,
+                    'tanggal_keluar' => $pengungsi->tanggal_keluar?->format('Y-m-d'),
+                ],
+            ]);
+        }
+
         return back()->with('status', 'Data pengungsi berhasil diperbarui.');
     }
 
