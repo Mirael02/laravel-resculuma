@@ -16,9 +16,7 @@ use App\Http\Controllers\Posko\RequestLogistikController as PoskoRequestLogistik
 use Illuminate\Support\Facades\Route;
 
 // Halaman & Layanan Publik (Tanpa Login)
-Route::get('/', function () {
-    return view('public.index');
-})->name('home');
+Route::get('/', [PublicPoskoController::class, 'index'])->name('home');
 
 // Rute Autentikasi & Pemulihan Kata Sandi Petugas
 Route::middleware('guest')->group(function () {
