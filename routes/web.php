@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\PetugasController;
+use App\Http\Controllers\Admin\PoskoController as AdminPoskoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Posko\PengajuanPoskoController;
 use App\Http\Controllers\Posko\PengungsiController;
 use App\Http\Controllers\Posko\StokController;
 use App\Http\Controllers\Admin\KategoriLogistikController;
@@ -43,6 +45,11 @@ Route::middleware(['auth', 'role:super_admin'])
             return view('admin.dashboard');
         })->name('dashboard');
 
+        // Manajemen Posko dan verifikasi pengajuan
+        Route::get('/posko', [AdminPoskoController::class, 'index'])->name('posko.index');
+        Route::patch('/posko/{posko}/setujui', [AdminPoskoController::class, 'setujui'])->name('posko.setujui');
+        Route::patch('/posko/{posko}/tolak', [AdminPoskoController::class, 'tolak'])->name('posko.tolak');
+
         // Manajemen Akun Petugas (Admin Posko)
         Route::get('/petugas', [PetugasController::class, 'index'])->name('petugas.index');
         Route::post('/petugas', [PetugasController::class, 'store'])->name('petugas.store');
@@ -70,17 +77,24 @@ Route::middleware(['auth', 'role:admin_posko'])
             return view('posko.dashboard');
         })->name('dashboard');
 
-        Route::resource('stok', StokController::class)->except(['show']);
-        Route::post('/stok/transaksi/masuk', [TransaksiLogistikController::class, 'storeInbound'])
-            ->name('stok.inbound');
-        Route::post('/stok/transaksi/keluar', [TransaksiLogistikController::class, 'storeOutbound'])
-            ->name('stok.outbound');
-        Route::resource('pengungsi', PengungsiController::class)->except(['show']);
+        // Pengajuan hanya untuk akun Admin Posko yang belum memiliki penugasan
+        Route::get('/pengajuan', [PengajuanPoskoController::class, 'create'])->name('pengajuan.create');
+        Route::post('/pengajuan', [PengajuanPoskoController::class, 'store'])->name('pengajuan.store');
 
-        Route::get('/request-logistik', [PoskoRequestLogistikController::class, 'index'])
-            ->name('request-logistik.index');
-        Route::post('/request-logistik', [PoskoRequestLogistikController::class, 'store'])
-            ->name('request-logistik.store');
-        Route::patch('/request-logistik/{logistikRequest}/terima', [PoskoRequestLogistikController::class, 'terima'])
-            ->name('request-logistik.terima');
+        // Operasional hanya dapat diakses setelah akun terhubung dengan Posko
+        Route::middleware('posko.assigned')->group(function () {
+            Route::resource('stok', StokController::class)->except(['show']);
+            Route::post('/stok/transaksi/masuk', [TransaksiLogistikController::class, 'storeInbound'])
+                ->name('stok.inbound');
+            Route::post('/stok/transaksi/keluar', [TransaksiLogistikController::class, 'storeOutbound'])
+                ->name('stok.outbound');
+            Route::resource('pengungsi', PengungsiController::class)->except(['show']);
+
+            Route::get('/request-logistik', [PoskoRequestLogistikController::class, 'index'])
+                ->name('request-logistik.index');
+            Route::post('/request-logistik', [PoskoRequestLogistikController::class, 'store'])
+                ->name('request-logistik.store');
+            Route::patch('/request-logistik/{logistikRequest}/terima', [PoskoRequestLogistikController::class, 'terima'])
+                ->name('request-logistik.terima');
+        });
     });
