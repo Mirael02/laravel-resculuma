@@ -122,7 +122,7 @@ class ManajemenPoskoTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('posko.pengungsi.index'))
-            ->assertRedirect(route('posko.pengajuan.create'));
+            ->assertForbidden();
 
         $this->actingAs($admin)
             ->post(route('posko.pengungsi.store'), [])
