@@ -38,6 +38,13 @@
             </div>
         @endif
 
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Pengungsi Aktif</p><p class="text-2xl font-bold">{{ $statistik['total'] }}</p></div>
+            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Balita</p><p class="text-2xl font-bold">{{ $statistik['balita'] }}</p></div>
+            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Lansia</p><p class="text-2xl font-bold">{{ $statistik['lansia'] }}</p></div>
+            <div class="bg-white p-4 rounded-xl border"><p class="text-xs text-slate-500">Kondisi Lain</p><p class="text-2xl font-bold">{{ $statistik['kondisi_lain'] }}</p></div>
+        </div>
+
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h2 class="text-base font-bold mb-4">Tambah Data Pengungsi</h2>
             <form method="POST" action="{{ route('posko.pengungsi.store') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -70,14 +77,14 @@
                     <label for="kecamatan_asal" class="block text-xs font-semibold text-slate-700 mb-1">Kecamatan Asal *</label>
                     <input id="kecamatan_asal" name="kecamatan_asal" value="{{ old('kecamatan_asal') }}" maxlength="100" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
-                <div>
-                    <label for="kelompok_rentan" class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
-                    <select id="kelompok_rentan" name="kelompok_rentan" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
-                        <option value="">— Pilih kategori —</option>
-                        <option value="balita" @selected(old('kelompok_rentan') === 'balita')>Balita</option>
-                        <option value="ibu_hamil" @selected(old('kelompok_rentan') === 'ibu_hamil')>Ibu Hamil</option>
-                        <option value="lansia" @selected(old('kelompok_rentan') === 'lansia')>Lansia</option>
-                    </select>
+                <div class="md:col-span-2">
+                    <p class="block text-xs font-semibold text-slate-700 mb-2">Validasi Kondisi Rentan</p>
+                    <p class="text-xs text-slate-500 mb-2">Balita (usia di bawah 5 tahun) dan lansia (usia 60 tahun ke atas) ditentukan otomatis dari usia.</p>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        @foreach (['ibu_hamil' => 'Ibu hamil', 'ibu_menyusui' => 'Ibu menyusui', 'disabilitas' => 'Penyandang disabilitas'] as $value => $label)
+                            <label class="inline-flex items-center gap-2"><input type="checkbox" name="kondisi[]" value="{{ $value }}" @checked(in_array($value, old('kondisi', [])))> {{ $label }}</label>
+                        @endforeach
+                    </div>
                 </div>
                 <div>
                     <label for="tanggal_masuk" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Masuk *</label>
@@ -123,7 +130,7 @@
                                     <p class="text-xs text-slate-500">{{ ucfirst(str_replace('_', '-', $pengungsi->jenis_kelamin)) }} · {{ $pengungsi->usia }} tahun</p>
                                 </td>
                                 <td class="py-3.5 px-4">{{ $pengungsi->desa_asal }}, {{ $pengungsi->kecamatan_asal }}</td>
-                                <td class="py-3.5 px-4" data-field="kelompok_rentan">{{ match ($pengungsi->kelompok_rentan) { 'balita' => 'Balita', 'ibu_hamil' => 'Ibu Hamil', 'lansia' => 'Lansia', default => $pengungsi->kelompok_rentan } }}</td>
+                                <td class="py-3.5 px-4" data-field="kelompok_rentan">{{ $pengungsi->kelompokRentan->pluck('nama')->join(', ') ?: 'Tidak ada' }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap" data-field="tanggal_masuk">{{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</td>
                                 <td class="py-3.5 px-4" data-field="status_pengungsi">{{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
                                 <td class="py-3.5 px-4 min-w-72">
@@ -133,18 +140,20 @@
                                         <input type="text" name="nama_lengkap" value="{{ $pengungsi->nama_lengkap }}" required maxlength="255" aria-label="Nama lengkap" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
                                         <div class="grid grid-cols-2 gap-2">
                                             <input type="number" name="usia" value="{{ $pengungsi->usia }}" min="0" max="130" required aria-label="Usia" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                            <select name="kelompok_rentan" required aria-label="Kategori" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                                                <option value="balita" @selected($pengungsi->kelompok_rentan === 'balita')>Balita</option>
-                                                <option value="ibu_hamil" @selected($pengungsi->kelompok_rentan === 'ibu_hamil')>Ibu Hamil</option>
-                                                <option value="lansia" @selected($pengungsi->kelompok_rentan === 'lansia')>Lansia</option>
-                                            </select>
+                                            <div class="col-span-2 rounded border p-2">
+                                                <p class="text-xs font-semibold mb-1">Validasi kondisi</p>
+                                                <p class="text-[11px] text-slate-500 mb-1">Balita/lansia otomatis berdasarkan usia.</p>
+                                                @foreach (['ibu_hamil' => 'Ibu hamil', 'ibu_menyusui' => 'Ibu menyusui', 'disabilitas' => 'Disabilitas'] as $value => $label)
+                                                    <label class="mr-2 text-xs"><input type="checkbox" name="kondisi[]" value="{{ $value }}" @checked($pengungsi->kelompokRentan->contains('kode', $value))> {{ $label }}</label>
+                                                @endforeach
+                                            </div>
                                         </div>
                                         <textarea name="kebutuhan_khusus" rows="2" aria-label="Kebutuhan khusus" placeholder="Kebutuhan khusus" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">{{ $pengungsi->kebutuhan_khusus }}</textarea>
                                         <label class="block text-xs text-slate-600">Tanggal masuk
                                             <input type="date" name="tanggal_masuk" value="{{ $pengungsi->tanggal_masuk?->format('Y-m-d') }}" required aria-label="Tanggal masuk" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
                                         </label>
                                         <select name="status_pengungsi" required aria-label="Status pengungsi" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                                            @foreach (['terdaftar' => 'Terdaftar', 'pindah_posko' => 'Pindah Posko', 'kembali' => 'Kembali', 'selesai' => 'Selesai'] as $value => $label)
+                                            @foreach (['terdaftar' => 'Terdaftar', 'kembali' => 'Kembali', 'selesai' => 'Selesai'] as $value => $label)
                                                 <option value="{{ $value }}" @selected($pengungsi->status_pengungsi === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
@@ -224,7 +233,7 @@
 
                             form.querySelector('[name="nama_lengkap"]').value = data.nama_lengkap;
                             form.querySelector('[name="usia"]').value = data.usia;
-                            form.querySelector('[name="kelompok_rentan"]').value = data.kelompok_rentan;
+                            form.querySelectorAll('[name="kondisi[]"]').forEach((input) => { input.checked = data.kelompok_rentan.includes(input.value); });
                             form.querySelector('[name="kebutuhan_khusus"]').value = data.kebutuhan_khusus || '';
                             form.querySelector('[name="status_pengungsi"]').value = data.status_pengungsi;
                             form.querySelector('[name="tanggal_masuk"]').value = data.tanggal_masuk || '';
