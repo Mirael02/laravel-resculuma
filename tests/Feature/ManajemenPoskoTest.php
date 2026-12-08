@@ -147,6 +147,51 @@ class ManajemenPoskoTest extends TestCase
             ->assertSee('Tambah Posko Resmi');
     }
 
+
+    public function test_peta_publik_hanya_menampilkan_posko_yang_disetujui(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $data = $this->dataPoskoResmi();
+
+        Posko::create(array_merge($data, [
+            'kode_posko' => 'PSK-PUBLIK-001',
+            'nama_posko' => 'Posko Publik Disetujui',
+            'diajukan_oleh' => null,
+            'verified_by' => $superAdmin->id,
+            'status_verifikasi' => 'disetujui',
+            'verified_at' => now(),
+            'catatan_verifikasi' => 'Dibuat untuk pengujian peta publik.',
+        ]));
+
+        Posko::create(array_merge($data, [
+            'kode_posko' => 'PSK-PUBLIK-002',
+            'nama_posko' => 'Posko Menunggu Verifikasi',
+            'diajukan_oleh' => null,
+            'verified_by' => null,
+            'status_verifikasi' => 'menunggu',
+            'status_operasional' => 'tidak_aktif',
+            'verified_at' => null,
+            'catatan_verifikasi' => null,
+        ]));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Peta Posko Terverifikasi')
+            ->assertSee('Posko Publik Disetujui')
+            ->assertSee('Aktif')
+            ->assertDontSee('Posko Menunggu Verifikasi');
+    }
+
+    public function test_peta_publik_dapat_diakses_tanpa_login(): void
+    {
+        auth()->logout();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Login Petugas')
+            ->assertSee('Daftar Posko');
+    }
+
     public function test_admin_posko_dapat_mengajukan_posko_dan_menunggu_persetujuan(): void
     {
         $admin = $this->adminBelumDitugaskan();
