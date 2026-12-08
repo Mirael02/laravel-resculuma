@@ -48,6 +48,11 @@ Route::middleware(['auth', 'role:super_admin'])
 
         // Manajemen Posko dan verifikasi pengajuan
         Route::get('/posko', [AdminPoskoController::class, 'index'])->name('posko.index');
+        Route::get('/posko/create', [AdminPoskoController::class, 'create'])->name('posko.create');
+        Route::post('/posko', [AdminPoskoController::class, 'store'])->name('posko.store');
+        Route::get('/posko/{posko}/edit', [AdminPoskoController::class, 'edit'])->name('posko.edit');
+        Route::put('/posko/{posko}', [AdminPoskoController::class, 'update'])->name('posko.update');
+        Route::delete('/posko/{posko}', [AdminPoskoController::class, 'destroy'])->name('posko.destroy');
         Route::patch('/posko/{posko}/setujui', [AdminPoskoController::class, 'setujui'])->name('posko.setujui');
         Route::patch('/posko/{posko}/tolak', [AdminPoskoController::class, 'tolak'])->name('posko.tolak');
         Route::patch('/posko/{posko}/status', [PoskoStatusController::class, 'update'])->name('posko.status');
