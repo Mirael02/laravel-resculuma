@@ -165,4 +165,39 @@ class LogistikTransactionTest extends TestCase
         $this->assertSame(23, $stok->jumlah_tersedia);
         $this->assertSame('aman', $stok->status_stok);
     }
+    public function test_admin_posko_hanya_melihat_riwayat_transaksi_milik_poskonya(): void
+    {
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $adminPronojiwo = User::where('email', 'pronojiwo@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+
+        LogistikTransaction::create([
+            'id_posko' => $adminCandipuro->id_posko,
+            'id_item_logistik' => $item->id,
+            'id_user' => $adminCandipuro->id,
+            'kode_transaksi' => 'TRX-CANDIPURO-PRIVATE',
+            'jenis_transaksi' => 'masuk',
+            'jumlah' => 5,
+            'sumber_atau_tujuan' => 'Gudang BPBD',
+            'tanggal_transaksi' => now(),
+        ]);
+
+        LogistikTransaction::create([
+            'id_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'id_user' => $adminPronojiwo->id,
+            'kode_transaksi' => 'TRX-PRONOJIWO-PRIVATE',
+            'jenis_transaksi' => 'masuk',
+            'jumlah' => 7,
+            'sumber_atau_tujuan' => 'Gudang BPBD',
+            'tanggal_transaksi' => now(),
+        ]);
+
+        $this->actingAs($adminCandipuro)
+            ->get(route('posko.stok.index'))
+            ->assertOk()
+            ->assertSee('TRX-CANDIPURO-PRIVATE')
+            ->assertDontSee('TRX-PRONOJIWO-PRIVATE');
+    }
+
 }
