@@ -59,4 +59,20 @@ class LogistikRequest extends Model
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
+
+    // Alias relasi untuk kompatibilitas dengan nama yang digunakan pada tampilan.
+    public function sumberPosko(): BelongsTo
+    {
+        return $this->poskoSumber();
+    }
+
+    public function pemohon(): BelongsTo
+    {
+        return $this->requester();
+    }
+
+    public function penyetuju(): BelongsTo
+    {
+        return $this->approver();
+    }
 }
