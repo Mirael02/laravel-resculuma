@@ -49,7 +49,8 @@ Route::middleware(['auth', 'role:super_admin'])
         // Manajemen Posko dan verifikasi pengajuan
         Route::get('/posko', [AdminPoskoController::class, 'index'])->name('posko.index');
         Route::patch('/posko/{posko}/setujui', [AdminPoskoController::class, 'setujui'])->name('posko.setujui');
-        Route::patch('/posko/{posko}/tolak', [AdminPoskoController::class, 'tolak'])->name('posko.tolak');\n        Route::patch('/posko/{posko}/status', [PoskoStatusController::class, 'update'])->name('posko.status');
+        Route::patch('/posko/{posko}/tolak', [AdminPoskoController::class, 'tolak'])->name('posko.tolak');
+        Route::patch('/posko/{posko}/status', [PoskoStatusController::class, 'update'])->name('posko.status');
 
         // Manajemen Akun Petugas (Admin Posko)
         Route::get('/petugas', [PetugasController::class, 'index'])->name('petugas.index');
@@ -83,7 +84,8 @@ Route::middleware(['auth', 'role:admin_posko'])
         Route::post('/pengajuan', [PengajuanPoskoController::class, 'store'])->name('pengajuan.store');
 
         // Operasional hanya dapat diakses setelah akun terhubung dengan Posko
-        Route::middleware('posko.assigned')->group(function () {\n            Route::patch('/status-operasional/{posko}', [PoskoStatusController::class, 'update'])->name('status-operasional');
+        Route::middleware('posko.assigned')->group(function () {
+            Route::patch('/status-operasional/{posko}', [PoskoStatusController::class, 'update'])->name('status-operasional');
             Route::resource('stok', StokController::class)->except(['show']);
             Route::post('/stok/transaksi/masuk', [TransaksiLogistikController::class, 'storeInbound'])
                 ->name('stok.inbound');
