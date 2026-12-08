@@ -95,7 +95,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script>
-        const poskoData = {{ Illuminate\\Support\\Js::from($poskos) }};
+        const poskoData = @js($poskos);
         const map = L.map('posko-map').setView([-2.5, 118], 5);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
