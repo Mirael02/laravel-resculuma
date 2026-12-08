@@ -21,7 +21,7 @@ class PetugasController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('nama', 'ilike', "%{$search}%")
                     ->orWhere('email', 'ilike', "%{$search}%")
-                    ->orWhere('no_telepon', 'ilike', "%{$search}%");
+                    ->orWhere('nomor_telepon', 'ilike', "%{$search}%");
             });
         }
 
@@ -53,7 +53,7 @@ class PetugasController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'no_telepon' => ['nullable', 'string', 'max:20'],
+            'nomor_telepon' => ['nullable', 'string', 'max:20'],
             'id_posko' => ['nullable', 'exists:posko,id'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'is_active' => ['nullable', 'boolean'],
@@ -70,7 +70,7 @@ class PetugasController extends Controller
         User::create([
             'nama' => $validated['nama'],
             'email' => $validated['email'],
-            'no_telepon' => $validated['no_telepon'] ?? null,
+            'nomor_telepon' => $validated['nomor_telepon'] ?? null,
             'id_posko' => $validated['id_posko'] ?? null,
             'password' => $validated['password'], // Otomatis di-hash oleh cast 'hashed' di User.php
             'role' => 'admin_posko',
