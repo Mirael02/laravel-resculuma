@@ -34,13 +34,17 @@ class PoskoController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($request, $posko, $pemohon) {
+        $validated = $request->validate([
+            'catatan_verifikasi' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        DB::transaction(function () use ($request, $posko, $pemohon, $validated) {
             $posko->update([
                 'status_verifikasi' => 'disetujui',
                 'status_operasional' => 'aktif',
                 'verified_by' => $request->user()->id,
                 'verified_at' => now(),
-                'catatan_verifikasi' => $request->input('catatan_verifikasi'),
+                'catatan_verifikasi' => $validated['catatan_verifikasi'] ?? null,
             ]);
 
             $pemohon->update(['id_posko' => $posko->id]);
