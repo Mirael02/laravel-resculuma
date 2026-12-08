@@ -9,7 +9,7 @@ class PublicPoskoController extends Controller
 {
     public function index(): View
     {
-        $poskos = Posko::query()
+        $poskos = Posko::withoutGlobalScope(PoskoScope::class)
             ->with('bencana:id,nama_bencana')
             ->where('status_verifikasi', 'disetujui')
             ->whereNotNull('latitude')
