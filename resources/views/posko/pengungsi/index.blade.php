@@ -23,9 +23,10 @@
             </form>
         </div>
 
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{{ session('status') }}</div>
-        @endif
+        <div id="pengungsi-status" role="status" aria-live="polite"
+            class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+            {{ session('status') }}
+        </div>
 
         @if ($errors->any())
             <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
@@ -115,18 +116,18 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($daftarPengungsi as $pengungsi)
-                            <tr class="align-top hover:bg-slate-50/70">
+                            <tr id="pengungsi-{{ $pengungsi->id }}" class="align-top hover:bg-slate-50/70">
                                 <td class="py-3.5 px-4 min-w-48">
-                                    <p class="font-semibold">{{ $pengungsi->nama_lengkap }}</p>
+                                    <p class="font-semibold" data-field="nama_lengkap">{{ $pengungsi->nama_lengkap }}</p>
                                     <p class="text-xs text-slate-500">NIK: {{ $pengungsi->nik }}</p>
                                     <p class="text-xs text-slate-500">{{ ucfirst(str_replace('_', '-', $pengungsi->jenis_kelamin)) }} · {{ $pengungsi->usia }} tahun</p>
                                 </td>
                                 <td class="py-3.5 px-4">{{ $pengungsi->desa_asal }}, {{ $pengungsi->kecamatan_asal }}</td>
-                                <td class="py-3.5 px-4">{{ match ($pengungsi->kelompok_rentan) { 'balita' => 'Balita', 'ibu_hamil' => 'Ibu Hamil', 'lansia' => 'Lansia', default => $pengungsi->kelompok_rentan } }}</td>
+                                <td class="py-3.5 px-4" data-field="kelompok_rentan">{{ match ($pengungsi->kelompok_rentan) { 'balita' => 'Balita', 'ibu_hamil' => 'Ibu Hamil', 'lansia' => 'Lansia', default => $pengungsi->kelompok_rentan } }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">{{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</td>
-                                <td class="py-3.5 px-4">{{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
+                                <td class="py-3.5 px-4" data-field="status_pengungsi">{{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
                                 <td class="py-3.5 px-4 min-w-72">
-                                    <form method="POST" action="{{ route('posko.pengungsi.update', $pengungsi) }}" class="space-y-2">
+                                    <form method="POST" action="{{ route('posko.pengungsi.update', $pengungsi) }}" class="space-y-2" data-async-update>
                                         @csrf
                                         @method('PUT')
                                         <input type="text" name="nama_lengkap" value="{{ $pengungsi->nama_lengkap }}" required maxlength="255" aria-label="Nama lengkap" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
@@ -167,5 +168,76 @@
             @endif
         </div>
     </div>
+
+    <script>
+        (() => {
+            const statusBox = document.getElementById('pengungsi-status');
+
+            document.querySelectorAll('form[data-async-update]').forEach((form) => {
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+
+                    const button = form.querySelector('button[type="submit"]');
+                    const originalText = button.textContent;
+                    button.disabled = true;
+                    button.textContent = 'Menyimpan...';
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: 'POST',
+                            body: new FormData(form),
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            credentials: 'same-origin'
+                        });
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            const messages = result.errors
+                                ? Object.values(result.errors).flat().join(' ')
+                                : (result.message || 'Perubahan gagal disimpan.');
+                            throw new Error(messages);
+                        }
+
+                        const data = result.pengungsi;
+                        const row = document.getElementById('pengungsi-' + data.id);
+
+                        if (row) {
+                            row.querySelector('[data-field="nama_lengkap"]').textContent = data.nama_lengkap;
+                            row.querySelector('[data-field="kelompok_rentan"]').textContent = ({
+                                balita: 'Balita',
+                                ibu_hamil: 'Ibu Hamil',
+                                lansia: 'Lansia'
+                            })[data.kelompok_rentan] || data.kelompok_rentan;
+                            row.querySelector('[data-field="status_pengungsi"]').textContent =
+                                data.status_pengungsi.replaceAll('_', ' ').replace(/\\b\\w/g, (char) => char.toUpperCase());
+
+                            form.querySelector('[name="nama_lengkap"]').value = data.nama_lengkap;
+                            form.querySelector('[name="usia"]').value = data.usia;
+                            form.querySelector('[name="kelompok_rentan"]').value = data.kelompok_rentan;
+                            form.querySelector('[name="kebutuhan_khusus"]').value = data.kebutuhan_khusus || '';
+                            form.querySelector('[name="status_pengungsi"]').value = data.status_pengungsi;
+                            form.querySelector('[name="tanggal_keluar"]').value = data.tanggal_keluar || '';
+                        }
+
+                        statusBox.textContent = result.message;
+                        statusBox.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-700');
+                        statusBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                    } catch (error) {
+                        statusBox.textContent = error.message;
+                        statusBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                        statusBox.classList.add('bg-red-50', 'border-red-200', 'text-red-700');
+                    } finally {
+                        button.disabled = false;
+                        button.textContent = originalText;
+                    }
+                });
+            });
+        })();
+    </script>
+
 </body>
 </html>
