@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Posko\PengajuanPoskoController;
 use App\Http\Controllers\PoskoStatusController;
+use App\Http\Controllers\PublicPoskoController;
 use App\Http\Controllers\Posko\PengungsiController;
 use App\Http\Controllers\Posko\StokController;
 use App\Http\Controllers\Admin\KategoriLogistikController;
