@@ -1,19 +1,19 @@
 <?php
 
-namespace App\\Http\\Controllers\\Posko;
+namespace App\Http\Controllers\Posko;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Pengungsi;
-use App\\Models\\Posko;
-use App\\Services\\LogistikStockService;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Gate;
-use Illuminate\\Validation\\Rule;
-use Illuminate\\Validation\\ValidationException;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\View\\View;
-use Symfony\\Component\\HttpFoundation\\Response;
+use App\Http\Controllers\Controller;
+use App\Models\Pengungsi;
+use App\Models\Posko;
+use App\Services\LogistikStockService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class PengungsiController extends Controller
 {
