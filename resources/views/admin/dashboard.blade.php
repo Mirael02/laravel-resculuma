@@ -24,6 +24,10 @@
         <p class="mt-4 text-sm text-slate-600">Akses panel pusat BPBD Lumajang berhasil diverifikasi.</p>
 
         <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{{ route('admin.posko.index') }}"
+                class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition">
+                Verifikasi & Manajemen Posko
+            </a>
             <a href="{{ route('admin.petugas.index') }}"
                 class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-lg transition">
                 Kelola Akun Petugas Posko
