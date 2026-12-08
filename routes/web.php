@@ -5,6 +5,11 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Posko\PengungsiController;
 use App\Http\Controllers\Posko\StokController;
+use App\Http\Controllers\Admin\KategoriLogistikController;
+use App\Http\Controllers\Admin\LogistikItemController;
+use App\Http\Controllers\Posko\TransaksiLogistikController;
+use App\Http\Controllers\Admin\RequestLogistikController as AdminRequestLogistikController;
+use App\Http\Controllers\Posko\RequestLogistikController as PoskoRequestLogistikController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman & Layanan Publik (Tanpa Login)
@@ -43,6 +48,17 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::post('/petugas', [PetugasController::class, 'store'])->name('petugas.store');
         Route::patch('/petugas/{petugas}/penugasan', [PetugasController::class, 'updatePenugasan'])->name('petugas.penugasan');
         Route::patch('/petugas/{petugas}/toggle-status', [PetugasController::class, 'toggleStatus'])->name('petugas.toggle-status');
+
+        // Kelola Kategori & Jenis Barang Logistik
+        Route::resource('kategori-logistik', KategoriLogistikController::class)
+            ->except(['create', 'show', 'edit']);
+        Route::resource('logistik-items', LogistikItemController::class)
+            ->except(['create', 'show', 'edit']);
+
+        Route::get('/request-logistik', [AdminRequestLogistikController::class, 'index'])
+            ->name('request-logistik.index');
+        Route::patch('/request-logistik/{logistikRequest}/proses', [AdminRequestLogistikController::class, 'proses'])
+            ->name('request-logistik.proses');
     });
 
 // Panel Admin Posko
@@ -55,5 +71,16 @@ Route::middleware(['auth', 'role:admin_posko'])
         })->name('dashboard');
 
         Route::resource('stok', StokController::class)->except(['show']);
+        Route::post('/stok/transaksi/masuk', [TransaksiLogistikController::class, 'storeInbound'])
+            ->name('stok.inbound');
+        Route::post('/stok/transaksi/keluar', [TransaksiLogistikController::class, 'storeOutbound'])
+            ->name('stok.outbound');
         Route::resource('pengungsi', PengungsiController::class)->except(['show']);
+
+        Route::get('/request-logistik', [PoskoRequestLogistikController::class, 'index'])
+            ->name('request-logistik.index');
+        Route::post('/request-logistik', [PoskoRequestLogistikController::class, 'store'])
+            ->name('request-logistik.store');
+        Route::patch('/request-logistik/{logistikRequest}/terima', [PoskoRequestLogistikController::class, 'terima'])
+            ->name('request-logistik.terima');
     });

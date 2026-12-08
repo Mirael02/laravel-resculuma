@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use App\Services\LogistikStockService;
 
 class PengungsiController extends Controller
 {
@@ -44,6 +45,8 @@ class PengungsiController extends Controller
             'status_pengungsi' => 'terdaftar',
         ]);
 
+        app(LogistikStockService::class)->sinkronkanSemuaStokPosko((int) $request->user()->id_posko);
+
         return back()->with('status', 'Data pengungsi berhasil ditambahkan ke posko Anda.');
     }
 
@@ -62,6 +65,7 @@ class PengungsiController extends Controller
         ]);
 
         $pengungsi->update($validated);
+        app(LogistikStockService::class)->sinkronkanSemuaStokPosko((int) $pengungsi->id_posko);
 
         return back()->with('status', 'Data pengungsi berhasil diperbarui.');
     }
@@ -71,6 +75,9 @@ class PengungsiController extends Controller
         Gate::authorize('delete', $pengungsi);
 
         $pengungsi->delete();
+        $idPosko = (int) $pengungsi->id_posko;
+        $pengungsi->delete();
+        app(LogistikStockService::class)->sinkronkanSemuaStokPosko($idPosko);
 
         return back()->with('status', 'Data pengungsi dihapus.');
     }

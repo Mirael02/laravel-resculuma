@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Posko;
 
 use App\Http\Controllers\Controller;
 use App\Models\LogistikItem;
+use App\Models\LogistikTransaction;
+use App\Models\Pengungsi;
 use App\Models\PoskoStock;
+use App\Services\LogistikStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -12,18 +15,55 @@ use Illuminate\View\View;
 
 class StokController extends Controller
 {
-    public function index(): View
+    public function __construct(
+        private readonly LogistikStockService $stockService
+    ) {}
+
+    public function index(Request $request): View
     {
         Gate::authorize('viewAny', PoskoStock::class);
 
-        // Otomatis tersaring berdasarkan id_posko petugas yang login via PoskoScope
-        $daftarStok = PoskoStock::with('itemLogistik')
+        $idPosko = (int) $request->user()->id_posko;
+
+        $rekapPengungsi = [
+            'total' => Pengungsi::where('status_pengungsi', 'terdaftar')->count(),
+            'balita' => Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'balita')->count(),
+            'ibu_hamil' => Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'ibu_hamil')->count(),
+            'lansia' => Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'lansia')->count(),
+        ];
+
+        $daftarStok = PoskoStock::with('item.kategori')
+            ->orderByRaw("CASE status_stok WHEN 'kritis' THEN 1 WHEN 'menipis' THEN 2 ELSE 3 END")
             ->latest('updated_at')
-            ->paginate(15);
+            ->get()
+            ->map(function (PoskoStock $stok) use ($idPosko) {
+                $stok->kalkulasi = $stok->item
+                    ? $this->stockService->hitungStatusStok(
+                        $idPosko,
+                        $stok->item,
+                        $stok->jumlah_tersedia,
+                        $stok->ambang_batas_kritis
+                    )
+                    : null;
 
-        $daftarItem = LogistikItem::orderBy('nama_item')->get();
+                return $stok;
+            });
 
-        return view('posko.stok.index', compact('daftarStok', 'daftarItem'));
+        $daftarItem = LogistikItem::with('kategori')
+            ->orderBy('nama_barang')
+            ->get();
+
+        $riwayatTransaksi = LogistikTransaction::with(['item', 'pencatat'])
+            ->latest('tanggal_transaksi')
+            ->latest('id')
+            ->paginate(10);
+
+        return view('posko.stok.index', compact(
+            'daftarStok',
+            'daftarItem',
+            'rekapPengungsi',
+            'riwayatTransaksi'
+        ));
     }
 
     public function store(Request $request): RedirectResponse
@@ -36,12 +76,16 @@ class StokController extends Controller
             'ambang_batas_kritis' => ['required', 'integer', 'min:1'],
         ]);
 
-        $statusStok = $this->hitungStatusStok(
+        $idPosko = (int) $request->user()->id_posko;
+        $item = LogistikItem::findOrFail($validated['id_item_logistik']);
+
+        $kalkulasi = $this->stockService->hitungStatusStok(
+            $idPosko,
+            $item,
             (int) $validated['jumlah_tersedia'],
             (int) $validated['ambang_batas_kritis']
         );
 
-        // Query tetap terisolasi pada posko petugas yang login berkat PoskoScope
         $stok = PoskoStock::where('id_item_logistik', $validated['id_item_logistik'])->first();
 
         if ($stok) {
@@ -50,24 +94,22 @@ class StokController extends Controller
             $stok->update([
                 'jumlah_tersedia' => $validated['jumlah_tersedia'],
                 'ambang_batas_kritis' => $validated['ambang_batas_kritis'],
-                'status_stok' => $statusStok,
+                'status_stok' => $kalkulasi['status_stok'],
                 'last_synced_at' => now(),
             ]);
         } else {
-            // id_posko otomatis diisi oleh trait BelongsToPosko
             PoskoStock::create([
                 ...$validated,
-                'status_stok' => $statusStok,
+                'status_stok' => $kalkulasi['status_stok'],
                 'last_synced_at' => now(),
             ]);
         }
 
-        return back()->with('status', 'Data stok logistik posko berhasil disimpan.');
+        return back()->with('status', 'Data stok awal / ambang batas posko berhasil disimpan.');
     }
 
     public function update(Request $request, PoskoStock $stok): RedirectResponse
     {
-        // Memblokir akses jika mencoba mengubah stok milik posko lain
         Gate::authorize('update', $stok);
 
         $validated = $request->validate([
@@ -75,16 +117,20 @@ class StokController extends Controller
             'ambang_batas_kritis' => ['required', 'integer', 'min:1'],
         ]);
 
+        $kalkulasi = $this->stockService->hitungStatusStok(
+            (int) $stok->id_posko,
+            $stok->item,
+            (int) $validated['jumlah_tersedia'],
+            (int) $validated['ambang_batas_kritis']
+        );
+
         $stok->update([
             ...$validated,
-            'status_stok' => $this->hitungStatusStok(
-                (int) $validated['jumlah_tersedia'],
-                (int) $validated['ambang_batas_kritis']
-            ),
+            'status_stok' => $kalkulasi['status_stok'],
             'last_synced_at' => now(),
         ]);
 
-        return back()->with('status', 'Stok logistik berhasil diperbarui.');
+        return back()->with('status', 'Ambang batas dan status stok berhasil diperbarui.');
     }
 
     public function destroy(PoskoStock $stok): RedirectResponse
@@ -94,18 +140,5 @@ class StokController extends Controller
         $stok->delete();
 
         return back()->with('status', 'Item stok dihapus dari daftar posko.');
-    }
-
-    private function hitungStatusStok(int $jumlah, int $ambangKritis): string
-    {
-        if ($jumlah <= $ambangKritis) {
-            return 'kritis';
-        }
-
-        if ($jumlah <= ($ambangKritis * 2)) {
-            return 'menipis';
-        }
-
-        return 'aman';
     }
 }

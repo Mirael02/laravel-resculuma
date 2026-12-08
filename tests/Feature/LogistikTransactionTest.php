@@ -1,0 +1,168 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\LogistikItem;
+use App\Models\LogistikTransaction;
+use App\Models\Pengungsi;
+use App\Models\Posko;
+use App\Models\PoskoStock;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class LogistikTransactionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(DatabaseSeeder::class);
+    }
+
+    public function test_inbound_menambah_stok_dan_mencatat_riwayat_transaksi(): void
+    {
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $stokAwal = PoskoStock::withoutGlobalScopes()
+            ->where('id_posko', $adminCandipuro->id_posko)
+            ->firstOrFail();
+
+        $jumlahSebelum = $stokAwal->jumlah_tersedia;
+
+        $this->actingAs($adminCandipuro);
+
+        $this->post(route('posko.stok.inbound'), [
+            'id_item_logistik' => $stokAwal->id_item_logistik,
+            'jumlah' => 30,
+            'sumber_atau_tujuan' => 'Drop Logistik BPBD Kabupaten Lumajang',
+            'tanggal_transaksi' => now()->toDateTimeString(),
+            'keterangan' => 'Pengiriman tahap kedua',
+            'is_public_audit' => '1',
+        ])->assertRedirect(route('posko.stok.index'))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('posko_stocks', [
+            'id' => $stokAwal->id,
+            'jumlah_tersedia' => $jumlahSebelum + 30,
+        ]);
+
+        $this->assertDatabaseHas('logistik_transactions', [
+            'id_posko' => $adminCandipuro->id_posko,
+            'id_item_logistik' => $stokAwal->id_item_logistik,
+            'jenis_transaksi' => 'masuk',
+            'jumlah' => 30,
+            'sumber_atau_tujuan' => 'Drop Logistik BPBD Kabupaten Lumajang',
+            'is_public_audit' => true,
+        ]);
+    }
+
+    public function test_outbound_mengurangi_stok_dan_menolak_jika_melebihi_stok_tersedia(): void
+    {
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $stokAwal = PoskoStock::withoutGlobalScopes()
+            ->where('id_posko', $adminCandipuro->id_posko)
+            ->firstOrFail();
+
+        $stokAwal->update(['jumlah_tersedia' => 20, 'ambang_batas_kritis' => 5]);
+
+        $this->actingAs($adminCandipuro);
+
+        // 1. Outbound valid (20 - 8 = 12)
+        $this->post(route('posko.stok.outbound'), [
+            'id_item_logistik' => $stokAwal->id_item_logistik,
+            'jumlah' => 8,
+            'sumber_atau_tujuan' => 'Dapur Umum Sektor 1',
+            'tanggal_transaksi' => now()->toDateTimeString(),
+        ])->assertRedirect(route('posko.stok.index'));
+
+        $this->assertDatabaseHas('posko_stocks', [
+            'id' => $stokAwal->id,
+            'jumlah_tersedia' => 12,
+        ]);
+
+        // 2. Outbound melebihi sisa stok (15 > 12) -> wajib ditolak & di-rollback
+        $jumlahTransaksiSebelum = LogistikTransaction::withoutGlobalScopes()->count();
+
+        $this->post(route('posko.stok.outbound'), [
+            'id_item_logistik' => $stokAwal->id_item_logistik,
+            'jumlah' => 15,
+            'sumber_atau_tujuan' => 'Permintaan Berlebih',
+            'tanggal_transaksi' => now()->toDateTimeString(),
+        ])->assertSessionHasErrors('jumlah');
+
+        $this->assertDatabaseHas('posko_stocks', [
+            'id' => $stokAwal->id,
+            'jumlah_tersedia' => 12,
+        ]);
+
+        $this->assertSame($jumlahTransaksiSebelum, LogistikTransaction::withoutGlobalScopes()->count());
+    }
+
+    public function test_kalkulasi_otomatis_status_stok_berdasarkan_rasio_pengungsi(): void
+    {
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $idPosko = $adminCandipuro->id_posko;
+
+        $itemBalita = LogistikItem::where('target_kelompok', 'balita')->firstOrFail();
+        $itemBalita->update(['standar_kebutuhan_per_jiwa' => 2.00]);
+
+        $balitaAwal = Pengungsi::withoutGlobalScopes()
+            ->where('id_posko', $idPosko)
+            ->where('status_pengungsi', 'terdaftar')
+            ->where('kelompok_rentan', 'balita')
+            ->count();
+
+        // Stok awal 10 dengan ambang manual 2
+        $stok = PoskoStock::withoutGlobalScopes()->updateOrCreate(
+            ['id_posko' => $idPosko, 'id_item_logistik' => $itemBalita->id],
+            ['jumlah_tersedia' => 10, 'ambang_batas_kritis' => 2, 'status_stok' => 'aman']
+        );
+
+        $this->actingAs($adminCandipuro);
+
+        // Tambahkan balita hingga total balita aktif = 5 -> kebutuhan rasio = 5 * 2 = 10
+        // Karena stok tersedia = 10 <= batas kritis 10, status otomatis menjadi 'kritis'
+        $jumlahTambah = max(1, 5 - $balitaAwal);
+        for ($i = 1; $i <= $jumlahTambah; $i++) {
+            $this->post(route('posko.pengungsi.store'), [
+                'nik' => "350802110524000{$i}",
+                'nama_lengkap' => "Balita Uji {$i}",
+                'jenis_kelamin' => 'laki_laki',
+                'usia' => 2,
+                'desa_asal' => 'Sumberwuluh',
+                'kecamatan_asal' => 'Candipuro',
+                'kelompok_rentan' => 'balita',
+                'tanggal_masuk' => now()->toDateString(),
+            ])->assertRedirect();
+        }
+
+        $stok->refresh();
+        $this->assertSame('kritis', $stok->status_stok);
+
+        // Tambah barang masuk 8 unit -> stok 18 (10 < 18 <= 20) -> status 'menipis'
+        $this->post(route('posko.stok.inbound'), [
+            'id_item_logistik' => $itemBalita->id,
+            'jumlah' => 8,
+            'sumber_atau_tujuan' => 'Donatur Susu Balita',
+            'tanggal_transaksi' => now()->toDateTimeString(),
+        ])->assertRedirect();
+
+        $stok->refresh();
+        $this->assertSame(18, $stok->jumlah_tersedia);
+        $this->assertSame('menipis', $stok->status_stok);
+
+        // Tambah barang masuk 5 unit -> stok 23 (> 20) -> status 'aman'
+        $this->post(route('posko.stok.inbound'), [
+            'id_item_logistik' => $itemBalita->id,
+            'jumlah' => 5,
+            'sumber_atau_tujuan' => 'Drop BPBD Susu Balita',
+            'tanggal_transaksi' => now()->toDateTimeString(),
+        ])->assertRedirect();
+
+        $stok->refresh();
+        $this->assertSame(23, $stok->jumlah_tersedia);
+        $this->assertSame('aman', $stok->status_stok);
+    }
+}

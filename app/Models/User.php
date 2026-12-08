@@ -83,6 +83,6 @@ class User extends Authenticatable
 
     public function belongsToPosko(?int $id_posko): bool
     {
-        return $id_posko !== null && (int) $this->$id_posko === (int) $id_posko;
+        return $id_posko !== null && (int) $this->id_posko === (int) $id_posko;
     }
 }

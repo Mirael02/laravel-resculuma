@@ -28,6 +28,14 @@
                 class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-lg transition">
                 Kelola Akun Petugas Posko
             </a>
+            <a href="{{ route('admin.kategori-logistik.index') }}"
+                class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg transition">
+                Kelola Kategori Logistik
+            </a>
+            <a href="{{ route('admin.logistik-items.index') }}"
+                class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg transition">
+                Kelola Jenis Barang Logistik
+            </a>
         </div>
     </div>
 </body>
