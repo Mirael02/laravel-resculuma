@@ -74,7 +74,6 @@ class PengungsiController extends Controller
     {
         Gate::authorize('delete', $pengungsi);
 
-        $pengungsi->delete();
         $idPosko = (int) $pengungsi->id_posko;
         $pengungsi->delete();
         app(LogistikStockService::class)->sinkronkanSemuaStokPosko($idPosko);
