@@ -125,7 +125,12 @@ class LogistikStockService
         $jumlahPengungsiSasaran = Pengungsi::withoutGlobalScope(PoskoScope::class)
             ->where('id_posko', $idPosko)
             ->where('status_pengungsi', 'terdaftar')
-            ->where('kelompok_rentan', $item->target_kelompok)
+            ->whereExists(function ($query) use ($item) {
+                $query->selectRaw('1')
+                    ->from('pengungsi_kelompok_rentan')
+                    ->whereColumn('pengungsi_kelompok_rentan.pengungsi_id', 'pengungsi.id')
+                    ->where('pengungsi_kelompok_rentan.kategori', $item->target_kelompok);
+            })
             ->count();
 
         $kebutuhanRasio = (int) ceil($jumlahPengungsiSasaran * (float) $item->standar_kebutuhan_per_jiwa);
