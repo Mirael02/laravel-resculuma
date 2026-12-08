@@ -85,6 +85,7 @@ class PetugasController extends Controller
 
     public function updatePenugasan(Request $request, User $petugas): RedirectResponse
     {
+        abort_unless($petugas->isAdminPosko(), 404);
         abort_if($petugas->isSuperAdmin(), 403, 'Akun Super Admin tidak dapat diubah melalui modul ini.');
 
         $validated = $request->validate([
