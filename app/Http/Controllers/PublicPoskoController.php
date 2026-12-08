@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Posko;
+use App\Models\Scopes\PoskoScope;
 use Illuminate\View\View;
 
 class PublicPoskoController extends Controller
