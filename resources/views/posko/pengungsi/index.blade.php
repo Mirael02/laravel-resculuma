@@ -124,7 +124,7 @@
                                 </td>
                                 <td class="py-3.5 px-4">{{ $pengungsi->desa_asal }}, {{ $pengungsi->kecamatan_asal }}</td>
                                 <td class="py-3.5 px-4" data-field="kelompok_rentan">{{ match ($pengungsi->kelompok_rentan) { 'balita' => 'Balita', 'ibu_hamil' => 'Ibu Hamil', 'lansia' => 'Lansia', default => $pengungsi->kelompok_rentan } }}</td>
-                                <td class="py-3.5 px-4 whitespace-nowrap">{{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</td>
+                                <td class="py-3.5 px-4 whitespace-nowrap" data-field="tanggal_masuk">{{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</td>
                                 <td class="py-3.5 px-4" data-field="status_pengungsi">{{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
                                 <td class="py-3.5 px-4 min-w-72">
                                     <form method="POST" action="{{ route('posko.pengungsi.update', $pengungsi) }}" class="space-y-2" data-async-update>
@@ -140,6 +140,9 @@
                                             </select>
                                         </div>
                                         <textarea name="kebutuhan_khusus" rows="2" aria-label="Kebutuhan khusus" placeholder="Kebutuhan khusus" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">{{ $pengungsi->kebutuhan_khusus }}</textarea>
+                                        <label class="block text-xs text-slate-600">Tanggal masuk
+                                            <input type="date" name="tanggal_masuk" value="{{ $pengungsi->tanggal_masuk?->format('Y-m-d') }}" required aria-label="Tanggal masuk" class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                                        </label>
                                         <select name="status_pengungsi" required aria-label="Status pengungsi" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
                                             @foreach (['terdaftar' => 'Terdaftar', 'pindah_posko' => 'Pindah Posko', 'kembali' => 'Kembali', 'selesai' => 'Selesai'] as $value => $label)
                                                 <option value="{{ $value }}" @selected($pengungsi->status_pengungsi === $value)>{{ $label }}</option>
@@ -214,12 +217,17 @@
                             })[data.kelompok_rentan] || data.kelompok_rentan;
                             row.querySelector('[data-field="status_pengungsi"]').textContent =
                                 data.status_pengungsi.replaceAll('_', ' ').replace(/\\b\\w/g, (char) => char.toUpperCase());
+                            row.querySelector('[data-field="tanggal_masuk"]').textContent =
+                                data.tanggal_masuk
+                                    ? new Date(data.tanggal_masuk + 'T00:00:00').toLocaleDateString('id-ID')
+                                    : '-';
 
                             form.querySelector('[name="nama_lengkap"]').value = data.nama_lengkap;
                             form.querySelector('[name="usia"]').value = data.usia;
                             form.querySelector('[name="kelompok_rentan"]').value = data.kelompok_rentan;
                             form.querySelector('[name="kebutuhan_khusus"]').value = data.kebutuhan_khusus || '';
                             form.querySelector('[name="status_pengungsi"]').value = data.status_pengungsi;
+                            form.querySelector('[name="tanggal_masuk"]').value = data.tanggal_masuk || '';
                             form.querySelector('[name="tanggal_keluar"]').value = data.tanggal_keluar || '';
                         }
 
