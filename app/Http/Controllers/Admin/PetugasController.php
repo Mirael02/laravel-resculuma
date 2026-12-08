@@ -68,6 +68,14 @@ class PetugasController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
+        if (! empty($validated['id_posko'])) {
+            $poskoDisetujui = Posko::whereKey($validated['id_posko'])
+                ->where('status_verifikasi', 'disetujui')
+                ->exists();
+
+            abort_unless($poskoDisetujui, 422, 'Akun hanya dapat langsung ditugaskan ke Posko yang sudah disetujui.');
+        }
+
         User::create([
             'nama' => $validated['nama'],
             'email' => $validated['email'],
