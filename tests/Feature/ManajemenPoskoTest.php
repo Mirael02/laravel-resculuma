@@ -50,6 +50,103 @@ class ManajemenPoskoTest extends TestCase
         ];
     }
 
+
+    private function dataPoskoResmi(): array
+    {
+        $data = $this->dataPengajuan();
+
+        return array_merge($data, [
+            'kode_posko' => 'PSK-RESMI-001',
+            'nama_posko' => 'Posko Resmi Uji',
+            'status_operasional' => 'aktif',
+        ]);
+    }
+
+    public function test_super_admin_dapat_membuat_posko_resmi_tanpa_pengajuan(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($superAdmin)
+            ->post(route('admin.posko.store'), $this->dataPoskoResmi())
+            ->assertRedirect(route('admin.posko.index'))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('posko', [
+            'kode_posko' => 'PSK-RESMI-001',
+            'nama_posko' => 'Posko Resmi Uji',
+            'status_verifikasi' => 'disetujui',
+            'status_operasional' => 'aktif',
+            'diajukan_oleh' => null,
+            'verified_by' => $superAdmin->id,
+        ]);
+    }
+
+    public function test_super_admin_dapat_mengubah_data_posko_resmi(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $data = $this->dataPoskoResmi();
+        $data['kode_posko'] = 'PSK-RESMI-002';
+
+        $this->actingAs($superAdmin)->post(route('admin.posko.store'), $data);
+        $posko = Posko::where('kode_posko', 'PSK-RESMI-002')->firstOrFail();
+
+        $updated = array_merge($data, [
+            'nama_posko' => 'Posko Resmi Diperbarui',
+            'kapasitas_maks' => 250,
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->put(route('admin.posko.update', $posko), $updated)
+            ->assertRedirect(route('admin.posko.index'))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('posko', [
+            'id' => $posko->id,
+            'nama_posko' => 'Posko Resmi Diperbarui',
+            'kapasitas_maks' => 250,
+        ]);
+    }
+
+    public function test_super_admin_dapat_menghapus_posko_resmi_yang_belum_memiliki_data_terkait(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $this->actingAs($superAdmin)->post(route('admin.posko.store'), $this->dataPoskoResmi());
+        $posko = Posko::where('kode_posko', 'PSK-RESMI-001')->firstOrFail();
+
+        $this->actingAs($superAdmin)
+            ->delete(route('admin.posko.destroy', $posko))
+            ->assertRedirect(route('admin.posko.index'))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseMissing('posko', ['id' => $posko->id]);
+    }
+
+    public function test_posko_resmi_yang_sudah_memiliki_akun_petugas_tidak_dapat_dihapus(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $this->actingAs($superAdmin)->post(route('admin.posko.store'), $this->dataPoskoResmi());
+        $posko = Posko::where('kode_posko', 'PSK-RESMI-001')->firstOrFail();
+
+        $petugas = User::where('role', 'admin_posko')->firstOrFail();
+        $petugas->update(['id_posko' => $posko->id]);
+
+        $this->actingAs($superAdmin)
+            ->delete(route('admin.posko.destroy', $posko))
+            ->assertRedirect()
+            ->assertSessionHasErrors('posko');
+
+        $this->assertDatabaseHas('posko', ['id' => $posko->id]);
+    }
+
+    public function test_super_admin_dapat_melihat_daftar_posko(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $this->actingAs($superAdmin)
+            ->get(route('admin.posko.index'))
+            ->assertOk()
+            ->assertSee('Tambah Posko Resmi');
+    }
+
     public function test_admin_posko_dapat_mengajukan_posko_dan_menunggu_persetujuan(): void
     {
         $admin = $this->adminBelumDitugaskan();
