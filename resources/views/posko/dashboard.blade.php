@@ -39,6 +39,23 @@
         @endif
 
         @if (auth()->user()->id_posko !== null)
+        <section class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+            <h2 class="font-semibold">Status Operasional Posko</h2>
+            <p class="mt-1 text-sm text-slate-600">Perbarui kondisi Posko agar dapat dipantau oleh BPBD.</p>
+            <form method="POST" action="{{ route('posko.status-operasional', auth()->user()->id_posko) }}" class="mt-3 flex flex-wrap items-end gap-3">
+                @csrf
+                @method('PATCH')
+                <div>
+                    <label for="status_operasional" class="mb-1 block text-sm font-medium">Status</label>
+                    <select id="status_operasional" name="status_operasional" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        @foreach (['aktif' => 'Aktif', 'butuh_bantuan' => 'Butuh Bantuan', 'tidak_aktif' => 'Tidak Aktif'] as $value => $label)
+                            <option value="{{ $value }}" @selected(auth()->user()->posko?->status_operasional === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Simpan Status</button>
+            </form>
+        </section>
         <div class="mt-6 flex flex-wrap gap-3">
             <a href="{{ route('posko.pengungsi.index') }}"
                 class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition">
