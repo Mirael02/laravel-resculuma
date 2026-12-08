@@ -99,7 +99,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">Belum ada pengajuan Posko.</td></tr>
+                            <tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">Belum ada data Posko.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
