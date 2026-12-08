@@ -35,7 +35,8 @@ class PetugasController extends Controller
 
         $daftarPetugas = $query->latest()->paginate(15)->withQueryString();
 
-        $daftarPosko = Posko::orderBy('nama_posko')
+        $daftarPosko = Posko::where('status_verifikasi', 'disetujui')
+            ->orderBy('nama_posko')
             ->get(['id', 'kode_posko', 'nama_posko', 'kecamatan']);
 
         $statistik = [
@@ -67,6 +68,14 @@ class PetugasController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
+        if (! empty($validated['id_posko'])) {
+            $poskoDisetujui = Posko::whereKey($validated['id_posko'])
+                ->where('status_verifikasi', 'disetujui')
+                ->exists();
+
+            abort_unless($poskoDisetujui, 422, 'Akun hanya dapat langsung ditugaskan ke Posko yang sudah disetujui.');
+        }
+
         User::create([
             'nama' => $validated['nama'],
             'email' => $validated['email'],
@@ -84,6 +93,7 @@ class PetugasController extends Controller
 
     public function updatePenugasan(Request $request, User $petugas): RedirectResponse
     {
+        abort_unless($petugas->isAdminPosko(), 404);
         abort_if($petugas->isSuperAdmin(), 403, 'Akun Super Admin tidak dapat diubah melalui modul ini.');
 
         $validated = $request->validate([
@@ -91,6 +101,14 @@ class PetugasController extends Controller
         ], [
             'id_posko.exists' => 'Posko tujuan tidak ditemukan.',
         ]);
+
+        if (! empty($validated['id_posko'])) {
+            $poskoDisetujui = Posko::whereKey($validated['id_posko'])
+                ->where('status_verifikasi', 'disetujui')
+                ->exists();
+
+            abort_unless($poskoDisetujui, 422, 'Akun hanya dapat ditugaskan ke Posko yang sudah disetujui.');
+        }
 
         $petugas->update([
             'id_posko' => $validated['id_posko'] ?? null,
