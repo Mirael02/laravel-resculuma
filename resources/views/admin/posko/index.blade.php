@@ -72,6 +72,19 @@
                                         </form>
                                     @else
                                         <p class="text-xs text-slate-500">Diperiksa {{ $posko->verified_at?->format('d/m/Y H:i') ?? '—' }}</p>
+                                        @if ($posko->status_verifikasi === 'disetujui')
+                                            <form method="POST" action="{{ route('admin.posko.status', $posko) }}" class="mt-3 space-y-2">
+                                                @csrf
+                                                @method('PATCH')
+                                                <label class="block text-xs font-medium text-slate-600">Status Operasional</label>
+                                                <select name="status_operasional" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs">
+                                                    @foreach (['aktif' => 'Aktif', 'butuh_bantuan' => 'Butuh Bantuan', 'tidak_aktif' => 'Tidak Aktif'] as $value => $label)
+                                                        <option value="{{ $value }}" @selected($posko->status_operasional === $value)>{{ $label }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-900">Perbarui Status</button>
+                                            </form>
+                                        @endif
                                     @endif
                                 </td>
                             </tr>
