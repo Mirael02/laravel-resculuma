@@ -62,6 +62,7 @@ class PengungsiController extends Controller
             'kelompok_rentan' => ['required', 'in:balita,ibu_hamil,lansia'],
             'kebutuhan_khusus' => ['nullable', 'string'],
             'status_pengungsi' => ['required', 'in:terdaftar,pindah_posko,kembali,selesai'],
+            'tanggal_masuk' => ['required', 'date'],
             'tanggal_keluar' => ['nullable', 'date'],
         ]);
 
@@ -78,6 +79,7 @@ class PengungsiController extends Controller
                     'kelompok_rentan' => $pengungsi->kelompok_rentan,
                     'kebutuhan_khusus' => $pengungsi->kebutuhan_khusus,
                     'status_pengungsi' => $pengungsi->status_pengungsi,
+                    'tanggal_masuk' => $pengungsi->tanggal_masuk?->format('Y-m-d'),
                     'tanggal_keluar' => $pengungsi->tanggal_keluar?->format('Y-m-d'),
                 ],
             ]);
