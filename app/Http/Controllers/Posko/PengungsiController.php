@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Posko;
 use App\Http\Controllers\Controller;
 use App\Models\Pengungsi;
 use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -50,7 +51,7 @@ class PengungsiController extends Controller
         return back()->with('status', 'Data pengungsi berhasil ditambahkan ke posko Anda.');
     }
 
-    public function update(Request $request, Pengungsi $pengungsi): RedirectResponse
+    public function update(Request $request, Pengungsi $pengungsi): Response
     {
         // Memblokir jika mencoba mengubah data pengungsi posko lain
         Gate::authorize('update', $pengungsi);
