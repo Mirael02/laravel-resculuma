@@ -89,6 +89,7 @@ Route::middleware(['auth', 'role:admin_posko'])
             Route::post('/stok/transaksi/keluar', [TransaksiLogistikController::class, 'storeOutbound'])
                 ->name('stok.outbound');
             Route::resource('pengungsi', PengungsiController::class)->except(['show']);
+            Route::post('/pengungsi/{pengungsi}/mutasi', [PengungsiController::class, 'mutasi'])->name('pengungsi.mutasi');
 
             Route::get('/request-logistik', [PoskoRequestLogistikController::class, 'index'])
                 ->name('request-logistik.index');
