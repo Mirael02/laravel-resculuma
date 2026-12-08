@@ -228,7 +228,10 @@
                             form.querySelector('[name="kebutuhan_khusus"]').value = data.kebutuhan_khusus || '';
                             form.querySelector('[name="status_pengungsi"]').value = data.status_pengungsi;
                             form.querySelector('[name="tanggal_masuk"]').value = data.tanggal_masuk || '';
-                            form.querySelector('[name="tanggal_keluar"]').value = data.tanggal_keluar || '';
+                            const tanggalKeluarInput = form.querySelector('[name="tanggal_keluar"]');
+                            if (tanggalKeluarInput) {
+                                tanggalKeluarInput.value = data.tanggal_keluar || '';
+                            }
                         }
 
                         statusBox.textContent = result.message;
