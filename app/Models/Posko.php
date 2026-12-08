@@ -15,6 +15,7 @@ class Posko extends Model
 
     protected $fillable = [
         'id_bencana',
+        'diajukan_oleh',
         'verified_by',
         'kode_posko',
         'nama_posko',
@@ -46,6 +47,11 @@ class Posko extends Model
     public function bencana(): BelongsTo
     {
         return $this->belongsTo(Bencana::class, 'id_bencana');
+    }
+
+    public function pemohon(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diajukan_oleh');
     }
 
     public function verifier(): BelongsTo
