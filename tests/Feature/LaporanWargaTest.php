@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\LaporanWarga;
+use App\Jobs\SendWhatsAppAlert;
 use App\Models\User;
 use App\Jobs\SendWhatsAppAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
@@ -92,6 +94,37 @@ class LaporanWargaTest extends TestCase
             'id_posko' => null,
             'status_laporan' => 'terkirim',
         ]);
+    }
+
+    public function test_petugas_tanpa_persetujuan_whatsapp_tidak_dipilih_untuk_notifikasi(): void
+    {
+        $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $petugas->update([
+            'is_on_duty' => true,
+            'whatsapp_notifications_enabled' => false,
+        ]);
+
+        $bencana = \\App\\Models\\Bencana::where('is_active', true)->firstOrFail();
+
+        $this->post(route('laporan-warga.store'), [
+            'id_bencana' => $bencana->id,
+            'nama_pelapor' => 'Pelapor Tanpa Persetujuan',
+            'no_whatsapp_pelapor' => '081234567892',
+            'kategori_pelapor' => 'publik',
+            'deskripsi_kejadian' => 'Memerlukan bantuan pemeriksaan di lokasi.',
+            'lokasi_detail' => 'Lumajang',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+        ])->assertRedirect(route('laporan-warga.create'));
+
+        $this->assertDatabaseHas('laporan_warga', [
+            'nama_pelapor' => 'Pelapor Tanpa Persetujuan',
+            'id_posko' => null,
+        ]);
+        $this->assertDatabaseMissing('notification_logs', [
+            'recipient_phone' => $petugas->nomor_telepon,
+        ]);
+        Queue::assertNothingPushed();
     }
 
     public function test_laporan_menolak_koordinat_di_luar_rentang(): void
