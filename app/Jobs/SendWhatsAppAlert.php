@@ -2,7 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Models\LaporanWarga;
 use App\Models\NotificationLog;
 use App\Services\WhatsAppCloudApiService;
 use Illuminate\Bus\Queueable;
