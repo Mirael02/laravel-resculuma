@@ -55,4 +55,9 @@ class LaporanWarga extends Model
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
+
+    public function notificationLogs()
+    {
+        return $this->hasMany(NotificationLog::class, 'laporan_warga_id');
+    }
 }
