@@ -112,6 +112,7 @@ class PetugasController extends Controller
 
         $petugas->update([
             'id_posko' => $validated['id_posko'] ?? null,
+            'is_on_duty' => ! empty($validated['id_posko']) ? $petugas->is_on_duty : false,
         ]);
 
         $namaPosko = $petugas->fresh()->posko?->nama_posko ?? 'Belum Ditugaskan';
@@ -128,6 +129,7 @@ class PetugasController extends Controller
 
         $petugas->update([
             'is_active' => $statusBaru,
+            'is_on_duty' => $statusBaru ? $petugas->is_on_duty : false,
         ]);
 
         $label = $statusBaru ? 'diaktifkan' : 'dinonaktifkan';
