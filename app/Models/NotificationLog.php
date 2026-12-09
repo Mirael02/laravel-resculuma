@@ -29,6 +29,19 @@ class NotificationLog extends Model
         ];
     }
 
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            'queued' => 'Dalam antrean',
+            'sent' => 'Diterima penyedia',
+            'delivered' => 'Terkirim ke penerima',
+            'read' => 'Dibaca',
+            'failed' => 'Gagal',
+            'simulated' => 'Simulasi (tidak dikirim)',
+            default => ucfirst(str_replace('_', ' ', $this->status)),
+        };
+    }
+
     public function laporanWarga(): BelongsTo
     {
         return $this->belongsTo(LaporanWarga::class, 'laporan_warga_id');
