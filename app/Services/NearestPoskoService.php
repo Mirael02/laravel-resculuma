@@ -18,6 +18,7 @@ class NearestPoskoService
                 ->where('role', 'admin_posko')
                 ->where('is_active', true)
                 ->where('is_on_duty', true)
+                ->where('whatsapp_notifications_enabled', true)
                 ->whereNotNull('nomor_telepon')])
             ->where('status_verifikasi', 'disetujui')
             ->where('status_operasional', 'aktif')
