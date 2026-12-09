@@ -51,6 +51,7 @@ Route::middleware(['auth', 'role:super_admin'])
 
         // Verifikasi laporan warga
         Route::get('/laporan-warga', [AdminLaporanWargaController::class, 'index'])->name('laporan-warga.index');
+        Route::get('/laporan-warga/{laporanWarga}/foto', [AdminLaporanWargaController::class, 'downloadPhoto'])->name('laporan-warga.foto');
         Route::patch('/laporan-warga/{laporanWarga}/status', [AdminLaporanWargaController::class, 'updateStatus'])->name('laporan-warga.status');
 
         // Manajemen Posko dan verifikasi pengajuan
