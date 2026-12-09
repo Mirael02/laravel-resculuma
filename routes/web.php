@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicPoskoController::class, 'index'])->name('home');
 Route::get('/laporan-warga', [LaporanWargaController::class, 'create'])->name('laporan-warga.create');
 Route::post('/laporan-warga', [LaporanWargaController::class, 'store'])->middleware('throttle:5,1')->name('laporan-warga.store');
+Route::get('/webhooks/meta/whatsapp', [WhatsAppWebhookController::class, 'verify'])->name('webhooks.meta.whatsapp.verify');
+Route::post('/webhooks/meta/whatsapp', [WhatsAppWebhookController::class, 'receive'])->name('webhooks.meta.whatsapp.receive');
 
 // Rute Autentikasi & Pemulihan Kata Sandi Petugas
 Route::middleware('guest')->group(function () {
