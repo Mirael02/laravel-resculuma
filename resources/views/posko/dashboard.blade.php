@@ -45,6 +45,38 @@
         @endif
 
         @if (auth()->user()->id_posko !== null)
+        <section class="mt-6 rounded-xl border border-orange-200 bg-orange-50 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-semibold text-orange-950">Laporan Warga Masuk</h2>
+                    <p class="mt-1 text-sm text-orange-900">Laporan yang diarahkan ke Posko Anda.</p>
+                </div>
+                <span class="rounded-full bg-white px-3 py-1 text-sm font-semibold text-orange-800">
+                    {{ $jumlahLaporanBaru }} laporan baru
+                </span>
+            </div>
+
+            <div class="mt-4 divide-y divide-orange-100 rounded-lg border border-orange-100 bg-white">
+                @forelse ($laporanTerbaru as $laporan)
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-3">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-800">{{ $laporan->kode_laporan }}</p>
+                            <p class="mt-1 text-xs text-slate-500">
+                                {{ ucfirst(str_replace('_', ' ', $laporan->kategori_pelapor)) }}
+                                · {{ $laporan->created_at?->format('d/m/Y H:i') }}
+                            </p>
+                        </div>
+                        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                            {{ ucfirst(str_replace('_', ' ', $laporan->status_laporan)) }}
+                        </span>
+                    </div>
+                @empty
+                    <p class="p-4 text-sm text-slate-500">Belum ada laporan warga yang ditujukan ke Posko ini.</p>
+                @endforelse
+            </div>
+            <p class="mt-3 text-xs text-orange-900">Dashboard hanya menampilkan kode, kategori pelapor, waktu, dan status. Data kontak serta foto pelapor tetap berada di panel Super Admin.</p>
+        </section>
+
         <section class="mt-6 rounded-xl border border-slate-200 bg-white p-5">
             <h2 class="font-semibold">Status Piket dan Notifikasi WhatsApp</h2>
             <p class="mt-1 text-sm text-slate-600">Atur ketersediaan piket dan persetujuan menerima pemberitahuan laporan darurat dari RescuLuma.</p>
