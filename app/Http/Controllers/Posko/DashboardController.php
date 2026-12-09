@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Http\\Controllers\\Posko;
+namespace App\Http\Controllers\Posko;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\LaporanWarga;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Http\Controllers\Controller;
+use App\Models\LaporanWarga;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
