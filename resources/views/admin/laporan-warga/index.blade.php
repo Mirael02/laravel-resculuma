@@ -51,6 +51,20 @@
                         <p><strong>Posko tujuan:</strong> {{ $laporan->posko?->nama_posko ?? 'Belum ada petugas piket / perlu penugasan manual' }}</p>
                         <p><strong>Petugas verifikasi:</strong> {{ $laporan->verifier?->nama ?? 'Belum diverifikasi' }}</p>
                     </div>
+                    <div class="mt-4 rounded-lg bg-slate-50 p-3">
+                        <p class="text-sm font-semibold">Riwayat Notifikasi WhatsApp</p>
+                        @forelse ($laporan->notificationLogs as $notification)
+                            <p class="mt-1 text-xs text-slate-600">
+                                {{ $notification->user?->nama ?? $notification->recipient_phone }}:
+                                {{ ucfirst($notification->status) }}
+                                @if ($notification->error_message)
+                                    — {{ $notification->error_message }}
+                                @endif
+                            </p>
+                        @empty
+                            <p class="mt-1 text-xs text-slate-500">Belum ada notifikasi yang dijadwalkan.</p>
+                        @endforelse
+                    </div>
                     @if ($laporan->foto_bukti)
                         <a href="{{ route('admin.laporan-warga.foto', $laporan) }}" class="mt-3 inline-block text-sm font-semibold text-orange-700 hover:underline">Unduh foto pendukung</a>
                     @endif
