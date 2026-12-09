@@ -19,6 +19,7 @@
                 <p class="mt-1 text-sm text-slate-600">Peta Sebaran Posko dan Informasi Operasional</p>
             </div>
             <div class="flex items-center gap-3">
+                <a href="{{ route('laporan-warga.create') }}" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Lapor Kondisi Darurat</a>
                 @auth
                     <span class="text-sm text-slate-600">Masuk sebagai <strong>{{ auth()->user()->nama }}</strong></span>
                     <form method="POST" action="{{ route('logout') }}">@csrf
