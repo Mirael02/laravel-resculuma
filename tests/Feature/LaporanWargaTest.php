@@ -17,7 +17,7 @@ class LaporanWargaTest extends TestCase
     {
         parent::setUp();
         $this->seed();
-        Storage::fake('public');
+        Storage::fake('local');
     }
 
     public function test_form_laporan_warga_dapat_diakses_tanpa_login(): void
