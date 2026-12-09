@@ -2,15 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendWhatsAppAlert;
 use App\Models\LaporanWarga;
-use App\Jobs\SendWhatsAppAlert;
 use App\Models\User;
-use App\Jobs\SendWhatsAppAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class LaporanWargaTest extends TestCase
