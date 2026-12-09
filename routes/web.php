@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PoskoController as AdminPoskoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Posko\PengajuanPoskoController;
+use App\Http\Controllers\Posko\DashboardController as PoskoDashboardController;
 use App\Http\Controllers\PoskoStatusController;
 use App\Http\Controllers\PublicPoskoController;
 use App\Http\Controllers\LaporanWargaController;
@@ -91,9 +92,7 @@ Route::middleware(['auth', 'role:admin_posko'])
     ->prefix('posko')
     ->name('posko.')
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('posko.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [PoskoDashboardController::class, 'index'])->name('dashboard');
 
         // Pengajuan hanya untuk akun Admin Posko yang belum memiliki penugasan
         Route::get('/pengajuan', [PengajuanPoskoController::class, 'create'])->name('pengajuan.create');
