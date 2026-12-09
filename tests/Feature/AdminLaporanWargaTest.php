@@ -92,6 +92,65 @@ class AdminLaporanWargaTest extends TestCase
             ->assertDontSee('RPT-TERKIRIM-001');
     }
 
+
+    public function test_super_admin_melihat_status_dan_waktu_riwayat_notifikasi(): void
+    {
+        $laporan = $this->buatLaporan('RPT-ADMIN-WA-001');
+        $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+
+        NotificationLog::create([
+            'laporan_warga_id' => $laporan->id,
+            'user_id' => $petugas->id,
+            'recipient_phone' => $petugas->nomor_telepon,
+            'provider_message_id' => 'mock_report_history_001',
+            'status' => 'simulated',
+            'created_at' => now()->subMinutes(5),
+            'updated_at' => now()->subMinutes(5),
+        ]);
+
+        NotificationLog::create([
+            'laporan_warga_id' => $laporan->id,
+            'user_id' => $petugas->id,
+            'recipient_phone' => $petugas->nomor_telepon,
+            'provider_message_id' => 'wamid.report_history_002',
+            'status' => 'delivered',
+            'accepted_at' => now()->subMinutes(4),
+            'delivered_at' => now()->subMinutes(3),
+        ]);
+
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.laporan-warga.index'))
+            ->assertOk()
+            ->assertSee('Simulasi (tidak dikirim)')
+            ->assertSee('Terkirim ke penerima')
+            ->assertSee('Diterima penyedia')
+            ->assertSee('ID penyedia: wamid.report_history_002');
+    }
+
+    public function test_super_admin_dapat_melihat_detail_notifikasi_yang_gagal(): void
+    {
+        $laporan = $this->buatLaporan('RPT-ADMIN-WA-FAILED-001');
+
+        NotificationLog::create([
+            'laporan_warga_id' => $laporan->id,
+            'recipient_phone' => '6281234567890',
+            'status' => 'failed',
+            'error_code' => '131000',
+            'error_message' => 'Template pesan tidak tersedia.',
+        ]);
+
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.laporan-warga.index'))
+            ->assertOk()
+            ->assertSee('Gagal')
+            ->assertSee('131000')
+            ->assertSee('Template pesan tidak tersedia.');
+    }
+
     public function test_admin_posko_tidak_dapat_mengakses_panel_pengelolaan_laporan_super_admin(): void
     {
         $adminPosko = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
