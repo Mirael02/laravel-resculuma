@@ -4,8 +4,6 @@ namespace App\Services;
 
 use App\Models\Posko;
 use App\Models\Scopes\PoskoScope;
-use App\Models\User;
-use Illuminate\Support\Collection;
 
 class NearestPoskoService
 {
