@@ -61,6 +61,7 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::post('/petugas', [PetugasController::class, 'store'])->name('petugas.store');
         Route::patch('/petugas/{petugas}/penugasan', [PetugasController::class, 'updatePenugasan'])->name('petugas.penugasan');
         Route::patch('/petugas/{petugas}/toggle-status', [PetugasController::class, 'toggleStatus'])->name('petugas.toggle-status');
+        Route::patch('/petugas/{petugas}/toggle-duty', [PetugasController::class, 'toggleDuty'])->name('petugas.toggle-duty');
 
         // Kelola Kategori & Jenis Barang Logistik
         Route::resource('kategori-logistik', KategoriLogistikController::class)
