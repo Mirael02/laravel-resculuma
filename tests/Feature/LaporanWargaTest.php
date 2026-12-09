@@ -88,7 +88,7 @@ class LaporanWargaTest extends TestCase
 
         $this->assertDatabaseHas('laporan_warga', [
             'nama_pelapor' => 'Pelapor Tanpa Posko',
-            'id_posko' => User::where('email', 'candipuro@resculuma.id')->value('id_posko'),
+            'id_posko' => User::where('email', 'pronojiwo@resculuma.id')->value('id_posko'),
             'status_laporan' => 'terkirim',
         ]);
     }
