@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Posko\PengajuanPoskoController;
 use App\Http\Controllers\PoskoStatusController;
 use App\Http\Controllers\PublicPoskoController;
+use App\Http\Controllers\LaporanWargaController;
 use App\Http\Controllers\Posko\PengungsiController;
 use App\Http\Controllers\Posko\StokController;
 use App\Http\Controllers\Admin\KategoriLogistikController;
@@ -17,7 +18,9 @@ use App\Http\Controllers\Posko\RequestLogistikController as PoskoRequestLogistik
 use Illuminate\Support\Facades\Route;
 
 // Halaman & Layanan Publik (Tanpa Login)
-Route::get('/', [PublicPoskoController::class, 'index'])->name('home');\nRoute::get('/laporan-warga', [LaporanWargaController::class, 'create'])->name('laporan-warga.create');\nRoute::post('/laporan-warga', [LaporanWargaController::class, 'store'])->middleware('throttle:5,1')->name('laporan-warga.store');
+Route::get('/', [PublicPoskoController::class, 'index'])->name('home');
+Route::get('/laporan-warga', [LaporanWargaController::class, 'create'])->name('laporan-warga.create');
+Route::post('/laporan-warga', [LaporanWargaController::class, 'store'])->middleware('throttle:5,1')->name('laporan-warga.store');
 
 // Rute Autentikasi & Pemulihan Kata Sandi Petugas
 Route::middleware('guest')->group(function () {
