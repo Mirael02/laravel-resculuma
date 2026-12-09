@@ -33,6 +33,15 @@
             <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ $errors->first() }}</div>
         @endif
 
+        <section class="grid grid-cols-2 gap-3 md:grid-cols-5">
+            @foreach ($ringkasanStatus as $ringkasan)
+                <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <p class="text-xs text-slate-500">{{ $ringkasan['label'] }}</p>
+                    <p class="mt-1 text-2xl font-bold text-slate-800">{{ $ringkasan['total'] }}</p>
+                </div>
+            @endforeach
+        </section>
+
         <section class="space-y-4">
             @forelse ($laporans as $laporan)
                 <article class="rounded-xl border border-slate-200 bg-white p-5">
@@ -67,6 +76,12 @@
                     </div>
                     @if ($laporan->foto_bukti)
                         <a href="{{ route('admin.laporan-warga.foto', $laporan) }}" class="mt-3 inline-block text-sm font-semibold text-orange-700 hover:underline">Unduh foto pendukung</a>
+                    @endif
+                    @if ($laporan->catatan_petugas)
+                        <div class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-3">
+                            <p class="text-xs font-semibold text-blue-900">Catatan tindak lanjut</p>
+                            <p class="mt-1 whitespace-pre-line text-sm text-blue-900">{{ $laporan->catatan_petugas }}</p>
+                        </div>
                     @endif
                     <form method="POST" action="{{ route('admin.laporan-warga.status', $laporan) }}" class="mt-5 grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-[1fr_2fr_auto]">
                         @csrf
