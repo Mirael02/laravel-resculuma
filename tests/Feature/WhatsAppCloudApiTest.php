@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Services\\WhatsAppCloudApiService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Http\\Client\\Request as ClientRequest;
-use Illuminate\\Support\\Facades\\Http;
-use Tests\\TestCase;
+use App\Services\WhatsAppCloudApiService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
 
 class WhatsAppCloudApiTest extends TestCase
 {
