@@ -221,13 +221,7 @@
                                         <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Tidak Piket</span>
                                     @endif
                                     @if ($petugas->is_active && $petugas->id_posko)
-                                        <form method="POST" action="{{ route('admin.petugas.toggle-duty', $petugas) }}" class="mt-2">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100">
-                                                {{ $petugas->is_on_duty ? 'Akhiri Piket' : 'Mulai Piket' }}
-                                            </button>
-                                        </form>
+                                        <p class="mt-2 text-xs text-slate-500">Petugas mengatur status piket melalui dashboard masing-masing.</p>
                                     @endif
                                 </td>
 
