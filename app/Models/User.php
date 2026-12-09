@@ -21,6 +21,9 @@ class User extends Authenticatable
         'role',
         'is_active',
         'is_on_duty',
+        'whatsapp_notifications_enabled',
+        'whatsapp_opt_in_at',
+        'whatsapp_opt_in_source',
     ];
 
     protected $hidden = [
@@ -35,6 +38,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'is_on_duty' => 'boolean',
+            'whatsapp_notifications_enabled' => 'boolean',
+            'whatsapp_opt_in_at' => 'datetime',
         ];
     }
 
