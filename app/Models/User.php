@@ -20,6 +20,7 @@ class User extends Authenticatable
         'password',
         'role',
         'is_active',
+        'is_on_duty',
     ];
 
     protected $hidden = [
@@ -33,6 +34,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'is_on_duty' => 'boolean',
         ];
     }
 
