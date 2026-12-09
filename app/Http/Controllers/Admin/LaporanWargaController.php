@@ -30,9 +30,25 @@ class LaporanWargaController extends Controller
             });
         }
 
+        $statusCounts = LaporanWarga::query()
+            ->selectRaw('status_laporan, COUNT(*) as total')
+            ->groupBy('status_laporan')
+            ->pluck('total', 'status_laporan');
+
+        $ringkasanStatus = collect([
+            'terkirim' => 'Terkirim',
+            'diverifikasi' => 'Diverifikasi',
+            'ditindaklanjuti' => 'Ditindaklanjuti',
+            'selesai' => 'Selesai',
+            'ditolak' => 'Ditolak',
+        ])->map(fn (string $label, string $status) => [
+            'label' => $label,
+            'total' => (int) ($statusCounts[$status] ?? 0),
+        ]);
+
         $laporans = $query->paginate(15)->withQueryString();
 
-        return view('admin.laporan-warga.index', compact('laporans'));
+        return view('admin.laporan-warga.index', compact('laporans', 'ringkasanStatus'));
     }
 
     public function downloadPhoto(LaporanWarga $laporanWarga): StreamedResponse
