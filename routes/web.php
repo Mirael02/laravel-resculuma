@@ -9,6 +9,7 @@ use App\Http\Controllers\Posko\PengajuanPoskoController;
 use App\Http\Controllers\PoskoStatusController;
 use App\Http\Controllers\PublicPoskoController;
 use App\Http\Controllers\LaporanWargaController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use App\Http\Controllers\Posko\PengungsiController;
 use App\Http\Controllers\Posko\StokController;
 use App\Http\Controllers\Admin\KategoriLogistikController;
