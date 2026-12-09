@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Bencana;
 use App\Models\LaporanWarga;
+use App\Models\NotificationLog;
+use App\Jobs\SendWhatsAppAlert;
 use App\Services\NearestPoskoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +60,7 @@ class LaporanWargaController extends Controller
             $kodeLaporan = 'LPR-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6));
         } while (LaporanWarga::where('kode_laporan', $kodeLaporan)->exists());
 
-        LaporanWarga::create([
+        $laporan = LaporanWarga::create([
             ...$validated,
             'id_posko' => $posko?->id,
             'verified_by' => null,
@@ -68,6 +70,19 @@ class LaporanWargaController extends Controller
             'is_wa_sent' => false,
             'wa_sent_at' => null,
         ]);
+
+        if ($posko) {
+            foreach ($posko->users as $petugas) {
+                $log = NotificationLog::create([
+                    'laporan_warga_id' => $laporan->id,
+                    'user_id' => $petugas->id,
+                    'recipient_phone' => $petugas->nomor_telepon,
+                    'status' => 'queued',
+                ]);
+
+                SendWhatsAppAlert::dispatch($log->id);
+            }
+        }
 
         $message = 'Laporan berhasil dikirim. Simpan kode laporan Anda: ' . $kodeLaporan . '.';
         $message .= $posko
