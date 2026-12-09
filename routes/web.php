@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\PetugasController;
+use App\Http\Controllers\Admin\LaporanWargaController as AdminLaporanWargaController;
 use App\Http\Controllers\Admin\PoskoController as AdminPoskoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -47,6 +48,10 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::get('/dashboard', function () {
             return view('admin.dashboard');
         })->name('dashboard');
+
+        // Verifikasi laporan warga
+        Route::get('/laporan-warga', [AdminLaporanWargaController::class, 'index'])->name('laporan-warga.index');
+        Route::patch('/laporan-warga/{laporanWarga}/status', [AdminLaporanWargaController::class, 'updateStatus'])->name('laporan-warga.status');
 
         // Manajemen Posko dan verifikasi pengajuan
         Route::get('/posko', [AdminPoskoController::class, 'index'])->name('posko.index');
