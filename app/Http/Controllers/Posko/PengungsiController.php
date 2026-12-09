@@ -7,13 +7,11 @@ use App\Models\Pengungsi;
 use App\Models\Posko;
 use App\Services\LogistikStockService;
 use Illuminate\Http\RedirectResponse;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,16 +19,16 @@ class PengungsiController extends Controller
 {
     private const KATEGORI_MANUAL = ['ibu_hamil', 'ibu_menyusui', 'disabilitas'];
 
-    public function index(): View
+    public function index(request $request): View
     {
         Gate::authorize('viewAny', Pengungsi::class);
 
         $daftarPengungsi = Pengungsi::with('kelompokRentan')->latest('tanggal_masuk')->paginate(15);
         $statistik = [
             'total' => Pengungsi::where('status_pengungsi', 'terdaftar')->count(),
-            'balita' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', auth()->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->where('kategori', 'balita')->count(),
-            'lansia' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', auth()->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->where('kategori', 'lansia')->count(),
-            'kondisi_lain' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', auth()->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->whereIn('kategori', self::KATEGORI_MANUAL)->count(),
+            'balita' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->where('kategori', 'balita')->count(),
+            'lansia' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->where('kategori', 'lansia')->count(),
+            'kondisi_lain' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->whereIn('kategori', self::KATEGORI_MANUAL)->count(),
         ];
 
         return view('posko.pengungsi.index', compact('daftarPengungsi', 'statistik'));

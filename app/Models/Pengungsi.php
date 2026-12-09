@@ -17,9 +17,19 @@ class Pengungsi extends Model
     protected $table = 'pengungsi';
 
     protected $fillable = [
-        'id_posko', 'recorded_by', 'nik', 'nama_lengkap', 'jenis_kelamin',
-        'usia', 'desa_asal', 'kecamatan_asal', 'kelompok_rentan',
-        'kebutuhan_khusus', 'status_pengungsi', 'tanggal_masuk', 'tanggal_keluar',
+        'id_posko',
+        'recorded_by',
+        'nik',
+        'nama_lengkap',
+        'jenis_kelamin',
+        'usia',
+        'desa_asal',
+        'kecamatan_asal',
+        'kelompok_rentan',
+        'kebutuhan_khusus',
+        'status_pengungsi',
+        'tanggal_masuk',
+        'tanggal_keluar',
     ];
 
     protected function casts(): array
