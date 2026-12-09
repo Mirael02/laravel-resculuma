@@ -30,7 +30,7 @@ class SendWhatsAppAlert implements ShouldQueue
     {
         $log = NotificationLog::with('laporanWarga')->findOrFail($this->notificationLogId);
 
-        if ($log->provider_message_id || in_array($log->status, ['delivered', 'read'], true)) {
+        if ($log->provider_message_id || in_array($log->status, ['delivered', 'read', 'simulated'], true)) {
             return;
         }
 
@@ -43,18 +43,22 @@ class SendWhatsAppAlert implements ShouldQueue
                 $report->lokasi_detail
             );
 
+            $isSimulation = str_starts_with($messageId, 'mock_');
+
             $log->update([
                 'provider_message_id' => $messageId,
-                'status' => 'sent',
-                'accepted_at' => now(),
+                'status' => $isSimulation ? 'simulated' : 'sent',
+                'accepted_at' => $isSimulation ? null : now(),
                 'error_code' => null,
                 'error_message' => null,
             ]);
 
-            $report->update([
-                'is_wa_sent' => true,
-                'wa_sent_at' => $report->wa_sent_at ?? now(),
-            ]);
+            if (! $isSimulation) {
+                $report->update([
+                    'is_wa_sent' => true,
+                    'wa_sent_at' => $report->wa_sent_at ?? now(),
+                ]);
+            }
         } catch (Throwable $exception) {
             $log->update([
                 'status' => 'failed',
@@ -68,7 +72,7 @@ class SendWhatsAppAlert implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         NotificationLog::whereKey($this->notificationLogId)
-            ->whereNotIn('status', ['delivered', 'read'])
+            ->whereNotIn('status', ['delivered', 'read', 'simulated'])
             ->update([
                 'status' => 'failed',
                 'error_message' => mb_substr($exception?->getMessage() ?? 'Pengiriman gagal.', 0, 2000),
