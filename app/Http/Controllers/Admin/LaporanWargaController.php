@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\LaporanWarga;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class LaporanWargaController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = LaporanWarga::with(['bencana:id,nama_bencana', 'posko:id,nama_posko', 'verifier:id,nama'])
+            ->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status_laporan', $request->input('status'));
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->string('search')->trim()->toString();
+            $query->where(function ($builder) use ($search) {
+                $builder->where('kode_laporan', 'ilike', "%{$search}%")
+                    ->orWhere('nama_pelapor', 'ilike', "%{$search}%")
+                    ->orWhere('lokasi_detail', 'ilike', "%{$search}%");
+            });
+        }
+
+        $laporans = $query->paginate(15)->withQueryString();
+
+        return view('admin.laporan-warga.index', compact('laporans'));
+    }
+
+    public function updateStatus(Request $request, LaporanWarga $laporanWarga): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status_laporan' => ['required', 'in:diverifikasi,ditindaklanjuti,selesai,ditolak'],
+            'catatan_petugas' => ['nullable', 'string', 'max:3000'],
+        ]);
+
+        $laporanWarga->update([
+            ...$validated,
+            'verified_by' => $request->user()->id,
+        ]);
+
+        return back()->with('status', "Status laporan {$laporanWarga->kode_laporan} berhasil diperbarui.");
+    }
+}
