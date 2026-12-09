@@ -101,7 +101,7 @@ class LaporanWargaTest extends TestCase
             'whatsapp_notifications_enabled' => false,
         ]);
 
-        $bencana = \\App\\Models\\Bencana::where('is_active', true)->firstOrFail();
+        $bencana = \App\Models\Bencana::where('is_active', true)->firstOrFail();
 
         $this->post(route('laporan-warga.store'), [
             'id_bencana' => $bencana->id,
