@@ -51,7 +51,7 @@ class LaporanWargaController extends Controller
 
         $fotoPath = $request->file('foto_bukti')?->store('laporan-warga', 'local');
 
-        $posko = $nearestPosko->findNearestAvailablePosko(
+        $posko = $nearestPosko->findNearestOperationalPosko(
             (float) $validated['latitude'],
             (float) $validated['longitude']
         );
