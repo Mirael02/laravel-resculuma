@@ -8,10 +8,11 @@ use App\Models\Scopes\PoskoScope;
 class NearestPoskoService
 {
     /**
-     * Pilih posko aktif terdekat yang memiliki minimal satu petugas aktif
-     * dan sedang bertugas. Jarak dihitung dari koordinat laporan (Haversine).
+     * Pilih Posko terdekat yang telah disetujui, berstatus operasional aktif,
+     * dan memiliki koordinat. Penerima WhatsApp dimuat terpisah dari
+     * penentuan Posko agar persetujuan notifikasi tidak memengaruhi penugasan.
      */
-    public function findNearestAvailablePosko(float $latitude, float $longitude): ?Posko
+    public function findNearestOperationalPosko(float $latitude, float $longitude): ?Posko
     {
         $poskos = Posko::withoutGlobalScope(PoskoScope::class)
             ->with(['users' => fn ($query) => $query
@@ -27,7 +28,6 @@ class NearestPoskoService
             ->get();
 
         return $poskos
-            ->filter(fn (Posko $posko) => $posko->users->isNotEmpty())
             ->map(function (Posko $posko) use ($latitude, $longitude) {
                 $posko->jarak_laporan_km = $this->distanceInKm(
                     $latitude,
