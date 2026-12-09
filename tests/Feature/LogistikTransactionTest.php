@@ -200,4 +200,65 @@ class LogistikTransactionTest extends TestCase
             ->assertDontSee('TRX-PRONOJIWO-PRIVATE');
     }
 
+
+    public function test_pencatatan_stok_awal_membuat_transaksi_masuk(): void
+    {
+        $admin = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+        $stok = PoskoStock::withoutGlobalScopes()->where('id_posko', $admin->id_posko)->where('id_item_logistik', $item->id)->first();
+        $jumlahSebelum = $stok?->jumlah_tersedia ?? 0;
+
+        $this->actingAs($admin)->post(route('posko.stok.store'), [
+            'id_item_logistik' => $item->id,
+            'jumlah_tersedia' => 9,
+            'ambang_batas_kritis' => 4,
+            'sumber_atau_tujuan' => 'Stok awal gudang BPBD',
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $this->assertDatabaseHas('posko_stocks', [
+            'id_posko' => $admin->id_posko,
+            'id_item_logistik' => $item->id,
+            'jumlah_tersedia' => $jumlahSebelum + 9,
+            'ambang_batas_kritis' => 4,
+        ]);
+        $this->assertDatabaseHas('logistik_transactions', [
+            'id_posko' => $admin->id_posko,
+            'id_item_logistik' => $item->id,
+            'jenis_transaksi' => 'masuk',
+            'jumlah' => 9,
+            'sumber_atau_tujuan' => 'Stok awal gudang BPBD',
+        ]);
+    }
+
+    public function test_update_stok_mengabaikan_perubahan_jumlah_langsung(): void
+    {
+        $admin = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $stok = PoskoStock::withoutGlobalScopes()->where('id_posko', $admin->id_posko)->firstOrFail();
+        $jumlahSebelum = $stok->jumlah_tersedia;
+        $jumlahTransaksiSebelum = LogistikTransaction::withoutGlobalScopes()->count();
+
+        $this->actingAs($admin)->put(route('posko.stok.update', $stok), [
+            'jumlah_tersedia' => $jumlahSebelum + 500,
+            'ambang_batas_kritis' => 7,
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $this->assertDatabaseHas('posko_stocks', [
+            'id' => $stok->id,
+            'jumlah_tersedia' => $jumlahSebelum,
+            'ambang_batas_kritis' => 7,
+        ]);
+        $this->assertSame($jumlahTransaksiSebelum, LogistikTransaction::withoutGlobalScopes()->count());
+    }
+
+    public function test_stok_positif_tidak_dapat_dihapus(): void
+    {
+        $admin = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $stok = PoskoStock::withoutGlobalScopes()->where('id_posko', $admin->id_posko)->firstOrFail();
+
+        $this->actingAs($admin)->delete(route('posko.stok.destroy', $stok))
+            ->assertSessionHasErrors('stok');
+
+        $this->assertDatabaseHas('posko_stocks', ['id' => $stok->id]);
+    }
+
 }
