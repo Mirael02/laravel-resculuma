@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class LaporanWarga extends Model
 {
@@ -56,7 +57,7 @@ class LaporanWarga extends Model
         return $this->belongsTo(User::class, 'verified_by');
     }
 
-    public function notificationLogs()
+    public function notificationLogs(): HasMany
     {
         return $this->hasMany(NotificationLog::class, 'laporan_warga_id');
     }
