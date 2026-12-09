@@ -52,7 +52,7 @@
                         <p><strong>Petugas verifikasi:</strong> {{ $laporan->verifier?->nama ?? 'Belum diverifikasi' }}</p>
                     </div>
                     @if ($laporan->foto_bukti)
-                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($laporan->foto_bukti) }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-semibold text-orange-700 hover:underline">Lihat foto pendukung</a>
+                        <a href="{{ route('admin.laporan-warga.foto', $laporan) }}" class="mt-3 inline-block text-sm font-semibold text-orange-700 hover:underline">Unduh foto pendukung</a>
                     @endif
                     <form method="POST" action="{{ route('admin.laporan-warga.status', $laporan) }}" class="mt-5 grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-[1fr_2fr_auto]">
                         @csrf
