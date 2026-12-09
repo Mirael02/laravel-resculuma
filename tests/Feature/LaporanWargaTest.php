@@ -18,6 +18,7 @@ class LaporanWargaTest extends TestCase
         parent::setUp();
         $this->seed();
         Storage::fake('local');
+        Queue::fake();
     }
 
     public function test_form_laporan_warga_dapat_diakses_tanpa_login(): void
@@ -31,7 +32,12 @@ class LaporanWargaTest extends TestCase
     public function test_laporan_disimpan_dan_diarahkan_ke_posko_terdekat_dengan_petugas_piket(): void
     {
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
-        $petugas->update(['is_on_duty' => true]);
+        $petugas->update([
+            'is_on_duty' => true,
+            'whatsapp_notifications_enabled' => true,
+            'whatsapp_opt_in_at' => now(),
+            'whatsapp_opt_in_source' => 'test',
+        ]);
 
         $bencana = \App\Models\Bencana::where('is_active', true)->firstOrFail();
 
@@ -55,6 +61,12 @@ class LaporanWargaTest extends TestCase
         $this->assertSame('terkirim', $laporan->status_laporan);
         $this->assertFalse($laporan->is_wa_sent);
         $this->assertNull($laporan->verified_by);
+        $this->assertDatabaseHas('notification_logs', [
+            'laporan_warga_id' => $laporan->id,
+            'user_id' => $petugas->id,
+            'status' => 'queued',
+        ]);
+        Queue::assertPushed(SendWhatsAppAlert::class);
     }
 
     public function test_laporan_tetap_disimpan_jika_tidak_ada_posko_dengan_petugas_piket(): void
