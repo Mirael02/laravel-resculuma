@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Bencana;
 use App\Models\LaporanWarga;
+use App\Models\NotificationLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
