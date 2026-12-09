@@ -24,9 +24,9 @@ class LaporanWargaController extends Controller
         if ($request->filled('search')) {
             $search = $request->string('search')->trim()->toString();
             $query->where(function ($builder) use ($search) {
-                $builder->where('kode_laporan', 'ilike', "%{$search}%")
-                    ->orWhere('nama_pelapor', 'ilike', "%{$search}%")
-                    ->orWhere('lokasi_detail', 'ilike', "%{$search}%");
+                $builder->where('kode_laporan', 'like', "%{$search}%")
+                    ->orWhere('nama_pelapor', 'like', "%{$search}%")
+                    ->orWhere('lokasi_detail', 'like', "%{$search}%");
             });
         }
 
