@@ -14,7 +14,7 @@ class LaporanWargaController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = LaporanWarga::with(['bencana:id,nama_bencana', 'posko:id,nama_posko', 'verifier:id,nama'])
+        $query = LaporanWarga::with(['bencana:id,nama_bencana', 'posko:id,nama_posko', 'verifier:id,nama', 'notificationLogs.user:id,nama'])
             ->latest();
 
         if ($request->filled('status')) {
