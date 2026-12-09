@@ -30,7 +30,7 @@ class LaporanWargaTest extends TestCase
             ->assertSee('Kirim Laporan');
     }
 
-    public function test_laporan_disimpan_dan_diarahkan_ke_posko_terdekat_dengan_petugas_piket(): void
+    public function test_laporan_diarahkan_ke_posko_terdekat_dan_notifikasi_dikirim_ke_petugas_opt_in(): void
     {
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
         $petugas->update([
@@ -70,7 +70,7 @@ class LaporanWargaTest extends TestCase
         Queue::assertPushed(SendWhatsAppAlert::class);
     }
 
-    public function test_laporan_tetap_disimpan_jika_tidak_ada_posko_dengan_petugas_piket(): void
+    public function test_laporan_tetap_diarahkan_ke_posko_meski_tidak_ada_petugas_piket(): void
     {
         User::where('role', 'admin_posko')->update(['is_on_duty' => false]);
         $bencana = \App\Models\Bencana::where('is_active', true)->firstOrFail();
@@ -88,12 +88,12 @@ class LaporanWargaTest extends TestCase
 
         $this->assertDatabaseHas('laporan_warga', [
             'nama_pelapor' => 'Pelapor Tanpa Posko',
-            'id_posko' => null,
+            'id_posko' => User::where('email', 'candipuro@resculuma.id')->value('id_posko'),
             'status_laporan' => 'terkirim',
         ]);
     }
 
-    public function test_petugas_tanpa_persetujuan_whatsapp_tidak_dipilih_untuk_notifikasi(): void
+    public function test_laporan_tetap_diarahkan_ke_posko_jika_petugas_tidak_opt_in_whatsapp(): void
     {
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
         $petugas->update([
@@ -116,7 +116,7 @@ class LaporanWargaTest extends TestCase
 
         $this->assertDatabaseHas('laporan_warga', [
             'nama_pelapor' => 'Pelapor Tanpa Persetujuan',
-            'id_posko' => null,
+            'id_posko' => $petugas->id_posko,
         ]);
         $this->assertDatabaseMissing('notification_logs', [
             'recipient_phone' => $petugas->nomor_telepon,
