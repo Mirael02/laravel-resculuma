@@ -15,9 +15,12 @@ class WhatsAppWebhookController extends Controller
         $token = $request->query('hub_verify_token', $request->query('hub.verify_token'));
         $challenge = $request->query('hub_challenge', $request->query('hub.challenge'));
 
+        $verifyToken = (string) config('services.whatsapp.verify_token');
+
         if ($mode === 'subscribe'
+            && $verifyToken !== ''
             && is_string($token)
-            && hash_equals((string) config('services.whatsapp.verify_token'), $token)
+            && hash_equals($verifyToken, $token)
             && is_string($challenge)) {
             return response($challenge, 200)->header('Content-Type', 'text/plain');
         }
