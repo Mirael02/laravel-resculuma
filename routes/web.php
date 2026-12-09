@@ -70,7 +70,6 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::post('/petugas', [PetugasController::class, 'store'])->name('petugas.store');
         Route::patch('/petugas/{petugas}/penugasan', [PetugasController::class, 'updatePenugasan'])->name('petugas.penugasan');
         Route::patch('/petugas/{petugas}/toggle-status', [PetugasController::class, 'toggleStatus'])->name('petugas.toggle-status');
-        Route::patch('/petugas/{petugas}/toggle-duty', [PetugasController::class, 'toggleDuty'])->name('petugas.toggle-duty');
 
         // Kelola Kategori & Jenis Barang Logistik
         Route::resource('kategori-logistik', KategoriLogistikController::class)
@@ -96,6 +95,9 @@ Route::middleware(['auth', 'role:admin_posko'])
         // Pengajuan hanya untuk akun Admin Posko yang belum memiliki penugasan
         Route::get('/pengajuan', [PengajuanPoskoController::class, 'create'])->name('pengajuan.create');
         Route::post('/pengajuan', [PengajuanPoskoController::class, 'store'])->name('pengajuan.store');
+
+        Route::patch('/status-piket', [PetugasController::class, 'toggleOwnDuty'])->name('status-piket');
+        Route::patch('/notifikasi-whatsapp', [PetugasController::class, 'updateWhatsAppPreference'])->name('notifikasi-whatsapp');
 
         // Operasional hanya dapat diakses setelah akun terhubung dengan Posko
         Route::middleware('posko.assigned')->group(function () {
