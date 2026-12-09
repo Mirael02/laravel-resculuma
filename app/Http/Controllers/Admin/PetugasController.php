@@ -136,19 +136,6 @@ class PetugasController extends Controller
 
         return back()->with('status', "Akun {$petugas->nama} berhasil {$label}.");
     }
-    public function toggleDuty(Request $request, User $petugas): RedirectResponse
-    {
-        abort_unless($petugas->isAdminPosko(), 404);
-        abort_if(! $petugas->is_active || $petugas->id_posko === null, 422, 'Petugas harus aktif dan sudah ditugaskan ke Posko.');
-        
-        $petugas->update(['is_on_duty' => ! $petugas->is_on_duty]);
-
-        $label = $petugas->fresh()->is_on_duty ? 'sedang bertugas' : 'tidak sedang bertugas';
-
-        return back()->with('status', "Status piket {$petugas->nama} diperbarui: {$label}.");
-    }
-
-
     public function toggleOwnDuty(Request $request): RedirectResponse
     {
         $petugas = $request->user();
