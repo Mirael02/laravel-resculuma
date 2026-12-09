@@ -1,20 +1,44 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\\Feature;
 
-use App\Services\WhatsAppCloudApiService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\Request as ClientRequest;
-use Illuminate\Support\Facades\Http;
-use Tests\TestCase;
+use App\\Services\\WhatsAppCloudApiService;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Http\\Client\\Request as ClientRequest;
+use Illuminate\\Support\\Facades\\Http;
+use Tests\\TestCase;
 
 class WhatsAppCloudApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_mock_driver_returns_simulated_message_id_without_calling_meta(): void
+    {
+        config([
+            'services.whatsapp.driver' => 'mock',
+            'services.whatsapp.phone_number_id' => null,
+            'services.whatsapp.access_token' => null,
+            'services.whatsapp.api_version' => null,
+            'services.whatsapp.report_template' => null,
+        ]);
+
+        Http::fake();
+
+        $messageId = app(WhatsAppCloudApiService::class)->sendReportAlert(
+            '081234567890',
+            'LPR-20261209-ABC123',
+            'Publik',
+            'Desa Contoh'
+        );
+
+        $this->assertStringStartsWith('mock_', $messageId);
+        Http::assertNothingSent();
+    }
+
     public function test_service_sends_template_using_normalized_indonesian_number(): void
     {
         config([
+            'services.whatsapp.driver' => 'cloud_api',
             'services.whatsapp.phone_number_id' => '123456789',
             'services.whatsapp.access_token' => 'test-token',
             'services.whatsapp.api_version' => 'vXX.X',
