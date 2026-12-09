@@ -148,4 +148,45 @@ class PetugasController extends Controller
         return back()->with('status', "Status piket {$petugas->nama} diperbarui: {$label}.");
     }
 
+
+    public function toggleOwnDuty(Request $request): RedirectResponse
+    {
+        $petugas = $request->user();
+        abort_unless($petugas->isAdminPosko(), 403);
+        abort_if(! $petugas->is_active || $petugas->id_posko === null, 422, 'Akun harus aktif dan sudah ditugaskan ke Posko.');
+
+        $posko = $petugas->posko;
+        abort_unless($posko && $posko->status_verifikasi === 'disetujui', 422, 'Posko belum disetujui.');
+        abort_if(! $petugas->is_on_duty && $posko->status_operasional !== 'aktif', 422, 'Piket hanya dapat dimulai saat Posko berstatus aktif.');
+
+        $petugas->update(['is_on_duty' => ! $petugas->is_on_duty]);
+
+        return back()->with('status', $petugas->fresh()->is_on_duty
+            ? 'Anda sekarang tercatat sedang piket.'
+            : 'Status piket Anda telah diakhiri.');
+    }
+
+    public function updateWhatsAppPreference(Request $request): RedirectResponse
+    {
+        $petugas = $request->user();
+        abort_unless($petugas->isAdminPosko(), 403);
+
+        $validated = $request->validate([
+            'whatsapp_notifications_enabled' => ['required', 'boolean'],
+        ]);
+
+        $enabled = (bool) $validated['whatsapp_notifications_enabled'];
+        abort_if($enabled && ! $petugas->nomor_telepon, 422, 'Isi nomor WhatsApp pada data akun sebelum mengaktifkan notifikasi.');
+
+        $petugas->update([
+            'whatsapp_notifications_enabled' => $enabled,
+            'whatsapp_opt_in_at' => $enabled ? now() : null,
+            'whatsapp_opt_in_source' => $enabled ? 'posko_dashboard' : null,
+        ]);
+
+        return back()->with('status', $enabled
+            ? 'Persetujuan notifikasi WhatsApp berhasil diaktifkan.'
+            : 'Persetujuan notifikasi WhatsApp berhasil dinonaktifkan.');
+    }
+
 }
