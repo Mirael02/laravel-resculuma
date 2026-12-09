@@ -18,6 +18,17 @@ class WhatsAppCloudApiService
             throw new RuntimeException('Konfigurasi WhatsApp Cloud API belum lengkap.');
         }
 
+        $phone = preg_replace('/\D+/', '', $phone) ?? '';
+        if (str_starts_with($phone, '0')) {
+            $phone = '62' . substr($phone, 1);
+        } elseif (str_starts_with($phone, '8')) {
+            $phone = '62' . $phone;
+        }
+
+        if (! preg_match('/^62[0-9]{8,13}$/', $phone)) {
+            throw new RuntimeException('Nomor WhatsApp petugas tidak valid. Gunakan nomor Indonesia yang aktif.');
+        }
+
         $response = Http::withToken($accessToken)
             ->acceptJson()
             ->asJson()
