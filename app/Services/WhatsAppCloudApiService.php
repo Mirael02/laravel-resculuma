@@ -1,16 +1,16 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use Illuminate\\Support\\Facades\\Http;
-use Illuminate\\Support\\Str;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class WhatsAppCloudApiService
 {
     public function sendReportAlert(string $phone, string $reportCode, string $category, string $location): string
     {
-        $phone = preg_replace('/\\D+/', '', $phone) ?? '';
+        $phone = preg_replace('/\D+/', '', $phone) ?? '';
         if (str_starts_with($phone, '0')) {
             $phone = '62' . substr($phone, 1);
         } elseif (str_starts_with($phone, '8')) {
