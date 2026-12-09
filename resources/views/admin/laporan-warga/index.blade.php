@@ -62,14 +62,37 @@
                     </div>
                     <div class="mt-4 rounded-lg bg-slate-50 p-3">
                         <p class="text-sm font-semibold">Riwayat Notifikasi WhatsApp</p>
-                        @forelse ($laporan->notificationLogs as $notification)
-                            <p class="mt-1 text-xs text-slate-600">
-                                {{ $notification->user?->nama ?? $notification->recipient_phone }}:
-                                {{ ucfirst($notification->status) }}
-                                @if ($notification->error_message)
-                                    — {{ $notification->error_message }}
+                        @forelse ($laporan->notificationLogs->sortByDesc('created_at') as $notification)
+                            <div class="mt-3 border-t border-slate-200 pt-3 first:border-0 first:pt-1">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <p class="text-xs font-semibold text-slate-700">
+                                        {{ $notification->user?->nama ?? $notification->recipient_phone }}
+                                    </p>
+                                    <span class="rounded-full bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-700">
+                                        {{ $notification->status_label }}
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-xs text-slate-500">
+                                    Dibuat: {{ $notification->created_at?->format('d/m/Y H:i') ?? '—' }}
+                                    @if ($notification->accepted_at)
+                                        · Diterima penyedia: {{ $notification->accepted_at->format('d/m/Y H:i') }}
+                                    @endif
+                                    @if ($notification->delivered_at)
+                                        · Terkirim: {{ $notification->delivered_at->format('d/m/Y H:i') }}
+                                    @endif
+                                    @if ($notification->read_at)
+                                        · Dibaca: {{ $notification->read_at->format('d/m/Y H:i') }}
+                                    @endif
+                                </p>
+                                @if ($notification->provider_message_id)
+                                    <p class="mt-1 break-all text-xs text-slate-500">ID penyedia: {{ $notification->provider_message_id }}</p>
                                 @endif
-                            </p>
+                                @if ($notification->error_code || $notification->error_message)
+                                    <p class="mt-1 text-xs text-red-700">
+                                        {{ $notification->error_code ? 'Kode: '.$notification->error_code.' — ' : '' }}{{ $notification->error_message }}
+                                    </p>
+                                @endif
+                            </div>
                         @empty
                             <p class="mt-1 text-xs text-slate-500">Belum ada notifikasi yang dijadwalkan.</p>
                         @endforelse
