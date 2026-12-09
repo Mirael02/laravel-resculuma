@@ -167,6 +167,7 @@
                             <th class="py-3 px-4">Petugas</th>
                             <th class="py-3 px-4">Penugasan Posko</th>
                             <th class="py-3 px-4">Status Akun</th>
+                            <th class="py-3 px-4">Status Piket</th>
                             <th class="py-3 px-4 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -213,6 +214,23 @@
                                     @endif
                                 </td>
 
+                                <td class="py-3.5 px-4">
+                                    @if ($petugas->is_on_duty && $petugas->is_active && $petugas->id_posko)
+                                        <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Sedang Piket</span>
+                                    @else
+                                        <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Tidak Piket</span>
+                                    @endif
+                                    @if ($petugas->is_active && $petugas->id_posko)
+                                        <form method="POST" action="{{ route('admin.petugas.toggle-duty', $petugas) }}" class="mt-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100">
+                                                {{ $petugas->is_on_duty ? 'Akhiri Piket' : 'Mulai Piket' }}
+                                            </button>
+                                        </form>
+                                    @endif
+                                </td>
+
                                 <td class="py-3.5 px-4 text-right">
                                     <form method="POST" action="{{ route('admin.petugas.toggle-status', $petugas) }}" class="inline">
                                         @csrf
@@ -233,7 +251,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-8 px-4 text-center text-slate-500">
+                                <td colspan="5" class="py-8 px-4 text-center text-slate-500">
                                     Belum ada data akun admin posko.
                                 </td>
                             </tr>
