@@ -322,7 +322,6 @@
                                         class="inline-flex items-center gap-1.5">
                                         @csrf
                                         @method('PUT')
-                                        <input type="hidden" name="jumlah_tersedia" value="{{ $stok->jumlah_tersedia }}">
                                         <input type="number" name="ambang_batas_kritis" min="1"
                                             value="{{ $stok->ambang_batas_kritis }}"
                                             class="w-20 rounded border border-slate-300 px-2 py-1 text-xs text-right">
