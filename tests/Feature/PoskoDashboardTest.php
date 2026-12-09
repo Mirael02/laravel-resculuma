@@ -78,7 +78,8 @@ class PoskoDashboardTest extends TestCase
         $this->actingAs($admin)
             ->get(route('posko.dashboard'))
             ->assertOk()
-            ->assertSee('0 laporan baru')
+            ->assertSee('Belum ditugaskan ke posko')
+            ->assertDontSee('Laporan Warga Masuk')
             ->assertDontSee('RPT-POSKO-LAIN-001');
     }
 }
