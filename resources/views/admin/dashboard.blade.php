@@ -12,20 +12,8 @@
                     <h1 class="mt-2 text-xl font-bold">Halo, {{ auth()->user()->nama }}</h1>
                     <p class="mt-1 text-sm text-slate-600">Ringkasan statistik seluruh Posko RescuLuma.</p>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white">Logout</button>
-                </form>
             </div>
 
-            <div class="mt-5 flex flex-wrap gap-3">
-                <a href="{{ route('admin.laporan-warga.index') }}" class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white">Verifikasi Laporan Warga</a>
-                <a href="{{ route('admin.posko.index') }}" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white">Verifikasi & Manajemen Posko</a>
-                <a href="{{ route('admin.petugas.index') }}" class="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white">Kelola Akun Petugas Posko</a>
-                <a href="{{ route('admin.kategori-logistik.index') }}" class="rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white">Kelola Kategori Logistik</a>
-                <a href="{{ route('admin.logistik-items.index') }}" class="rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white">Kelola Jenis Barang Logistik</a>
-                <a href="{{ route('admin.request-logistik.index') }}" class="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Permintaan & Redistribusi Logistik</a>
-            </div>
         </section>
 
         <section>
