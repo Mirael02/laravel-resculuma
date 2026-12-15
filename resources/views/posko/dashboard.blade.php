@@ -9,7 +9,7 @@
 
         @if (auth()->user()->id_posko === null)
             <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
-                <h2 class="font-semibold text-amber-900">Akun belum terhubung dengan Posko</h2>
+                <h2 class="font-semibold text-amber-900">Belum ditugaskan ke posko</h2>
                 <p class="mt-1 text-sm text-amber-800">Ajukan Posko baru atau tunggu pemeriksaan pengajuan Anda oleh Super Admin. Fitur operasional akan tersedia setelah pengajuan disetujui.</p>
                 <a href="{{ route('posko.pengajuan.create') }}" class="mt-3 inline-flex rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Ajukan Posko</a>
             </div>
