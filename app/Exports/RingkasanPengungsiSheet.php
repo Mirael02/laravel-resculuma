@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Exports;
+namespace App\Exports;
 
-use App\\Models\\Pengungsi;
-use Illuminate\\Support\\Collection;
-use Illuminate\\Support\\Facades\\DB;
-use Maatwebsite\\Excel\\Concerns\\FromCollection;
-use Maatwebsite\\Excel\\Concerns\\WithHeadings;
-use Maatwebsite\\Excel\\Concerns\\WithTitle;
+use App\Models\Pengungsi;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithTitle;
 
 class RingkasanPengungsiSheet implements FromCollection, WithHeadings, WithTitle
 {
