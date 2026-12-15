@@ -77,7 +77,8 @@
                 <p class="text-2xl font-bold">{{ $statistik['lansia'] }}</p>
             </div>
             <div class="bg-white p-4 rounded-xl border">
-                <p class="text-xs text-slate-500">Kondisi Lain</p>
+                <p class="text-xs text-slate-500">Kelompok Rentan Lainnya</p>
+                <p class="text-[11px] text-slate-400">Ibu hamil, menyusui, disabilitas</p>
                 <p class="text-2xl font-bold">{{ $statistik['kondisi_lain'] }}</p>
             </div>
         </div>
@@ -125,7 +126,7 @@
                         required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div class="md:col-span-2">
-                    <p class="block text-xs font-semibold text-slate-700 mb-2">Validasi Kondisi Rentan</p>
+                    <p class="block text-xs font-semibold text-slate-700 mb-2">Kategori Kelompok Rentan</p>
                     <p class="text-xs text-slate-500 mb-2">Balita (usia di bawah 5 tahun) dan lansia (usia 60 tahun ke
                         atas) ditentukan otomatis dari usia.</p>
                     <div class="flex flex-wrap gap-4 text-sm">
@@ -240,8 +241,8 @@
                                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                                         </div>
                                         <div class="md:col-span-2 xl:col-span-3">
-                                            <p class="mb-2 text-xs font-semibold text-slate-700">Kondisi rentan</p>
-                                            <p class="mb-2 text-xs text-slate-500">Balita dan lansia ditentukan otomatis berdasarkan usia.</p>
+                                            <p class="mb-2 text-xs font-semibold text-slate-700">Kategori Kelompok Rentan</p>
+                                            <p class="mb-2 text-xs text-slate-500">Balita dan lansia ditentukan otomatis berdasarkan usia. Kategori berikut dapat dipilih sesuai kondisi pengungsi.</p>
                                             <div class="flex flex-wrap gap-4">
                                                 @foreach (['ibu_hamil' => 'Ibu hamil', 'ibu_menyusui' => 'Ibu menyusui', 'disabilitas' => 'Penyandang disabilitas'] as $value => $label)
                                                     <label class="inline-flex items-center gap-2 text-sm">
