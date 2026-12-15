@@ -6,6 +6,7 @@ use App\Models\LogistikItem;
 use App\Models\LogistikTransaction;
 use App\Models\Posko;
 use App\Models\PoskoStock;
+use App\Models\User;
 use App\Services\LogistikRedistributionExecutionService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,13 +35,14 @@ class LogistikRedistributionExecutionServiceTest extends TestCase
             ->where('id_item_logistik', $item->id)
             ->value('jumlah_tersedia');
         $jumlahTransaksiSebelum = LogistikTransaction::count();
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
 
         $hasil = app(LogistikRedistributionExecutionService::class)->jalankan(
             $item->id,
             $pengirim->id,
             $penerima->id,
             10,
-            1
+            $superAdmin->id
         );
 
         $this->assertSame('keluar', $hasil['transaksi_keluar']->jenis_transaksi);
@@ -77,7 +79,7 @@ class LogistikRedistributionExecutionServiceTest extends TestCase
                 $pengirim->id,
                 $penerima->id,
                 101,
-                1
+                User::where('email', 'admin@resculuma.id')->firstOrFail()->id
             );
             $this->fail('Redistribusi melebihi surplus seharusnya ditolak.');
         } catch (ValidationException $exception) {
