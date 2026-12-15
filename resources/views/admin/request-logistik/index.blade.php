@@ -16,10 +16,16 @@
                 <p class="text-sm text-slate-600 mt-1">Verifikasi kebutuhan logistik posko kritis dan tentukan sumber
                     suplai BPBD atau redistribusi antar-posko.</p>
             </div>
-            <a href="{{ route('admin.dashboard') }}"
-                class="px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-900">
-                &larr; Dashboard Super Admin
-            </a>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.redistribusi-logistik.index') }}"
+                    class="px-4 py-2 text-sm font-semibold bg-orange-600 text-white rounded-lg hover:bg-orange-700">
+                    Smart Logistics Redistribution
+                </a>
+                <a href="{{ route('admin.dashboard') }}"
+                    class="px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-900">
+                    &larr; Dashboard Super Admin
+                </a>
+            </div>
         </div>
 
         @if (session('status'))
