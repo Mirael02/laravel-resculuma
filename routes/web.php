@@ -21,7 +21,8 @@ use App\Http\Controllers\Posko\RequestLogistikController as PoskoRequestLogistik
 use Illuminate\Support\Facades\Route;
 
 // Halaman & Layanan Publik (Tanpa Login)
-Route::get('/', [PublicPoskoController::class, 'index'])->name('home');\nRoute::get('/audit-publik', [AuditPublikController::class, 'index'])->name('audit-publik.index');
+Route::get('/', [PublicPoskoController::class, 'index'])->name('home');
+Route::get('/audit-publik', [AuditPublikController::class, 'index'])->name('audit-publik.index');
 Route::get('/laporan-warga', [LaporanWargaController::class, 'create'])->name('laporan-warga.create');
 Route::post('/laporan-warga', [LaporanWargaController::class, 'store'])->middleware('throttle:5,1')->name('laporan-warga.store');
 Route::get('/webhooks/meta/whatsapp', [WhatsAppWebhookController::class, 'verify'])->name('webhooks.meta.whatsapp.verify');
@@ -104,7 +105,9 @@ Route::middleware(['auth', 'role:admin_posko'])
         // Operasional hanya dapat diakses setelah akun terhubung dengan Posko
         Route::middleware('posko.assigned')->group(function () {
             Route::patch('/status-operasional/{posko}', [PoskoStatusController::class, 'update'])->name('status-operasional');
-            Route::resource('stok', StokController::class)->except(['show']);\n            Route::get('/export/rekapitulasi/excel', [RekapitulasiExportController::class, 'excel'])->name('export.rekapitulasi.excel');\n            Route::get('/export/rekapitulasi/pdf', [RekapitulasiExportController::class, 'pdf'])->name('export.rekapitulasi.pdf');
+            Route::resource('stok', StokController::class)->except(['show']);
+            Route::get('/export/rekapitulasi/excel', [RekapitulasiExportController::class, 'excel'])->name('export.rekapitulasi.excel');
+            Route::get('/export/rekapitulasi/pdf', [RekapitulasiExportController::class, 'pdf'])->name('export.rekapitulasi.pdf');
             Route::post('/stok/transaksi/masuk', [TransaksiLogistikController::class, 'storeInbound'])
                 ->name('stok.inbound');
             Route::post('/stok/transaksi/keluar', [TransaksiLogistikController::class, 'storeOutbound'])
