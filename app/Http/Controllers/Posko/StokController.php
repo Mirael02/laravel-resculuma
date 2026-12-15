@@ -1,16 +1,16 @@
 <?php
 
-namespace App\\Http\\Controllers\\Posko;
+namespace App\Http\Controllers\Posko;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\LogistikItem;
-use App\\Models\\PoskoStock;
-use App\\Services\\LogistikStockService;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Gate;
-use Illuminate\\Validation\\ValidationException;
-use Illuminate\\View\\View;
+use App\Http\Controllers\Controller;
+use App\Models\LogistikItem;
+use App\Models\PoskoStock;
+use App\Services\LogistikStockService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class StokController extends Controller
 {
@@ -25,10 +25,10 @@ class StokController extends Controller
         $idPosko = (int) $request->user()->id_posko;
 
         $rekapPengungsi = [
-            'total' => \\App\\Models\\Pengungsi::where('status_pengungsi', 'terdaftar')->count(),
-            'balita' => \\App\\Models\\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'balita')->count(),
-            'ibu_hamil' => \\App\\Models\\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'ibu_hamil')->count(),
-            'lansia' => \\App\\Models\\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'lansia')->count(),
+            'total' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->count(),
+            'balita' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'balita')->count(),
+            'ibu_hamil' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'ibu_hamil')->count(),
+            'lansia' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'lansia')->count(),
         ];
 
         $daftarStok = PoskoStock::with('item.kategori')
@@ -52,7 +52,7 @@ class StokController extends Controller
             ->orderBy('nama_barang')
             ->get();
 
-        $riwayatTransaksi = \\App\\Models\\LogistikTransaction::with(['item', 'pencatat'])
+        $riwayatTransaksi = \App\Models\LogistikTransaction::with(['item', 'pencatat'])
             ->where('id_posko', $idPosko)
             ->latest('tanggal_transaksi')
             ->latest('id')
