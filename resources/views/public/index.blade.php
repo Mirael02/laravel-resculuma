@@ -7,17 +7,7 @@
 @endpush
 
 @section('content')
-<main class="space-y-6">
-        <section class="flex flex-col gap-4 rounded-xl border border-red-200 bg-red-50 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 class="text-lg font-bold text-red-900">Mengalami atau melihat kondisi darurat?</h2>
-                <p class="mt-1 text-sm text-red-800">Kirim laporan kondisi darurat agar petugas Posko terdekat yang sedang piket dapat menindaklanjuti.</p>
-            </div>
-            <a href="{{ route('laporan-warga.create') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-red-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
-                Lapor Kondisi Darurat
-            </a>
-        </section>
-
+<div class="space-y-6">
         <section class="rounded-xl border border-slate-200 bg-white p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -77,7 +67,7 @@
                 <div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Belum ada Posko yang dapat ditampilkan.</div>
             @endforelse
         </section>
-    </main>
+    </div>
 @endsection
 
 @push('scripts')
