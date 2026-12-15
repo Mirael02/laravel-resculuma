@@ -169,11 +169,7 @@
                             <input type="file" name="bukti_foto" accept="image/*" class="text-xs text-slate-500">
                         </div>
 
-                        <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                            <input type="checkbox" name="is_public_audit" value="1" checked
-                                class="rounded border-slate-300 text-emerald-600">
-                            Tampilkan di Audit Publik
-                        </label>
+                        
                     </div>
 
                     <button type="submit"
@@ -248,11 +244,7 @@
                             <input type="file" name="bukti_foto" accept="image/*" class="text-xs text-slate-500">
                         </div>
 
-                        <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                            <input type="checkbox" name="is_public_audit" value="1" checked
-                                class="rounded border-slate-300 text-amber-600">
-                            Tampilkan di Audit Publik
-                        </label>
+                        
                     </div>
 
                     <button type="submit"
