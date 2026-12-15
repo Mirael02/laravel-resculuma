@@ -44,9 +44,9 @@ class PengungsiController extends Controller
 
         $statistik = [
             'total' => Pengungsi::where('id_posko', $idPosko)->where('status_pengungsi', 'terdaftar')->count(),
-            'balita' => (clone $kategoriQuery)->where('kategori', 'balita')->distinct('pengungsi.id')->count('pengungsi.id'),
-            'lansia' => (clone $kategoriQuery)->where('kategori', 'lansia')->distinct('pengungsi.id')->count('pengungsi.id'),
-            'kondisi_lain' => (clone $kategoriQuery)->whereIn('kategori', self::KATEGORI_MANUAL)->distinct('pengungsi.id')->count('pengungsi.id'),
+            'balita' => (clone $kategoriQuery)->where('kategori', 'balita')->distinct()->count('pengungsi.id'),
+            'lansia' => (clone $kategoriQuery)->where('kategori', 'lansia')->distinct()->count('pengungsi.id'),
+            'kondisi_lain' => (clone $kategoriQuery)->whereIn('kategori', self::KATEGORI_MANUAL)->distinct()->count('pengungsi.id'),
         ];
 
         return view('posko.pengungsi.index', compact('daftarPengungsi', 'statistik', 'poskoTujuan'));
