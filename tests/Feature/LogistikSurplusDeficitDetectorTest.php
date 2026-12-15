@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\LogistikItem;
+use App\Models\Pengungsi;
 use App\Models\Posko;
 use App\Models\PoskoStock;
 use App\Services\LogistikSurplusDeficitDetector;
