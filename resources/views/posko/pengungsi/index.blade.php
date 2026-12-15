@@ -158,12 +158,10 @@
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div
-                class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold">Daftar Pengungsi</h2>
-                    <p class="text-xs text-slate-500 mt-1">Data yang ditampilkan hanya milik Posko tempat akun Anda
-                        ditugaskan.</p>
+                    <p class="text-xs text-slate-500 mt-1">Data yang ditampilkan hanya milik Posko tempat akun Anda ditugaskan.</p>
                 </div>
                 <span class="text-sm text-slate-500">Total pada halaman ini: {{ $daftarPengungsi->count() }}</span>
             </div>
@@ -173,10 +171,9 @@
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                             <th class="py-3 px-4">Identitas</th>
                             <th class="py-3 px-4">Asal</th>
-                            <th class="py-3 px-4">Kategori</th>
-                            <th class="py-3 px-4">Tanggal Masuk</th>
+                            <th class="py-3 px-4">Kategori Rentan</th>
+                            <th class="py-3 px-4">Masa Tinggal</th>
                             <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4">Perbarui Data</th>
                             <th class="py-3 px-4">Aksi</th>
                         </tr>
                     </thead>
@@ -186,83 +183,104 @@
                                 <td class="py-3.5 px-4 min-w-48">
                                     <p class="font-semibold" data-field="nama_lengkap">{{ $pengungsi->nama_lengkap }}</p>
                                     <p class="text-xs text-slate-500">NIK: {{ $pengungsi->nik }}</p>
-                                    <p class="text-xs text-slate-500">
-                                        {{ ucfirst(str_replace('_', '-', $pengungsi->jenis_kelamin)) }} ·
-                                        {{ $pengungsi->usia }} tahun</p>
+                                    <p class="text-xs text-slate-500" data-field="usia">{{ $pengungsi->usia }} tahun · {{ $pengungsi->jenis_kelamin === 'perempuan' ? 'Perempuan' : 'Laki-laki' }}</p>
                                 </td>
                                 <td class="py-3.5 px-4">{{ $pengungsi->desa_asal }}, {{ $pengungsi->kecamatan_asal }}</td>
-                                <td class="py-3.5 px-4" data-field="kelompok_rentan">
-                                    {{ $pengungsi->kelompokRentan->pluck('nama')->join(', ') ?: 'Tidak ada' }}</td>
-                                <td class="py-3.5 px-4 whitespace-nowrap" data-field="tanggal_masuk">
-                                    {{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</td>
-                                <td class="py-3.5 px-4" data-field="status_pengungsi">
-                                    {{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
-                                <td class="py-3.5 px-4 min-w-72">
+                                <td class="py-3.5 px-4 min-w-36" data-field="kelompok_rentan">
+                                    {{ $pengungsi->kelompokRentan->pluck('nama')->join(', ') ?: 'Tidak ada' }}
+                                </td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <p class="text-xs text-slate-600">Masuk: <span data-field="tanggal_masuk">{{ $pengungsi->tanggal_masuk?->format('d-m-Y') }}</span></p>
+                                    <p class="text-xs text-slate-600">Keluar: <span data-field="tanggal_keluar">{{ $pengungsi->tanggal_keluar?->format('d-m-Y') ?? 'Belum keluar' }}</span></p>
+                                </td>
+                                <td class="py-3.5 px-4" data-field="status_pengungsi">{{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <button type="button" data-toggle-panel="edit-panel-{{ $pengungsi->id }}" aria-expanded="false"
+                                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                                        Edit
+                                    </button>
+                                    <form method="POST" action="{{ route('posko.pengungsi.destroy', $pengungsi) }}"
+                                        class="mt-2" onsubmit="return confirm('Hapus data pengungsi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr id="edit-panel-{{ $pengungsi->id }}" class="hidden bg-slate-50/80">
+                                <td colspan="6" class="px-4 py-4">
                                     <form method="POST" action="{{ route('posko.pengungsi.update', $pengungsi) }}"
-                                        class="space-y-2" data-async-update>
+                                        class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-2 xl:grid-cols-3"
+                                        data-async-update>
                                         @csrf
                                         @method('PUT')
-                                        <input type="text" name="nama_lengkap" value="{{ $pengungsi->nama_lengkap }}"
-                                            required maxlength="255" aria-label="Nama lengkap"
-                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                        <div class="grid grid-cols-2 gap-2">
-                                            <input type="number" name="usia" value="{{ $pengungsi->usia }}" min="0"
-                                                max="130" required aria-label="Usia"
-                                                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                            <div class="col-span-2 rounded border p-2">
-                                                <p class="text-xs font-semibold mb-1">Validasi kondisi</p>
-                                                <p class="text-[11px] text-slate-500 mb-1">Balita/lansia otomatis
-                                                    berdasarkan usia.</p>
-                                                @foreach (['ibu_hamil' => 'Ibu hamil', 'ibu_menyusui' => 'Ibu menyusui', 'disabilitas' => 'Disabilitas'] as $value => $label)
-                                                    <label class="mr-2 text-xs"><input type="checkbox" name="kondisi[]"
-                                                            value="{{ $value }}"
+                                        <div>
+                                            <label class="mb-1 block text-xs font-semibold text-slate-700">Nama lengkap</label>
+                                            <input type="text" name="nama_lengkap" value="{{ $pengungsi->nama_lengkap }}" required maxlength="255"
+                                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="mb-1 block text-xs font-semibold text-slate-700">Usia (tahun)</label>
+                                            <input type="number" name="usia" value="{{ $pengungsi->usia }}" min="0" max="130" required
+                                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="mb-1 block text-xs font-semibold text-slate-700">Tanggal masuk</label>
+                                            <input type="date" name="tanggal_masuk" value="{{ $pengungsi->tanggal_masuk?->format('Y-m-d') }}" required
+                                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div class="md:col-span-2 xl:col-span-3">
+                                            <p class="mb-2 text-xs font-semibold text-slate-700">Kondisi rentan</p>
+                                            <p class="mb-2 text-xs text-slate-500">Balita dan lansia ditentukan otomatis berdasarkan usia.</p>
+                                            <div class="flex flex-wrap gap-4">
+                                                @foreach (['ibu_hamil' => 'Ibu hamil', 'ibu_menyusui' => 'Ibu menyusui', 'disabilitas' => 'Penyandang disabilitas'] as $value => $label)
+                                                    <label class="inline-flex items-center gap-2 text-sm">
+                                                        <input type="checkbox" name="kondisi[]" value="{{ $value }}"
                                                             @checked($pengungsi->kelompokRentan->contains('kode', $value))>
-                                                        {{ $label }}</label>
+                                                        {{ $label }}
+                                                    </label>
                                                 @endforeach
                                             </div>
                                         </div>
-                                        <textarea name="kebutuhan_khusus" rows="2" aria-label="Kebutuhan khusus"
-                                            placeholder="Kebutuhan khusus"
-                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">{{ $pengungsi->kebutuhan_khusus }}</textarea>
-                                        <label class="block text-xs text-slate-600">Tanggal masuk
-                                            <input type="date" name="tanggal_masuk"
-                                                value="{{ $pengungsi->tanggal_masuk?->format('Y-m-d') }}" required
-                                                aria-label="Tanggal masuk"
-                                                class="w-full mt-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
-                                        </label>
-                                        <select name="status_pengungsi" required aria-label="Status pengungsi"
-                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                                            @foreach (['terdaftar' => 'Terdaftar', 'kembali' => 'Kembali', 'selesai' => 'Selesai'] as $value => $label)
-                                                <option value="{{ $value }}" @selected($pengungsi->status_pengungsi === $value)>
-                                                    {{ $label }}</option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit"
-                                            class="w-full px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg">Simpan
-                                            Perubahan</button>
-                                    </form>
-                                </td>
-                                <td class="py-3.5 px-4">
-                                    <form method="POST" action="{{ route('posko.pengungsi.destroy', $pengungsi) }}"
-                                        onsubmit="return confirm('Hapus data pengungsi ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                            class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg">Hapus</button>
+                                        <div class="md:col-span-2 xl:col-span-3">
+                                            <label class="mb-1 block text-xs font-semibold text-slate-700">Kebutuhan khusus</label>
+                                            <textarea name="kebutuhan_khusus" rows="2"
+                                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ $pengungsi->kebutuhan_khusus }}</textarea>
+                                        </div>
+                                        <div>
+                                            <label class="mb-1 block text-xs font-semibold text-slate-700">Status pengungsi</label>
+                                            <select name="status_pengungsi" required data-status-select
+                                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                                @foreach (['terdaftar' => 'Terdaftar', 'kembali' => 'Kembali', 'selesai' => 'Selesai'] as $value => $label)
+                                                    <option value="{{ $value }}" @selected($pengungsi->status_pengungsi === $value)>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div data-tanggal-keluar-wrap class="{{ in_array($pengungsi->status_pengungsi, ['kembali', 'selesai'], true) ? '' : 'hidden' }}">
+                                            <label class="mb-1 block text-xs font-semibold text-slate-700">Tanggal keluar
+                                                <span class="font-normal text-slate-500">(wajib untuk status Kembali/Selesai)</span>
+                                            </label>
+                                            <input type="date" name="tanggal_keluar" value="{{ $pengungsi->tanggal_keluar?->format('Y-m-d') }}"
+                                                min="{{ $pengungsi->tanggal_masuk?->format('Y-m-d') }}" max="{{ now()->toDateString() }}"
+                                                data-tanggal-keluar
+                                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div class="flex items-end justify-end gap-2 md:col-span-2 xl:col-span-3">
+                                            <button type="button" data-toggle-panel="edit-panel-{{ $pengungsi->id }}"
+                                                class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+                                            <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Simpan perubahan</button>
+                                        </div>
                                     </form>
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="7" class="py-8 px-4 text-center text-slate-500">Belum ada data pengungsi pada
-                                    Posko ini.</td>
-                            </tr>
+                            <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada data pengungsi pada Posko ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
             @if ($daftarPengungsi->hasPages())
-                <div class="p-4 border-t border-slate-200">{{ $daftarPengungsi->links() }}</div>
+                <div class="border-t border-slate-200 p-4">{{ $daftarPengungsi->links() }}</div>
             @endif
         </div>
     </div>
@@ -270,65 +288,77 @@
     <script>
         (() => {
             const statusBox = document.getElementById('pengungsi-status');
+            const labels = {
+                balita: 'Balita',
+                lansia: 'Lansia',
+                ibu_hamil: 'Ibu hamil',
+                ibu_menyusui: 'Ibu menyusui',
+                disabilitas: 'Disabilitas'
+            };
+
+            document.querySelectorAll('[data-toggle-panel]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const panel = document.getElementById(button.dataset.togglePanel);
+                    if (!panel) return;
+                    const willOpen = panel.classList.contains('hidden');
+                    panel.classList.toggle('hidden', !willOpen);
+                    document.querySelectorAll('[data-toggle-panel="' + button.dataset.togglePanel + '"]')
+                        .forEach((control) => control.setAttribute('aria-expanded', String(willOpen)));
+                });
+            });
+
+            document.querySelectorAll('[data-status-select]').forEach((select) => {
+                const form = select.closest('form');
+                const wrapper = form.querySelector('[data-tanggal-keluar-wrap]');
+                const dateInput = form.querySelector('[data-tanggal-keluar]');
+                const sync = () => {
+                    const required = ['kembali', 'selesai'].includes(select.value);
+                    wrapper.classList.toggle('hidden', !required);
+                    dateInput.required = required;
+                    if (!required) dateInput.value = '';
+                };
+                select.addEventListener('change', sync);
+                sync();
+            });
 
             document.querySelectorAll('form[data-async-update]').forEach((form) => {
                 form.addEventListener('submit', async (event) => {
                     event.preventDefault();
-
                     const button = form.querySelector('button[type="submit"]');
                     const originalText = button.textContent;
                     button.disabled = true;
                     button.textContent = 'Menyimpan...';
-
                     try {
                         const response = await fetch(form.action, {
                             method: 'POST',
                             body: new FormData(form),
-                            headers: {
-                                'Accept': 'application/json',
-                                'X-Requested-With': 'XMLHttpRequest'
-                            },
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                             credentials: 'same-origin'
                         });
-
                         const result = await response.json();
-
                         if (!response.ok) {
-                            const messages = result.errors
-                                ? Object.values(result.errors).flat().join(' ')
-                                : (result.message || 'Perubahan gagal disimpan.');
+                            const messages = result.errors ? Object.values(result.errors).flat().join(' ') : (result.message || 'Perubahan gagal disimpan.');
                             throw new Error(messages);
                         }
-
                         const data = result.pengungsi;
                         const row = document.getElementById('pengungsi-' + data.id);
-
                         if (row) {
                             row.querySelector('[data-field="nama_lengkap"]').textContent = data.nama_lengkap;
-                            row.querySelector('[data-field="kelompok_rentan"]').textContent = ({
-                                balita: 'Balita',
-                                ibu_hamil: 'Ibu Hamil',
-                                lansia: 'Lansia'
-                            })[data.kelompok_rentan] || data.kelompok_rentan;
-                            row.querySelector('[data-field="status_pengungsi"]').textContent =
-                                data.status_pengungsi.replaceAll('_', ' ').replace(/\\b\\w/g, (char) => char.toUpperCase());
-                            row.querySelector('[data-field="tanggal_masuk"]').textContent =
-                                data.tanggal_masuk
-                                    ? new Date(data.tanggal_masuk + 'T00:00:00').toLocaleDateString('id-ID')
-                                    : '-';
-
+                            row.querySelector('[data-field="usia"]').textContent = data.usia + ' tahun';
+                            row.querySelector('[data-field="kelompok_rentan"]').textContent = data.kelompok_rentan.map((item) => labels[item] || item).join(', ') || 'Tidak ada';
+                            row.querySelector('[data-field="status_pengungsi"]').textContent = data.status_pengungsi.replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+                            row.querySelector('[data-field="tanggal_masuk"]').textContent = data.tanggal_masuk ? new Date(data.tanggal_masuk + 'T00:00:00').toLocaleDateString('id-ID') : '-';
+                            row.querySelector('[data-field="tanggal_keluar"]').textContent = data.tanggal_keluar ? new Date(data.tanggal_keluar + 'T00:00:00').toLocaleDateString('id-ID') : 'Belum keluar';
                             form.querySelector('[name="nama_lengkap"]').value = data.nama_lengkap;
                             form.querySelector('[name="usia"]').value = data.usia;
-                            form.querySelectorAll('[name="kondisi[]"]').forEach((input) => { input.checked = data.kelompok_rentan.includes(input.value); });
-                            form.querySelector('[name="kebutuhan_khusus"]').value = data.kebutuhan_khusus || '';
                             form.querySelector('[name="status_pengungsi"]').value = data.status_pengungsi;
                             form.querySelector('[name="tanggal_masuk"]').value = data.tanggal_masuk || '';
-                            const tanggalKeluarInput = form.querySelector('[name="tanggal_keluar"]');
-                            if (tanggalKeluarInput) {
-                                tanggalKeluarInput.value = data.tanggal_keluar || '';
-                            }
+                            form.querySelector('[name="tanggal_keluar"]').value = data.tanggal_keluar || '';
+                            form.querySelector('[data-tanggal-keluar-wrap]').classList.toggle('hidden', !['kembali', 'selesai'].includes(data.status_pengungsi));
+                            form.querySelector('[data-tanggal-keluar]').required = ['kembali', 'selesai'].includes(data.status_pengungsi);
+                            form.querySelectorAll('[name="kondisi[]"]').forEach((input) => { input.checked = data.kelompok_rentan.includes(input.value); });
+                            form.querySelector('[name="kebutuhan_khusus"]').value = data.kebutuhan_khusus || '';
                         }
-
                         statusBox.textContent = result.message;
                         statusBox.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-700');
                         statusBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
