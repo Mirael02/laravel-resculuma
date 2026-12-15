@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\Posko;
-use Illuminate\\Support\\Collection;
+use App\Models\Posko;
+use Illuminate\Support\Collection;
 
 class LogistikRedistributionMatcher
 {
