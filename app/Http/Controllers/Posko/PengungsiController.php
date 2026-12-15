@@ -23,7 +23,13 @@ class PengungsiController extends Controller
     {
         Gate::authorize('viewAny', Pengungsi::class);
 
-        $daftarPengungsi = Pengungsi::with('kelompokRentan')->latest('tanggal_masuk')->paginate(15);
+        $daftarPengungsi = Pengungsi::with(['kelompokRentan', 'riwayatMutasi.poskoAsal', 'riwayatMutasi.poskoTujuan', 'riwayatMutasi.petugas'])->latest('tanggal_masuk')->paginate(15);
+        $poskoTujuan = Posko::query()
+            ->where('status_verifikasi', 'disetujui')
+            ->where('status_operasional', 'aktif')
+            ->where('id', '!=', $request->user()->id_posko)
+            ->orderBy('nama_posko')
+            ->get(['id', 'nama_posko', 'desa', 'kecamatan']);
         $statistik = [
             'total' => Pengungsi::where('status_pengungsi', 'terdaftar')->count(),
             'balita' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->where('kategori', 'balita')->count(),
@@ -31,7 +37,7 @@ class PengungsiController extends Controller
             'kondisi_lain' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->whereIn('kategori', self::KATEGORI_MANUAL)->count(),
         ];
 
-        return view('posko.pengungsi.index', compact('daftarPengungsi', 'statistik'));
+        return view('posko.pengungsi.index', compact('daftarPengungsi', 'statistik', 'poskoTujuan'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -117,7 +123,7 @@ class PengungsiController extends Controller
     {
         Gate::authorize('update', $pengungsi);
         $validated = $request->validate([
-            'posko_tujuan_id' => ['required', 'integer', 'different:posko_asal_id', Rule::exists('posko', 'id')->where('status_verifikasi', 'disetujui')->where('status_operasional', 'aktif')],
+            'posko_tujuan_id' => ['required', 'integer', Rule::notIn([(int) $pengungsi->id_posko]), Rule::exists('posko', 'id')->where('status_verifikasi', 'disetujui')->where('status_operasional', 'aktif')],
             'tanggal_mutasi' => ['required', 'date', 'before_or_equal:today'],
             'catatan' => ['nullable', 'string', 'max:2000'],
         ]);
