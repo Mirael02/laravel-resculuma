@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\KategoriLogistikController;
 use App\Http\Controllers\Admin\LogistikItemController;
 use App\Http\Controllers\Posko\TransaksiLogistikController;
 use App\Http\Controllers\Admin\RequestLogistikController as AdminRequestLogistikController;
+use App\Http\Controllers\Admin\RedistribusiLogistikController;
 use App\Http\Controllers\Posko\RequestLogistikController as PoskoRequestLogistikController;
 use Illuminate\Support\Facades\Route;
 
@@ -87,6 +88,11 @@ Route::middleware(['auth', 'role:super_admin'])
             ->name('request-logistik.index');
         Route::patch('/request-logistik/{logistikRequest}/proses', [AdminRequestLogistikController::class, 'proses'])
             ->name('request-logistik.proses');
+
+        Route::get('/redistribusi-logistik', [RedistribusiLogistikController::class, 'index'])
+            ->name('redistribusi-logistik.index');
+        Route::post('/redistribusi-logistik', [RedistribusiLogistikController::class, 'jalankan'])
+            ->name('redistribusi-logistik.jalankan');
     });
 
 // Panel Admin Posko
