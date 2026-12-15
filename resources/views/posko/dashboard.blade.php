@@ -1,15 +1,12 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.posko')
 
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard Admin Posko — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Ringkasan Posko')
+@section('page-heading', 'Ringkasan operasional')
 
-<body class="p-8 bg-slate-50">
-    <div class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-sm">
-        <div class="flex justify-between items-center border-b pb-4">
+@section('content')
+<div class="space-y-5">
+
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-4">
             <div>
                 <span
                     class="text-xs font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-1 rounded">Admin
@@ -138,8 +135,6 @@
             </a>
         </div>
         @endif
-    </div>
-
-</body>
-
-</html>
+    
+</div>
+@endsection
