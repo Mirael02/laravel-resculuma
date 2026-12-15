@@ -70,7 +70,7 @@ class LogistikNeedCalculatorTest extends TestCase
         $pengungsi = Pengungsi::create([
             'id_posko' => $admin->id_posko,
             'recorded_by' => $admin->id,
-            'nik' => '35990000000000999',
+            'nik' => '3599000000000999',
             'nama_lengkap' => 'Lansia Tidak Aktif',
             'jenis_kelamin' => 'perempuan',
             'usia' => 70,
