@@ -26,6 +26,17 @@ class LogistikNeedCalculatorTest extends TestCase
         $item = LogistikItem::where('target_kelompok', 'balita')->firstOrFail();
         $item->update(['standar_kebutuhan_per_jiwa' => 1.50]);
 
+        $jumlahBalitaAwal = Pengungsi::withoutGlobalScopes()
+            ->where('id_posko', $admin->id_posko)
+            ->where('status_pengungsi', 'terdaftar')
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('pengungsi_kelompok_rentan')
+                    ->whereColumn('pengungsi_kelompok_rentan.pengungsi_id', 'pengungsi.id')
+                    ->where('pengungsi_kelompok_rentan.kategori', 'balita');
+            })
+            ->count();
+
         for ($i = 1; $i <= 3; $i++) {
             $pengungsi = Pengungsi::create([
                 'id_posko' => $admin->id_posko,
@@ -45,9 +56,9 @@ class LogistikNeedCalculatorTest extends TestCase
         $hasil = app(LogistikNeedCalculator::class)->hitungKebutuhan($admin->id_posko, $item);
 
         $this->assertTrue($hasil['dapat_dihitung']);
-        $this->assertSame(3, $hasil['jumlah_pengungsi_sasaran']);
+        $this->assertSame($jumlahBalitaAwal + 3, $hasil['jumlah_pengungsi_sasaran']);
         $this->assertSame(1.00, $hasil['bobot_prioritas']);
-        $this->assertSame(5, $hasil['jumlah_kebutuhan']);
+        $this->assertSame((int) ceil(($jumlahBalitaAwal + 3) * 1.50), $hasil['jumlah_kebutuhan']);
     }
 
     public function test_pengungsi_yang_sudah_keluar_tidak_dihitung(): void
