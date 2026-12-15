@@ -63,7 +63,7 @@ class LogistikStockService
                 'sumber_atau_tujuan' => $data['sumber_atau_tujuan'],
                 'keterangan' => $data['keterangan'] ?? null,
                 'bukti_foto' => $data['bukti_foto'] ?? null,
-                'is_public_audit' => (bool) ($data['is_public_audit'] ?? false),
+                'is_public_audit' => true,
                 'tanggal_transaksi' => $data['tanggal_transaksi'],
             ]);
         });
@@ -111,7 +111,7 @@ class LogistikStockService
                 'sumber_atau_tujuan' => $data['sumber_atau_tujuan'],
                 'keterangan' => $data['keterangan'] ?? null,
                 'bukti_foto' => $data['bukti_foto'] ?? null,
-                'is_public_audit' => (bool) ($data['is_public_audit'] ?? false),
+                'is_public_audit' => true,
                 'tanggal_transaksi' => $data['tanggal_transaksi'],
             ]);
         });
