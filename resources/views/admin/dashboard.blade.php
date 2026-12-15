@@ -5,17 +5,6 @@
 
 @section('content')
 <div class="space-y-5">
-        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-                <div>
-                    <span class="rounded bg-red-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-red-700">Super Admin BPBD</span>
-                    <h1 class="mt-2 text-xl font-bold">Halo, {{ auth()->user()->nama }}</h1>
-                    <p class="mt-1 text-sm text-slate-600">Ringkasan statistik seluruh Posko RescuLuma.</p>
-                </div>
-            </div>
-
-        </section>
-
         <section>
             <h2 class="mb-3 text-lg font-bold text-slate-800">Ringkasan Keseluruhan</h2>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
