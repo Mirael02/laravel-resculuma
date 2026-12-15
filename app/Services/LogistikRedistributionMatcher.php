@@ -22,14 +22,16 @@ class LogistikRedistributionMatcher
             ->map(function (array $analisis): array {
                 $surplus = collect($analisis['surplus'])
                     ->map(fn (array $row) => $row + ['sisa_surplus' => $row['jumlah_surplus']])
-                    ->values();
+                    ->values()
+                    ->all();
 
                 $defisit = collect($analisis['defisit'])
                     ->map(fn (array $row) => $row + ['sisa_defisit' => $row['jumlah_defisit']])
-                    ->values();
+                    ->values()
+                    ->all();
 
-                $poskoIds = $surplus->pluck('posko_id')
-                    ->merge($defisit->pluck('posko_id'))
+                $poskoIds = collect($surplus)->pluck('posko_id')
+                    ->merge(collect($defisit)->pluck('posko_id'))
                     ->unique()
                     ->values();
 
@@ -42,7 +44,7 @@ class LogistikRedistributionMatcher
 
                 foreach ($defisit as $penerimaIndex => $penerima) {
                     while ($defisit[$penerimaIndex]['sisa_defisit'] > 0) {
-                        $kandidat = $surplus
+                        $kandidat = collect($surplus)
                             ->filter(fn (array $pengirim) => $pengirim['sisa_surplus'] > 0)
                             ->map(function (array $pengirim, int $index) use ($penerima, $poskoCoordinates): array {
                                 return [
