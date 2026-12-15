@@ -39,7 +39,7 @@ class LogistikTransactionTest extends TestCase
             'sumber_atau_tujuan' => 'Drop Logistik BPBD Kabupaten Lumajang',
             'tanggal_transaksi' => now()->toDateTimeString(),
             'keterangan' => 'Pengiriman tahap kedua',
-            'is_public_audit' => '1',
+            'is_public_audit' => '0',
         ])->assertRedirect(route('posko.stok.index'))
             ->assertSessionHas('status');
 
@@ -227,6 +227,7 @@ class LogistikTransactionTest extends TestCase
             'jenis_transaksi' => 'masuk',
             'jumlah' => 9,
             'sumber_atau_tujuan' => 'Stok awal gudang BPBD',
+            'is_public_audit' => true,
         ]);
     }
 
