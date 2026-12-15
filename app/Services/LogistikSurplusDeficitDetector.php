@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\LogistikItem;
-use App\\Models\\Posko;
-use App\\Models\\PoskoStock;
-use App\\Models\\Scopes\\PoskoScope;
-use Illuminate\\Support\\Collection;
+use App\Models\LogistikItem;
+use App\Models\Posko;
+use App\Models\PoskoStock;
+use App\Models\Scopes\PoskoScope;
+use Illuminate\Support\Collection;
 
 class LogistikSurplusDeficitDetector
 {
