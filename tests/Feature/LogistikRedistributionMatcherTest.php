@@ -1,14 +1,14 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\LogistikItem;
-use App\\Models\\Posko;
-use App\\Models\\PoskoStock;
-use App\\Services\\LogistikRedistributionMatcher;
-use Database\\Seeders\\DatabaseSeeder;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Tests\\TestCase;
+use App\Models\LogistikItem;
+use App\Models\Posko;
+use App\Models\PoskoStock;
+use App\Services\LogistikRedistributionMatcher;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class LogistikRedistributionMatcherTest extends TestCase
 {
