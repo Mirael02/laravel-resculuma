@@ -195,10 +195,20 @@
                                 </td>
                                 <td class="py-3.5 px-4" data-field="status_pengungsi">{{ ucfirst(str_replace('_', ' ', $pengungsi->status_pengungsi)) }}</td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <button type="button" data-toggle-panel="edit-panel-{{ $pengungsi->id }}" aria-expanded="false"
-                                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                                        Edit
-                                    </button>
+                                    <div class="flex flex-col items-start gap-2">
+                                        <button type="button" data-toggle-panel="edit-panel-{{ $pengungsi->id }}" aria-expanded="false"
+                                            aria-controls="edit-panel-{{ $pengungsi->id }}"
+                                            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                                            Edit
+                                        </button>
+                                        @if ($pengungsi->status_pengungsi === 'terdaftar')
+                                            <button type="button" data-toggle-panel="mutasi-panel-{{ $pengungsi->id }}" aria-expanded="false"
+                                                aria-controls="mutasi-panel-{{ $pengungsi->id }}"
+                                                class="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+                                                Pindahkan
+                                            </button>
+                                        @endif
+                                    </div>
                                     <form method="POST" action="{{ route('posko.pengungsi.destroy', $pengungsi) }}"
                                         class="mt-2" onsubmit="return confirm('Hapus data pengungsi ini?')">
                                         @csrf
@@ -273,6 +283,67 @@
                                     </form>
                                 </td>
                             </tr>
+                            @if ($pengungsi->status_pengungsi === 'terdaftar')
+                                <tr id="mutasi-panel-{{ $pengungsi->id }}" class="hidden bg-blue-50/50">
+                                    <td colspan="6" class="px-4 py-4">
+                                        <div class="grid grid-cols-1 gap-4 rounded-xl border border-blue-100 bg-white p-4 lg:grid-cols-2">
+                                            <div>
+                                                <h3 class="text-sm font-bold text-slate-800">Pemindahan Pengungsi</h3>
+                                                <p class="mt-1 text-xs text-slate-500">Pilih Posko tujuan yang sudah disetujui dan sedang aktif. Data pengungsi akan berpindah dari Posko ini ke Posko tujuan.</p>
+                                                <form method="POST" action="{{ route('posko.pengungsi.mutasi', $pengungsi) }}" class="mt-4 space-y-3">
+                                                    @csrf
+                                                    <div>
+                                                        <label class="mb-1 block text-xs font-semibold text-slate-700">Posko tujuan *</label>
+                                                        <select name="posko_tujuan_id" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                                            <option value="">— Pilih Posko tujuan —</option>
+                                                            @foreach ($poskoTujuan as $tujuan)
+                                                                <option value="{{ $tujuan->id }}">{{ $tujuan->nama_posko }} — {{ $tujuan->desa }}, {{ $tujuan->kecamatan }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        @if ($poskoTujuan->isEmpty())
+                                                            <p class="mt-1 text-xs text-amber-700">Belum ada Posko lain yang disetujui dan aktif sebagai tujuan pemindahan.</p>
+                                                        @endif
+                                                    </div>
+                                                    <div>
+                                                        <label class="mb-1 block text-xs font-semibold text-slate-700">Tanggal pemindahan *</label>
+                                                        <input type="date" name="tanggal_mutasi" value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" required
+                                                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                                    </div>
+                                                    <div>
+                                                        <label class="mb-1 block text-xs font-semibold text-slate-700">Catatan (opsional)</label>
+                                                        <textarea name="catatan" rows="2" maxlength="2000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Alasan atau keterangan pemindahan"></textarea>
+                                                    </div>
+                                                    <div class="flex justify-end gap-2 border-t border-slate-100 pt-3">
+                                                        <button type="button" data-toggle-panel="mutasi-panel-{{ $pengungsi->id }}" aria-expanded="true"
+                                                            class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+                                                        <button type="submit" @disabled($poskoTujuan->isEmpty())
+                                                            onclick="return confirm('Pindahkan {{ addslashes($pengungsi->nama_lengkap) }} ke Posko tujuan yang dipilih?')"
+                                                            class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50">Konfirmasi pemindahan</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="border-t border-slate-100 pt-4 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+                                                <h4 class="text-sm font-bold text-slate-800">Riwayat Pemindahan</h4>
+                                                @if ($pengungsi->riwayatMutasi->isNotEmpty())
+                                                    <ol class="mt-3 space-y-3">
+                                                        @foreach ($pengungsi->riwayatMutasi as $riwayat)
+                                                            <li class="border-l-2 border-blue-200 pl-3">
+                                                                <p class="text-xs font-semibold text-slate-700">{{ $riwayat->poskoAsal?->nama_posko ?? 'Posko asal' }} → {{ $riwayat->poskoTujuan?->nama_posko ?? 'Posko tujuan' }}</p>
+                                                                <p class="mt-1 text-xs text-slate-500">{{ $riwayat->tanggal_mutasi?->format('d-m-Y') }} · Diproses oleh {{ $riwayat->petugas?->name ?? 'Petugas' }}</p>
+                                                                @if ($riwayat->catatan)
+                                                                    <p class="mt-1 text-xs text-slate-600">{{ $riwayat->catatan }}</p>
+                                                                @endif
+                                                            </li>
+                                                        @endforeach
+                                                    </ol>
+                                                @else
+                                                    <p class="mt-2 text-xs text-slate-500">Belum ada riwayat pemindahan untuk pengungsi ini.</p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endif
                         @empty
                             <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada data pengungsi pada Posko ini.</td></tr>
                         @endforelse
