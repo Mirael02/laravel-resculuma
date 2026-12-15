@@ -1,39 +1,13 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peta Sebaran Posko — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-    <style>
-        #posko-map { min-height: 430px; z-index: 0; }
-        .leaflet-popup-content { min-width: 190px; }
-    </style>
-</head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5">
-            <div>
-                <h1 class="text-xl font-bold">RescuLuma</h1>
-                <p class="mt-1 text-sm text-slate-600">Peta Sebaran Posko dan Informasi Operasional</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('audit-publik.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Audit Logistik</a>
-                <a href="{{ route('laporan-warga.create') }}" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Lapor Kondisi Darurat</a>
-                @auth
-                    <span class="text-sm text-slate-600">Masuk sebagai <strong>{{ auth()->user()->nama }}</strong></span>
-                    <form method="POST" action="{{ route('logout') }}">@csrf
-                        <button class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Logout</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Login Petugas</a>
-                @endauth
-            </div>
-        </div>
-    </header>
+@extends('layouts.public')
 
-    <main class="mx-auto max-w-7xl space-y-6 px-5 py-8">
+@section('title', 'Peta Posko')
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+@endpush
+
+@section('content')
+<main class="space-y-6">
         <section class="flex flex-col gap-4 rounded-xl border border-red-200 bg-red-50 p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-lg font-bold text-red-900">Mengalami atau melihat kondisi darurat?</h2>
@@ -104,8 +78,10 @@
             @endforelse
         </section>
     </main>
+@endsection
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+@push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script>
         const poskoData = @js($poskos);
         const map = L.map('posko-map').setView([-2.5, 118], 5);
@@ -160,5 +136,4 @@
             map.fitBounds(bounds, { padding: [30, 30] });
         }
     </script>
-</body>
-</html>
+@endpush
