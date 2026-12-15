@@ -50,6 +50,11 @@ class LogistikSurplusDeficitDetectorTest extends TestCase
         $item = LogistikItem::where('kode_barang', 'BRG-BML-001')->firstOrFail();
         $posko = Posko::where('kode_posko', 'PSK-CDP-001')->firstOrFail();
 
+        $pengungsi = Pengungsi::where('id_posko', $posko->id)
+            ->where('status_pengungsi', 'terdaftar')
+            ->firstOrFail();
+        $pengungsi->sinkronkanKategoriRentan(['ibu_hamil']);
+
         PoskoStock::where('id_posko', $posko->id)
             ->where('id_item_logistik', $item->id)
             ->delete();
