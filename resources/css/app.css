@@ -108,3 +108,27 @@ body.rl-shell { min-height: 100vh; background: var(--rl-page); color: var(--rl-t
     .rl-user-menu { display: none; }
     #posko-map { min-height: 340px; }
 }
+
+
+/* Shared controls for pages that are being migrated to the layouts */
+body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+body select,
+body textarea {
+    border: 1px solid #d6e0db;
+    border-radius: 8px;
+    background-color: white;
+    color: var(--rl-text);
+    font-size: 13px;
+}
+body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+body select { min-height: 39px; padding: 8px 11px; }
+body textarea { min-height: 76px; padding: 9px 11px; }
+body input:focus, body select:focus, body textarea:focus {
+    border-color: var(--rl-primary);
+    outline: 2px solid rgb(23 107 87 / 13%);
+    outline-offset: 1px;
+}
+body button { border-radius: 8px; font-weight: 600; transition: background-color .15s, border-color .15s; }
+body table { border-collapse: collapse; }
+body table thead th { background: #f5f7f6; color: #65746e; font-size: 11px; font-weight: 700; letter-spacing: .035em; }
+body table tbody tr { border-bottom: 1px solid var(--rl-border); }
