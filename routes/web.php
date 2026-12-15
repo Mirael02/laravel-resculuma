@@ -21,7 +21,7 @@ use App\Http\Controllers\Posko\RequestLogistikController as PoskoRequestLogistik
 use Illuminate\Support\Facades\Route;
 
 // Halaman & Layanan Publik (Tanpa Login)
-Route::get('/', [PublicPoskoController::class, 'index'])->name('home');
+Route::get('/', [PublicPoskoController::class, 'index'])->name('home');\nRoute::get('/audit-publik', [AuditPublikController::class, 'index'])->name('audit-publik.index');
 Route::get('/laporan-warga', [LaporanWargaController::class, 'create'])->name('laporan-warga.create');
 Route::post('/laporan-warga', [LaporanWargaController::class, 'store'])->middleware('throttle:5,1')->name('laporan-warga.store');
 Route::get('/webhooks/meta/whatsapp', [WhatsAppWebhookController::class, 'verify'])->name('webhooks.meta.whatsapp.verify');
