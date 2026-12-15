@@ -1,14 +1,14 @@
 <?php
 
-namespace App\\Services;
+namespace App\Services;
 
-use App\\Models\\LogistikItem;
-use App\\Models\\LogistikTransaction;
-use App\\Models\\PoskoStock;
-use App\\Models\\Scopes\\PoskoScope;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\ValidationException;
+use App\Models\LogistikItem;
+use App\Models\LogistikTransaction;
+use App\Models\PoskoStock;
+use App\Models\Scopes\PoskoScope;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class LogistikStockService
 {
@@ -111,8 +111,7 @@ class LogistikStockService
     }
 
     /**
-     * Menghitung status stok berdasarkan kebutuhan kelompok sasaran berbobot
-     * dan ambang batas kritis yang ditetapkan untuk stok Posko.
+     * Status stok mempertimbangkan kebutuhan kelompok sasaran dan ambang kritis manual.
      */
     public function hitungStatusStok(int $idPosko, LogistikItem $item, int $jumlahTersedia, int $ambangBatasKritis): array
     {
