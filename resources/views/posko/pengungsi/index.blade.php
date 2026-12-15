@@ -329,7 +329,7 @@
                                                         @foreach ($pengungsi->riwayatMutasi as $riwayat)
                                                             <li class="border-l-2 border-blue-200 pl-3">
                                                                 <p class="text-xs font-semibold text-slate-700">{{ $riwayat->poskoAsal?->nama_posko ?? 'Posko asal' }} → {{ $riwayat->poskoTujuan?->nama_posko ?? 'Posko tujuan' }}</p>
-                                                                <p class="mt-1 text-xs text-slate-500">{{ $riwayat->tanggal_mutasi?->format('d-m-Y') }} · Diproses oleh {{ $riwayat->petugas?->name ?? 'Petugas' }}</p>
+                                                                <p class="mt-1 text-xs text-slate-500">{{ $riwayat->tanggal_mutasi?->format('d-m-Y') }} · Diproses oleh {{ $riwayat->petugas?->nama ?? 'Petugas' }}</p>
                                                                 @if ($riwayat->catatan)
                                                                     <p class="mt-1 text-xs text-slate-600">{{ $riwayat->catatan }}</p>
                                                                 @endif
