@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\PetugasController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\LaporanWargaController as AdminLaporanWargaController;
 use App\Http\Controllers\Admin\PoskoController as AdminPoskoController;
 use App\Http\Controllers\Auth\LoginController;
@@ -52,9 +53,7 @@ Route::middleware(['auth', 'role:super_admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         // Verifikasi laporan warga
         Route::get('/laporan-warga', [AdminLaporanWargaController::class, 'index'])->name('laporan-warga.index');
