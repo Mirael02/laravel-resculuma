@@ -47,8 +47,8 @@ class LogistikSurplusDeficitDetectorTest extends TestCase
 
     public function test_posko_tanpa_catatan_stok_diperlakukan_memiliki_stok_nol(): void
     {
-        $item = LogistikItem::where('kode_barang', 'BRG-BLT-001')->firstOrFail();
-        $posko = Posko::where('kode_posko', 'PSK-PSR-003')->firstOrFail();
+        $item = LogistikItem::where('kode_barang', 'BRG-BML-001')->firstOrFail();
+        $posko = Posko::where('kode_posko', 'PSK-CDP-001')->firstOrFail();
 
         PoskoStock::where('id_posko', $posko->id)
             ->where('id_item_logistik', $item->id)
