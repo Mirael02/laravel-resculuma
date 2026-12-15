@@ -46,6 +46,23 @@
             </div>
         @endif
 
+
+        <form method="GET" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal mulai</label>
+                <input type="date" name="tanggal_mulai" class="rounded-lg border-slate-300 text-sm">
+            </div>
+            <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal akhir</label>
+                <input type="date" name="tanggal_akhir" class="rounded-lg border-slate-300 text-sm">
+            </div>
+            <button type="submit" formaction="{{ route('posko.export.rekapitulasi.excel') }}"
+                class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Unduh Excel</button>
+            <button type="submit" formaction="{{ route('posko.export.rekapitulasi.pdf') }}"
+                class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Unduh PDF</button>
+            <p class="w-full text-xs text-slate-500">Rekap mencakup persediaan saat ini, transaksi pada periode terpilih, dan ringkasan pengungsi tanpa identitas pribadi.</p>
+        </form>
+
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-white p-4 rounded-xl border">
                 <p class="text-xs text-slate-500">Pengungsi Aktif</p>
