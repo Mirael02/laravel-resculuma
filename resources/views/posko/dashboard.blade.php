@@ -6,32 +6,6 @@
 @section('content')
 <div class="space-y-5">
 
-        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-4">
-            <div>
-                <span
-                    class="text-xs font-semibold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-1 rounded">Admin
-                    Posko</span>
-                <h1 class="text-xl font-bold mt-2">{{ auth()->user()->nama }}</h1>
-                <p class="text-sm text-slate-500">Unit:
-                    {{ auth()->user()->posko?->nama_posko ?? 'Belum ditugaskan ke posko' }}
-                </p>
-            </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm rounded-lg">Logout</button>
-            </form>
-        </div>
-        <p class="mt-4 text-sm text-slate-600">Akses panel operasional posko berhasil diverifikasi.</p>
-
-        @if (session('status'))
-            <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('status') }}</div>
-        @endif
-
-        @if ($errors->any())
-            <div class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-                {{ $errors->first() }}
-            </div>
-        @endif
 
         @if (auth()->user()->id_posko === null)
             <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5">
@@ -124,16 +98,6 @@
                 <button type="submit" class="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Simpan Status</button>
             </form>
         </section>
-        <div class="mt-6 flex flex-wrap gap-3">
-            <a href="{{ route('posko.pengungsi.index') }}"
-                class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition">
-                Kelola Data Pengungsi
-            </a>
-            <a href="{{ route('posko.stok.index') }}"
-                class="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-lg transition">
-                Kelola Inventaris & Transaksi Logistik
-            </a>
-        </div>
         @endif
     
 </div>
