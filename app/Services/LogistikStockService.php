@@ -1,21 +1,17 @@
 <?php
 
-namespace App\Services;
+namespace App\\Services;
 
-use App\Models\LogistikItem;
-use App\Models\LogistikTransaction;
-use App\Models\Pengungsi;
-use App\Models\PoskoStock;
-use App\Models\Scopes\PoskoScope;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
+use App\\Models\\LogistikItem;
+use App\\Models\\LogistikTransaction;
+use App\\Models\\PoskoStock;
+use App\\Models\\Scopes\\PoskoScope;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Str;
+use Illuminate\\Validation\\ValidationException;
 
 class LogistikStockService
 {
-    /**
-     * Mencatat transaksi barang masuk (Inbound) dari donatur atau drop logistik BPBD.
-     */
     public function catatTransaksiMasuk(int $idPosko, int $idUser, array $data): LogistikTransaction
     {
         return DB::transaction(function () use ($idPosko, $idUser, $data): LogistikTransaction {
@@ -69,9 +65,6 @@ class LogistikStockService
         });
     }
 
-    /**
-     * Mencatat distribusi/barang keluar (Outbound) dengan validasi ketat agar stok tidak minus.
-     */
     public function catatTransaksiKeluar(int $idPosko, int $idUser, array $data): LogistikTransaction
     {
         return DB::transaction(function () use ($idPosko, $idUser, $data): LogistikTransaction {
@@ -118,22 +111,14 @@ class LogistikStockService
     }
 
     /**
-     * Menghitung status stok (aman, menipis, kritis) berdasarkan rasio stok terhadap pengungsi.
+     * Menghitung status stok berdasarkan kebutuhan kelompok sasaran berbobot
+     * dan ambang batas kritis yang ditetapkan untuk stok Posko.
      */
     public function hitungStatusStok(int $idPosko, LogistikItem $item, int $jumlahTersedia, int $ambangBatasKritis): array
     {
-        $jumlahPengungsiSasaran = Pengungsi::withoutGlobalScope(PoskoScope::class)
-            ->where('id_posko', $idPosko)
-            ->where('status_pengungsi', 'terdaftar')
-            ->whereExists(function ($query) use ($item) {
-                $query->selectRaw('1')
-                    ->from('pengungsi_kelompok_rentan')
-                    ->whereColumn('pengungsi_kelompok_rentan.pengungsi_id', 'pengungsi.id')
-                    ->where('pengungsi_kelompok_rentan.kategori', $item->target_kelompok);
-            })
-            ->count();
-
-        $kebutuhanRasio = (int) ceil($jumlahPengungsiSasaran * (float) $item->standar_kebutuhan_per_jiwa);
+        $kebutuhan = app(LogistikNeedCalculator::class)->hitungKebutuhan($idPosko, $item);
+        $jumlahPengungsiSasaran = $kebutuhan['jumlah_pengungsi_sasaran'];
+        $kebutuhanRasio = $kebutuhan['jumlah_kebutuhan'] ?? 0;
         $batasKritisEfektif = max($ambangBatasKritis, $kebutuhanRasio);
 
         if ($batasKritisEfektif <= 0) {
@@ -157,12 +142,11 @@ class LogistikStockService
             'kebutuhan_rasio' => $kebutuhanRasio,
             'batas_kritis_efektif' => $batasKritisEfektif,
             'rasio_kecukupan' => $rasio,
+            'bobot_prioritas' => $kebutuhan['bobot_prioritas'],
+            'dapat_dihitung' => $kebutuhan['dapat_dihitung'],
         ];
     }
 
-    /**
-     * Menyinkronkan ulang status seluruh item stok di suatu posko ketika jumlah pengungsi berubah.
-     */
     public function sinkronkanSemuaStokPosko(int $idPosko): void
     {
         $daftarStok = PoskoStock::withoutGlobalScope(PoskoScope::class)
