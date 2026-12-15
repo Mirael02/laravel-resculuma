@@ -28,7 +28,7 @@
                         <a class="rl-btn rl-btn-secondary" href="{{ route('posko.dashboard') }}">Panel Posko</a>
                     @endif
                 @else
-                    <a class="rl-btn rl-btn-quiet" href="{{ route('login') }}">Masuk petugas</a>
+                    <a class="rl-btn rl-btn-quiet" href="{{ route('login') }}">Login Petugas</a>
                 @endauth
             </div>
         </div>
