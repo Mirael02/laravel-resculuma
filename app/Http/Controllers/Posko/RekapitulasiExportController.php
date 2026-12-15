@@ -1,17 +1,17 @@
 <?php
 
-namespace App\\Http\\Controllers\\Posko;
+namespace App\Http\Controllers\Posko;
 
-use App\\Exports\\RekapitulasiPoskoExport;
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\LogistikTransaction;
-use App\\Models\\Pengungsi;
-use App\\Models\\PoskoStock;
-use Barryvdh\\DomPDF\\Facade\\Pdf;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Maatwebsite\\Excel\\Facades\\Excel;
-use Symfony\\Component\\HttpFoundation\\BinaryFileResponse;
+use App\Exports\RekapitulasiPoskoExport;
+use App\Http\Controllers\Controller;
+use App\Models\LogistikTransaction;
+use App\Models\Pengungsi;
+use App\Models\PoskoStock;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class RekapitulasiExportController extends Controller
 {
