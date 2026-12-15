@@ -1,16 +1,11 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Super Admin BPBD — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Ringkasan')
+@section('page-heading', 'Ringkasan')
 
-<body class="min-h-screen bg-slate-50 p-4 md:p-8">
-    <main class="mx-auto max-w-7xl space-y-6">
-        <section class="rounded-xl bg-white p-6 shadow-sm">
+@section('content')
+<div class="space-y-5">
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
                 <div>
                     <span class="rounded bg-red-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-red-700">Super Admin BPBD</span>
@@ -132,6 +127,5 @@
                 </div>
             </div>
         </section>
-    </main>
-</body>
-</html>
+    </div>
+@endsection
