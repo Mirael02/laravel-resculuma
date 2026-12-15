@@ -1,40 +1,52 @@
 <?php
 
-namespace App\Http\Controllers\Posko;
+namespace App\\Http\\Controllers\\Posko;
 
-use App\Http\Controllers\Controller;
-use App\Models\Pengungsi;
-use App\Models\Posko;
-use App\Services\LogistikStockService;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\Response;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Pengungsi;
+use App\\Models\\Posko;
+use App\\Services\\LogistikStockService;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\Gate;
+use Illuminate\\Validation\\Rule;
+use Illuminate\\Validation\\ValidationException;
+use Illuminate\\View\\View;
+use Symfony\\Component\\HttpFoundation\\Response;
 
 class PengungsiController extends Controller
 {
     private const KATEGORI_MANUAL = ['ibu_hamil', 'ibu_menyusui', 'disabilitas'];
 
-    public function index(request $request): View
+    public function index(Request $request): View
     {
         Gate::authorize('viewAny', Pengungsi::class);
 
-        $daftarPengungsi = Pengungsi::with(['kelompokRentan', 'riwayatMutasi.poskoAsal', 'riwayatMutasi.poskoTujuan', 'riwayatMutasi.petugas'])->latest('tanggal_masuk')->paginate(15);
+        $idPosko = (int) $request->user()->id_posko;
+
+        $daftarPengungsi = Pengungsi::with(['kelompokRentan', 'riwayatMutasi.poskoAsal', 'riwayatMutasi.poskoTujuan', 'riwayatMutasi.petugas'])
+            ->where('id_posko', $idPosko)
+            ->latest('tanggal_masuk')
+            ->paginate(15);
+
         $poskoTujuan = Posko::query()
             ->where('status_verifikasi', 'disetujui')
             ->where('status_operasional', 'aktif')
-            ->where('id', '!=', $request->user()->id_posko)
+            ->where('id', '!=', $idPosko)
             ->orderBy('nama_posko')
             ->get(['id', 'nama_posko', 'desa', 'kecamatan']);
+
+        $kategoriQuery = DB::table('pengungsi_kelompok_rentan')
+            ->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')
+            ->where('pengungsi.id_posko', $idPosko)
+            ->where('pengungsi.status_pengungsi', 'terdaftar');
+
         $statistik = [
-            'total' => Pengungsi::where('status_pengungsi', 'terdaftar')->count(),
-            'balita' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->where('kategori', 'balita')->count(),
-            'lansia' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->where('kategori', 'lansia')->count(),
-            'kondisi_lain' => DB::table('pengungsi_kelompok_rentan')->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')->where('pengungsi.id_posko', $request->user()->id_posko)->where('pengungsi.status_pengungsi', 'terdaftar')->whereIn('kategori', self::KATEGORI_MANUAL)->count(),
+            'total' => Pengungsi::where('id_posko', $idPosko)->where('status_pengungsi', 'terdaftar')->count(),
+            'balita' => (clone $kategoriQuery)->where('kategori', 'balita')->distinct('pengungsi.id')->count('pengungsi.id'),
+            'lansia' => (clone $kategoriQuery)->where('kategori', 'lansia')->distinct('pengungsi.id')->count('pengungsi.id'),
+            'kondisi_lain' => (clone $kategoriQuery)->whereIn('kategori', self::KATEGORI_MANUAL)->distinct('pengungsi.id')->count('pengungsi.id'),
         ];
 
         return view('posko.pengungsi.index', compact('daftarPengungsi', 'statistik', 'poskoTujuan'));
