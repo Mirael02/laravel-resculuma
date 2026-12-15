@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Exports;
+namespace App\Exports;
 
-use App\\Models\\LogistikTransaction;
-use Illuminate\\Support\\Collection;
-use Maatwebsite\\Excel\\Concerns\\FromCollection;
-use Maatwebsite\\Excel\\Concerns\\WithHeadings;
-use Maatwebsite\\Excel\\Concerns\\WithTitle;
+use App\Models\LogistikTransaction;
+use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithTitle;
 
 class TransaksiLogistikSheet implements FromCollection, WithHeadings, WithTitle
 {
