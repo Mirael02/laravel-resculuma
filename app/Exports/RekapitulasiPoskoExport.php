@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Exports;
+namespace App\Exports;
 
-use Maatwebsite\\Excel\\Concerns\\WithMultipleSheets;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 class RekapitulasiPoskoExport implements WithMultipleSheets
 {
