@@ -61,14 +61,14 @@ class LogistikRedistributionMatcherTest extends TestCase
         $surplusPerPosko = collect($analisis['surplus'])->keyBy('posko_id');
 
         foreach (collect($hasil['rekomendasi'])->groupBy('id_posko_pengirim') as $idPosko => $rekomendasiPengirim) {
-            $this->assertArrayHasKey($idPosko, $surplusPerPosko);
+            $this->assertTrue($surplusPerPosko->has($idPosko));
             $this->assertLessThanOrEqual(
-                $surplusPerPosko[$idPosko]['jumlah_surplus'],
+                $surplusPerPosko->get($idPosko)['jumlah_surplus'],
                 $rekomendasiPengirim->sum('jumlah_disarankan')
             );
         }
 
-        $this->assertArrayNotHasKey($pengirimCandipuro->id, $surplusPerPosko);
+        $this->assertFalse($surplusPerPosko->has($pengirimCandipuro->id));
         $this->assertSame(15, $stokCandipuro->fresh()->jumlah_tersedia);
     }
 
