@@ -1,14 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pengajuan Posko — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-slate-50 p-6 text-slate-800">
-    <main class="mx-auto max-w-4xl space-y-6">
-        <header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+@extends('layouts.posko')
+
+@section('title', 'Pengajuan Posko')
+@section('page-heading', 'Pengajuan Posko')
+
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Pengajuan Posko</h1>
+        <p class="text-sm text-slate-500">Lengkapi informasi Posko untuk diajukan kepada Super Admin.</p>
+    </div>
+<header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <a href="{{ route('posko.dashboard') }}" class="text-sm text-slate-500 hover:text-orange-600">&larr; Kembali ke Dashboard</a>
             <h1 class="mt-3 text-xl font-bold">Pengajuan Posko Baru</h1>
             <p class="mt-1 text-sm text-slate-500">Lengkapi informasi Posko. Pengajuan akan diperiksa oleh Super Admin sebelum Posko dapat digunakan.</p>
@@ -89,6 +90,5 @@
                 </div>
             </form>
         @endif
-    </main>
-</body>
-</html>
+</div>
+@endsection
