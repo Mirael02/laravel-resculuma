@@ -5,13 +5,13 @@
 
 @section('content')
 <div class="space-y-5">
-<header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+<header class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
 <p class="mt-1 text-sm text-slate-500">Kelola Posko resmi dan periksa pengajuan Posko Swadaya pada halaman yang sama.</p>
             <a href="{{ route('admin.posko.create') }}" class="mt-4 inline-flex rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Tambah Posko Resmi</a>
         </header>
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="overflow-x-auto">
-                <table class="w-full border-collapse text-left text-sm">
+                <table class="w-full min-w-[1050px] border-collapse text-left text-sm">
                     <thead class="bg-slate-100 text-xs uppercase text-slate-500">
                         <tr>
                             <th class="px-4 py-3">Informasi Posko</th>
