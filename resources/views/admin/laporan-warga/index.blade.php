@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verifikasi Laporan Warga — RescuLuma</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body class="min-h-screen bg-slate-50 p-5 text-slate-800 md:p-8">
     <main class="mx-auto max-w-7xl space-y-6">
@@ -132,5 +133,41 @@
         </section>
         {{ $laporans->links() }}
     </main>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.rl-admin-report-detail-map').forEach(function (element) {
+                const latitude = Number(element.dataset.lat);
+                const longitude = Number(element.dataset.lng);
+
+                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                    element.textContent = 'Koordinat laporan tidak valid.';
+                    return;
+                }
+
+                if (typeof L === 'undefined') {
+                    element.textContent = 'Peta gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+                    return;
+                }
+
+                const map = L.map(element, {
+                    scrollWheelZoom: false,
+                    zoomControl: true
+                }).setView([latitude, longitude], 15);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }).addTo(map);
+
+                L.marker([latitude, longitude]).addTo(map)
+                    .bindPopup('Lokasi laporan warga')
+                    .openPopup();
+
+                window.setTimeout(function () {
+                    map.invalidateSize();
+                }, 100);
+            });
+        });
+    </script>
 </body>
 </html>
