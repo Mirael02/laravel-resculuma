@@ -105,4 +105,38 @@
             </div>
         </section>
     </div>
-@endsection
+
+@push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+@endpush
+@push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        (() => {
+            const element = document.getElementById('admin-report-overview-map');
+            if (!element || typeof L === 'undefined') return;
+            const reports = @json($laporanPeta->map(fn ($laporan) => [
+                'lat' => (float) $laporan->latitude,
+                'lng' => (float) $laporan->longitude,
+                'code' => $laporan->kode_laporan,
+                'disaster' => $laporan->bencana?->nama_bencana ?? 'Tidak diketahui',
+                'status' => ucfirst(str_replace('_', ' ', $laporan->status_laporan)),
+                'date' => $laporan->created_at?->format('d/m/Y H:i') ?? '-',
+            ])->values());
+            const map = L.map(element).setView([-8.1077172, 112.9224087], 9);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+            const bounds = [];
+            reports.forEach(report => {
+                const marker = L.marker([report.lat, report.lng]).addTo(map);
+                marker.bindPopup('<strong>' + report.code + '</strong><br>' +
+                    report.disaster + '<br>' + report.date + '<br>Status: ' + report.status);
+                bounds.push([report.lat, report.lng]);
+            });
+            if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+            setTimeout(() => map.invalidateSize(), 100);
+        })();
+    </script>
+@endpush\n@endsection
