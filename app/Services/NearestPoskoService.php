@@ -15,12 +15,6 @@ class NearestPoskoService
     public function findNearestOperationalPosko(float $latitude, float $longitude): ?Posko
     {
         $poskos = Posko::withoutGlobalScope(PoskoScope::class)
-            ->with(['users' => fn ($query) => $query
-                ->where('role', 'admin_posko')
-                ->where('is_active', true)
-                ->where('is_on_duty', true)
-                ->where('whatsapp_notifications_enabled', true)
-                ->whereNotNull('nomor_telepon')])
             ->where('status_verifikasi', 'disetujui')
             ->where('status_operasional', 'aktif')
             ->whereNotNull('latitude')
