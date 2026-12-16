@@ -6,15 +6,7 @@
         <div class="mb-6 text-center">
             <h1 class="text-2xl font-bold text-slate-800">Buat Kata Sandi Baru</h1>
             <p class="text-sm text-slate-500 mt-1">Masukkan kata sandi baru untuk akun petugas RescuLuma Anda.</p>
-        </div>
-
-        @if ($errors->any())
-            <div class="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
+        </div><form method="POST" action="{{ route('password.update') }}" class="space-y-4">
             @csrf
 
             <input type="hidden" name="token" value="{{ $token }}">
