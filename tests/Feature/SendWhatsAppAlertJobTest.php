@@ -1,15 +1,15 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Jobs\\SendWhatsAppAlert;
-use App\\Models\\LaporanWarga;
-use App\\Models\\NotificationLog;
-use App\\Models\\User;
-use App\\Services\\WhatsAppCloudApiService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use App\Jobs\SendWhatsAppAlert;
+use App\Models\LaporanWarga;
+use App\Models\NotificationLog;
+use App\Models\User;
+use App\Services\WhatsAppCloudApiService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 class SendWhatsAppAlertJobTest extends TestCase
 {
