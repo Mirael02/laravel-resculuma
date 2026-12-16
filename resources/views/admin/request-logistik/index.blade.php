@@ -158,7 +158,7 @@
                     </div>
 
                     {{-- Form Keputusan Super Admin --}}
-                    @if (!in_array($req->status, ['dipenuhi', 'ditolak'], true))
+                    @if (in_array($req->status, ['menunggu', 'disetujui'], true))
                         <form action="{{ route('admin.request-logistik.proses', $req) }}" method="POST"
                             class="mt-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
                             @csrf
@@ -222,6 +222,13 @@
                             Diproses oleh: <strong>{{ $req->penyetuju?->nama ?? '-' }}</strong>
                             &bull; Jumlah disetujui: <strong>{{ $req->jumlah_disetujui ?? 0 }}
                                 {{ $req->item?->satuan }}</strong>
+                            @if ($req->status === 'ditindaklanjuti')
+                                <p class="mt-2 font-semibold text-blue-700">Barang telah ditandai dikirim. Menunggu konfirmasi penerimaan dari posko pemohon.</p>
+                            @elseif ($req->status === 'dipenuhi')
+                                <p class="mt-2 font-semibold text-emerald-700">Penerimaan barang telah dikonfirmasi oleh posko pemohon.</p>
+                            @elseif ($req->status === 'ditolak')
+                                <p class="mt-2 font-semibold text-rose-700">Permintaan ditolak.</p>
+                            @endif
                         </div>
                     @endif
                 </div>
