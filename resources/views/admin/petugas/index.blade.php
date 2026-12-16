@@ -6,27 +6,10 @@
 @section('content')
 <div class="space-y-5">
     <div class="flex flex-col gap-1">
-        <h1>Manajemen Petugas</h1>
         <p class="text-sm text-slate-500">Kelola akun petugas, penugasan Posko, dan status keaktifan.</p>
     </div>
 <div class="space-y-6">
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        {{-- Kartu Statistik Ringkas --}}
+{{-- Kartu Statistik Ringkas --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                 <p class="text-xs text-slate-500">Total Admin Posko</p>
