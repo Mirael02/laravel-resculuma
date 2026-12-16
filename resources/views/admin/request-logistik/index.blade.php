@@ -10,13 +10,7 @@
                 <p class="text-sm text-slate-600 mt-1">Verifikasi kebutuhan logistik posko kritis dan tentukan sumber
                     suplai BPBD atau redistribusi antar-posko.</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('admin.redistribusi-logistik.index') }}"
-                    class="px-4 py-2 text-sm font-semibold bg-orange-600 text-white rounded-lg hover:bg-orange-700">
-                    Smart Logistics Redistribution
-                </a>
 </div>
-        </div>
         {{-- Kartu Ringkasan --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
