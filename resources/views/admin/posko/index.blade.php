@@ -1,14 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Posko — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-slate-50 p-6 text-slate-800">
-    <main class="mx-auto max-w-7xl space-y-6">
-        <header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+@extends('layouts.admin')
+
+@section('title', 'Manajemen Posko')
+@section('page-heading', 'Manajemen Posko')
+
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Manajemen Posko</h1>
+        <p class="text-sm text-slate-500">Kelola Posko resmi dan verifikasi pengajuan Posko swadaya.</p>
+    </div>
+<header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <a href="{{ route('admin.dashboard') }}" class="text-sm text-slate-500 hover:text-orange-600">&larr; Kembali ke Dashboard</a>
             <h1 class="mt-3 text-xl font-bold">Manajemen dan Verifikasi Posko</h1>
             <p class="mt-1 text-sm text-slate-500">Kelola Posko resmi dan periksa pengajuan Posko Swadaya pada halaman yang sama.</p>
@@ -108,6 +109,5 @@
                 <div class="border-t border-slate-200 p-4">{{ $daftarPosko->links() }}</div>
             @endif
         </section>
-    </main>
-</body>
-</html>
+</div>
+@endsection
