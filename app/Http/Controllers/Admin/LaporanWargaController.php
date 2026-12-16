@@ -48,22 +48,44 @@ class LaporanWargaController extends Controller
 
         $laporans = $query->paginate(15)->withQueryString();
 
-        $laporanPeta = LaporanWarga::query()
-            ->with('bencana:id,nama_bencana')
-            ->whereNotNull('latitude')
-            ->whereNotNull('longitude')
-            ->whereBetween('latitude', [-90, 90])
-            ->whereBetween('longitude', [-180, 180])
-            ->latest()
-            ->get(['id', 'kode_laporan', 'id_bencana', 'latitude', 'longitude', 'status_laporan', 'created_at']);
+        $daftarPosko = Posko::withoutGlobalScopes()
+            ->where('status_verifikasi', 'disetujui')
+            ->orderBy('nama_posko')
+            ->get(['id', 'nama_posko', 'status_operasional']);
 
         return view('admin.laporan-warga.index', compact(
             'laporans',
             'ringkasanStatus',
-            'laporanPeta'
+            'daftarPosko'
         ));
     }
 
+    public function assignPosko(Request $request, LaporanWarga $laporanWarga): RedirectResponse
+    {
+        $validated = $request->validate([
+            'id_posko' => [
+                'required',
+                'integer',
+                Rule::exists('posko', 'id')->where(
+                    fn ($query) => $query->where('status_verifikasi', 'disetujui')
+                ),
+            ],
+        ], [
+            'id_posko.exists' => 'Posko tujuan tidak ditemukan atau belum disetujui.',
+        ]);
+
+        DB::transaction(function () use ($laporanWarga, $validated) {
+            $laporan = LaporanWarga::query()
+                ->lockForUpdate()
+                ->findOrFail($laporanWarga->id);
+
+            abort_if($laporan->id_posko !== null, 409, 'Laporan sudah memiliki posko tujuan.');
+
+            $laporan->update(['id_posko' => $validated['id_posko']]);
+        });
+
+        return back()->with('status', "Laporan {$laporanWarga->kode_laporan} berhasil ditugaskan ke Posko.");
+    }
     public function downloadPhoto(LaporanWarga $laporanWarga): StreamedResponse
     {
         $path = $laporanWarga->foto_bukti;
