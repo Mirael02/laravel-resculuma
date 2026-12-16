@@ -1,49 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Jenis Barang Logistik — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Jenis Barang Logistik')
+@section('page-heading', 'Jenis Barang Logistik')
 
-<body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
-    <div class="max-w-6xl mx-auto space-y-6">
-
-        {{-- Header --}}
-        <div
-            class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span
-                        class="text-xs font-semibold uppercase tracking-wider bg-red-100 text-red-700 px-2.5 py-1 rounded">
-                        Super Admin BPBD
-                    </span>
-                    <a href="{{ route('admin.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">
-                        &larr; Dashboard
-                    </a>
-                    <span class="text-slate-300">|</span>
-                    <a href="{{ route('admin.kategori-logistik.index') }}"
-                        class="text-xs font-medium text-orange-600 hover:underline">
-                        &larr; Kelola Kategori Logistik
-                    </a>
-                </div>
-                <h1 class="text-xl font-bold mt-2">Kelola Jenis Barang Logistik</h1>
-                <p class="text-sm text-slate-500">Standarisasi kode barang, satuan, kebutuhan per jiwa, dan target
-                    kelompok rentan.</p>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">
-                    Logout
-                </button>
-            </form>
-        </div>
-
-        {{-- Alerts --}}
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Jenis Barang Logistik</h1>
+        <p class="text-sm text-slate-500">Atur data barang, satuan, dan kebutuhan logistik.</p>
+    </div>
+<div class="space-y-6">
         @if (session('status'))
             <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
                 {{ session('status') }}
@@ -312,7 +278,5 @@
                 </div>
             @endif
         </div>
-    </div>
-</body>
-
-</html>
+</div>
+@endsection
