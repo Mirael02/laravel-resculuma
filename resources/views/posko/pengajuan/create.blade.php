@@ -6,8 +6,7 @@
 @section('content')
 <div class="space-y-5">
 <header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-<h1 class="mt-3 text-xl font-bold">Pengajuan Posko Baru</h1>
-            <p class="mt-1 text-sm text-slate-500">Lengkapi informasi Posko. Pengajuan akan diperiksa oleh Super Admin sebelum Posko dapat digunakan.</p>
+<p class="mt-1 text-sm text-slate-500">Lengkapi informasi Posko. Pengajuan akan diperiksa oleh Super Admin sebelum Posko dapat digunakan.</p>
         </header>
         @if ($sudahMengajukan)
             <section class="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
