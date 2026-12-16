@@ -441,3 +441,6 @@ body.rl-report-page { background: #faf8f5; color: #18181b; }
 .rl-report-code strong { color: #166534; font-family: ui-monospace, monospace; font-size: 15px; letter-spacing: .05em; }
 .rl-report-hint { margin-top: 8px; font-size: 10px; }
 @media (max-width: 640px) { .rl-report-hero { min-height: 240px; padding: 30px 20px; } .rl-report-hero-mark { right: 10px; bottom: -20px; font-size: 85px; } .rl-report-content { width: calc(100% - 24px); margin-top: 20px; } .rl-report-form { padding: 19px 15px; border-radius: 16px; } .rl-report-form-heading { align-items: start; } .rl-report-field-grid { grid-template-columns: 1fr; gap: 0; } .rl-report-map-tools { align-items: start; flex-direction: column; } #rl-report-map { min-height: 290px; } .rl-report-submit-area { align-items: stretch; flex-direction: column; } .rl-report-submit { width: 100%; } }
+
+.rl-report-page .rl-alert { display: none; }
+.rl-report-page .rl-header-actions .rl-btn-danger { display: none; }
