@@ -5,6 +5,115 @@
 
 @section('content')
 <div class="space-y-5">
+<div class="rl-posko-dashboard">
+    @if ($hasAssignedPosko)
+        <section class="rl-posko-overview">
+            <div class="rl-posko-overview-heading">
+                <div>
+                    <span class="rl-posko-eyebrow">RINGKASAN POSKO</span>
+                    <h2>{{ $posko?->nama_posko ?? 'Posko Anda' }}</h2>
+                    <p>{{ $posko?->kode_posko ?? '-' }} · {{ $posko?->kecamatan ?? '-' }}</p>
+                </div>
+                <span class="rl-posko-operational-status">{{ ucfirst(str_replace('_', ' ', $posko?->status_operasional ?? 'belum ada status')) }}</span>
+            </div>
+
+            <div class="rl-posko-metric-grid">
+                <article class="rl-posko-metric-card">
+                    <span>Pengungsi Terdaftar</span>
+                    <strong>{{ number_format($rekapPengungsi['total']) }}</strong>
+                    <small>Orang di Posko ini</small>
+                </article>
+                <article class="rl-posko-metric-card">
+                    <span>Kapasitas Terpakai</span>
+                    <strong>{{ $posko && $posko->kapasitas_maks > 0 ? number_format(($rekapPengungsi['total'] / $posko->kapasitas_maks) * 100, 1) : '0' }}%</strong>
+                    <small>{{ number_format($rekapPengungsi['total']) }} dari {{ number_format($posko?->kapasitas_maks ?? 0) }} orang</small>
+                    <div class="rl-posko-capacity-track"><span style="width: {{ $posko && $posko->kapasitas_maks > 0 ? min(100, ($rekapPengungsi['total'] / $posko->kapasitas_maks) * 100) : 0 }}%"></span></div>
+                </article>
+                <article class="rl-posko-metric-card">
+                    <span>Total Unit Stok</span>
+                    <strong>{{ number_format($rekapStok['total_unit']) }}</strong>
+                    <small>{{ number_format($rekapStok['total_item']) }} jenis barang</small>
+                </article>
+                <article class="rl-posko-metric-card is-critical">
+                    <span>Stok Kritis</span>
+                    <strong>{{ number_format($rekapStok['kritis']) }}</strong>
+                    <small>Jenis barang perlu ditangani</small>
+                </article>
+                <article class="rl-posko-metric-card is-warning">
+                    <span>Permintaan Menunggu</span>
+                    <strong>{{ number_format($rekapPermintaan['menunggu']) }}</strong>
+                    <small>Dari {{ number_format($rekapPermintaan['total']) }} permintaan</small>
+                </article>
+            </div>
+        </section>
+
+        <section class="rl-posko-summary-grid">
+            <article class="rl-posko-summary-card">
+                <div class="rl-posko-card-heading">
+                    <div><h2>Kelompok Rentan</h2><p>Pengungsi terdaftar di Posko ini</p></div>
+                    <a href="{{ route('posko.pengungsi.index') }}">Data pengungsi</a>
+                </div>
+                <div class="rl-posko-vulnerable-list">
+                    <div><span>Balita</span><strong>{{ number_format($rekapPengungsi['balita']) }}</strong></div>
+                    <div><span>Lansia</span><strong>{{ number_format($rekapPengungsi['lansia']) }}</strong></div>
+                    <div><span>Ibu hamil</span><strong>{{ number_format($rekapPengungsi['ibu_hamil']) }}</strong></div>
+                </div>
+            </article>
+
+            <article class="rl-posko-summary-card">
+                <div class="rl-posko-card-heading">
+                    <div><h2>Kondisi Stok</h2><p>Status persediaan yang tercatat</p></div>
+                    <a href="{{ route('posko.stok.index') }}">Kelola stok</a>
+                </div>
+                <div class="rl-posko-stock-status">
+                    <div class="is-safe"><span>Aman</span><strong>{{ number_format($rekapStok['aman']) }}</strong></div>
+                    <div class="is-low"><span>Menipis</span><strong>{{ number_format($rekapStok['menipis']) }}</strong></div>
+                    <div class="is-critical"><span>Kritis</span><strong>{{ number_format($rekapStok['kritis']) }}</strong></div>
+                </div>
+                @if ($stokTerbaru->isNotEmpty())
+                    <div class="rl-posko-mini-list">
+                        @foreach ($stokTerbaru as $stok)
+                            <div>
+                                <span>{{ $stok->item?->nama_barang ?? 'Barang tidak tersedia' }}</span>
+                                <strong>{{ number_format($stok->jumlah_tersedia) }} {{ $stok->item?->satuan }}</strong>
+                                <small class="status-{{ $stok->status_stok }}">{{ ucfirst($stok->status_stok) }}</small>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="rl-posko-empty-note">Belum ada data stok untuk Posko ini.</p>
+                @endif
+            </article>
+        </section>
+
+        <section class="rl-posko-summary-card">
+            <div class="rl-posko-card-heading">
+                <div><h2>Permintaan Logistik</h2><p>Ringkasan pengajuan suplai Posko kepada BPBD</p></div>
+                <a href="{{ route('posko.request-logistik.index') }}">Buka permintaan logistik</a>
+            </div>
+            <div class="rl-posko-request-counts">
+                <div><span>Menunggu</span><strong>{{ number_format($rekapPermintaan['menunggu']) }}</strong></div>
+                <div><span>Diproses</span><strong>{{ number_format($rekapPermintaan['diproses']) }}</strong></div>
+                <div><span>Dipenuhi</span><strong>{{ number_format($rekapPermintaan['dipenuhi']) }}</strong></div>
+                <div><span>Ditolak</span><strong>{{ number_format($rekapPermintaan['ditolak']) }}</strong></div>
+            </div>
+            <div class="rl-posko-request-list">
+                @forelse ($permintaanTerbaru as $permintaan)
+                    <div class="rl-posko-request-row">
+                        <div>
+                            <strong>{{ $permintaan->kode_request }}</strong>
+                            <span>{{ $permintaan->item?->nama_barang ?? 'Barang tidak tersedia' }} · {{ number_format($permintaan->jumlah_diminta) }} unit</span>
+                            <small>{{ $permintaan->created_at?->format('d/m/Y H:i') }} · Urgensi {{ ucfirst($permintaan->tingkat_urgensi) }}</small>
+                        </div>
+                        <span class="rl-posko-request-badge status-{{ $permintaan->status }}">{{ ucfirst(str_replace('_', ' ', $permintaan->status)) }}</span>
+                    </div>
+                @empty
+                    <p class="rl-posko-empty-note">Belum ada permintaan logistik yang diajukan.</p>
+                @endforelse
+            </div>
+        </section>
+    @endif
+
 
 
         @if (auth()->user()->id_posko === null)
