@@ -131,6 +131,9 @@ class DashboardController extends Controller
                     'kode_laporan',
                     'kategori_pelapor',
                     'status_laporan',
+                    'lokasi_detail',
+                    'latitude',
+                    'longitude',
                     'created_at',
                 ])
                 ->latest()
