@@ -74,6 +74,96 @@ class LaporanWargaTest extends TestCase
         });
     }
 
+    public function test_laporan_mengirim_notifikasi_ke_semua_petugas_eligible_saja(): void
+    {
+        $petugasUtama = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $poskoId = $petugasUtama->id_posko;
+
+        $petugasUtama->update([
+            'is_on_duty' => true,
+            'whatsapp_notifications_enabled' => true,
+            'whatsapp_opt_in_at' => now(),
+            'whatsapp_opt_in_source' => 'test',
+        ]);
+
+        $buatPetugas = function (string $email, array $attributes = []) use ($poskoId): User {
+            return User::create(array_merge([
+                'id_posko' => $poskoId,
+                'nama' => 'Petugas ' . $email,
+                'email' => $email,
+                'nomor_telepon' => '081200000001',
+                'password' => 'password123',
+                'role' => 'admin_posko',
+                'is_active' => true,
+                'is_on_duty' => true,
+                'whatsapp_notifications_enabled' => true,
+                'whatsapp_opt_in_at' => now(),
+                'whatsapp_opt_in_source' => 'test',
+            ], $attributes));
+        };
+
+        $petugasKedua = $buatPetugas('petugas.kedua@resculuma.test', [
+            'nomor_telepon' => '081200000002',
+        ]);
+        $petugasNonaktif = $buatPetugas('petugas.nonaktif@resculuma.test', [
+            'nomor_telepon' => '081200000003',
+            'is_active' => false,
+        ]);
+        $petugasTidakPiket = $buatPetugas('petugas.tidakpiket@resculuma.test', [
+            'nomor_telepon' => '081200000004',
+            'is_on_duty' => false,
+        ]);
+        $petugasTidakOptIn = $buatPetugas('petugas.tidakoptin@resculuma.test', [
+            'nomor_telepon' => '081200000005',
+            'whatsapp_notifications_enabled' => false,
+        ]);
+        $petugasTanpaNomor = $buatPetugas('petugas.tanpanomor@resculuma.test', [
+            'nomor_telepon' => null,
+        ]);
+        $petugasPoskoLain = $buatPetugas('petugas.poskolain@resculuma.test', [
+            'id_posko' => User::where('email', 'pronojiwo@resculuma.id')->value('id_posko'),
+            'nomor_telepon' => '081200000006',
+        ]);
+
+        Bus::fake();
+
+        $bencana = \\App\\Models\\Bencana::where('is_active', true)->firstOrFail();
+
+        $this->post(route('laporan-warga.store'), [
+            'id_bencana' => $bencana->id,
+            'nama_pelapor' => 'Pelapor Multi Petugas',
+            'no_whatsapp_pelapor' => '081234567893',
+            'kategori_pelapor' => 'publik',
+            'deskripsi_kejadian' => 'Warga membutuhkan bantuan evakuasi segera.',
+            'lokasi_detail' => 'Desa Sumberwuluh, Kecamatan Candipuro',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+        ])->assertRedirect(route('laporan-warga.create'));
+
+        $laporan = LaporanWarga::where('nama_pelapor', 'Pelapor Multi Petugas')->firstOrFail();
+
+        $this->assertSame($poskoId, $laporan->id_posko);
+        $this->assertSame(2, NotificationLog::where('laporan_warga_id', $laporan->id)->count());
+
+        foreach ([$petugasUtama, $petugasKedua] as $petugas) {
+            $this->assertDatabaseHas('notification_logs', [
+                'laporan_warga_id' => $laporan->id,
+                'user_id' => $petugas->id,
+                'recipient_phone' => $petugas->nomor_telepon,
+                'status' => 'queued',
+            ]);
+        }
+
+        foreach ([$petugasNonaktif, $petugasTidakPiket, $petugasTidakOptIn, $petugasTanpaNomor, $petugasPoskoLain] as $petugas) {
+            $this->assertDatabaseMissing('notification_logs', [
+                'laporan_warga_id' => $laporan->id,
+                'user_id' => $petugas->id,
+            ]);
+        }
+
+        Bus::assertDispatchedTimes(SendWhatsAppAlert::class, 2);
+    }
+
     public function test_laporan_tetap_diarahkan_ke_posko_meski_tidak_ada_petugas_piket(): void
     {
         Bus::fake();
