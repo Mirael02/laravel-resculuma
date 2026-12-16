@@ -1,15 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.posko')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventaris & Transaksi Logistik Posko — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Stok dan Transaksi Logistik')
+@section('page-heading', 'Stok dan Transaksi Logistik')
 
-<body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Stok dan Transaksi Logistik</h1>
+        <p class="text-sm text-slate-500">Pantau inventaris serta catat arus barang masuk dan keluar.</p>
+    </div>
+<div class="w-full space-y-6">
 
         {{-- Header --}}
         <div
@@ -431,6 +431,5 @@
             @endif
         </div>
     </div>
-</body>
-
-</html>
+</div>
+@endsection
