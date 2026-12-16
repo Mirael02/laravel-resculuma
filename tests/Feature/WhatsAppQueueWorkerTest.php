@@ -70,6 +70,61 @@ class WhatsAppQueueWorkerTest extends TestCase
         $this->assertDatabaseCount('failed_jobs', 0);
     }
 
+    public function test_laporan_warga_melalui_http_mengantrekan_job_dan_worker_memprosesnya(): void
+    {
+        $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $petugas->update([
+            'is_on_duty' => true,
+            'whatsapp_notifications_enabled' => true,
+            'whatsapp_opt_in_at' => now(),
+            'whatsapp_opt_in_source' => 'test',
+        ]);
+
+        $bencana = \App\Models\Bencana::where('is_active', true)->firstOrFail();
+
+        $response = $this->post(route('laporan-warga.store'), [
+            'id_bencana' => $bencana->id,
+            'nama_pelapor' => 'Integrasi Worker',
+            'no_whatsapp_pelapor' => '081234567890',
+            'kategori_pelapor' => 'publik',
+            'deskripsi_kejadian' => 'Warga membutuhkan bantuan evakuasi segera.',
+            'lokasi_detail' => 'Desa Sumberwuluh, Kecamatan Candipuro',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+        ]);
+
+        $response->assertRedirect(route('laporan-warga.create'))
+            ->assertSessionHas('kode_laporan');
+
+        $report = LaporanWarga::where('nama_pelapor', 'Integrasi Worker')->firstOrFail();
+        $log = NotificationLog::where('laporan_warga_id', $report->id)->firstOrFail();
+
+        $this->assertSame($petugas->id_posko, $report->id_posko);
+        $this->assertSame('queued', $log->status);
+        $this->assertDatabaseCount('jobs', 1);
+        $this->assertDatabaseHas('jobs', [
+            'queue' => 'default',
+        ]);
+
+        Artisan::call('queue:work', [
+            'connection' => 'database',
+            '--once' => true,
+            '--queue' => 'default',
+            '--sleep' => 0,
+        ]);
+
+        $log->refresh();
+        $report->refresh();
+
+        $this->assertSame('simulated', $log->status);
+        $this->assertStringStartsWith('mock_', $log->provider_message_id);
+        $this->assertNull($log->accepted_at);
+        $this->assertFalse((bool) $report->is_wa_sent);
+        $this->assertNull($report->wa_sent_at);
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseCount('failed_jobs', 0);
+    }
+
     public function test_worker_mencatat_job_gagal_ke_log_dan_menjadwalkan_percobaan_ulang(): void
     {
         $report = LaporanWarga::where('kode_laporan', 'LPR-20261202-001')->firstOrFail();
