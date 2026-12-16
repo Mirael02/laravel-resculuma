@@ -23,7 +23,7 @@ class SendWhatsAppAlert implements ShouldQueue
 
     public function backoff(): array
     {
-        return [30, 120, 300];
+        return [30, 120];
     }
 
     public function handle(WhatsAppCloudApiService $whatsApp): void
