@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\LogistikRequest;
 use App\Models\PoskoStock;
+use App\Models\LogistikItem;
 use App\Models\Scopes\PoskoScope;
 use App\Models\Posko;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,8 @@ use Illuminate\Validation\ValidationException;
 class LogistikRequestService
 {
     public function __construct(
-        private readonly LogistikStockService $stockService
+        private readonly LogistikStockService $stockService,
+        private readonly LogistikNeedCalculator $needCalculator
     ) {}
 
     /**
@@ -61,7 +63,8 @@ class LogistikRequestService
     }
 
     /**
-     * Memproses verifikasi & persetujuan pengajuan logistik oleh Super Admin BPBD.
+     * Memproses persetujuan atau pengiriman. Persetujuan tidak mengubah stok;
+     * stok posko sumber berkurang hanya saat status berubah menjadi ditindaklanjuti.
      */
     public function prosesPersetujuan(LogistikRequest $requestLogistik, int $idSuperAdmin, array $data): LogistikRequest
     {
@@ -70,9 +73,9 @@ class LogistikRequestService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if (in_array($locked->status, ['ditolak', 'dipenuhi'], true)) {
+            if (in_array($locked->status, ['ditolak', 'dipenuhi', 'ditindaklanjuti'], true)) {
                 throw ValidationException::withMessages([
-                    'status' => "Pengajuan {$locked->kode_request} sudah berstatus final ({$locked->status}) dan tidak dapat diubah lagi.",
+                    'status' => "Pengajuan {$locked->kode_request} sudah diproses ({$locked->status}) dan tidak dapat diproses ulang.",
                 ]);
             }
 
@@ -114,16 +117,67 @@ class LogistikRequestService
             }
 
             if ($idSumberPosko !== null) {
+                $poskoSumber = Posko::query()
+                    ->whereKey($idSumberPosko)
+                    ->where('status_verifikasi', 'disetujui')
+                    ->where('status_operasional', 'aktif')
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $poskoSumber) {
+                    throw ValidationException::withMessages([
+                        'id_sumber_posko' => 'Posko sumber harus berstatus disetujui dan aktif.',
+                    ]);
+                }
+
                 $stokSumber = PoskoStock::withoutGlobalScope(PoskoScope::class)
                     ->where('id_posko', $idSumberPosko)
                     ->where('id_item_logistik', $locked->id_item_logistik)
+                    ->lockForUpdate()
                     ->first();
 
-                $tersediaSumber = $stokSumber?->jumlah_tersedia ?? 0;
-                if ($tersediaSumber < $jumlahDisetujui) {
+                $tersediaSumber = (int) ($stokSumber?->jumlah_tersedia ?? 0);
+                if (! $stokSumber || $tersediaSumber < $jumlahDisetujui) {
                     throw ValidationException::withMessages([
-                        'jumlah_disetujui' => "Stok di posko sumber tidak mencukupi untuk redistribusi (tersedia: {$tersediaSumber} unit).",
+                        'jumlah_disetujui' => "Stok di posko sumber tidak mencukupi (tersedia: {$tersediaSumber} unit).",
                     ]);
+                }
+
+                // Saat pengiriman, jangan mengambil stok yang masih menjadi cadangan kebutuhan posko sumber.
+                if ($statusBaru === 'ditindaklanjuti') {
+                    $item = LogistikItem::findOrFail($locked->id_item_logistik);
+                    $kebutuhan = $this->needCalculator->hitungKebutuhan($idSumberPosko, $item);
+                    if (! $kebutuhan['dapat_dihitung']) {
+                        throw ValidationException::withMessages([
+                            'jumlah_disetujui' => 'Kebutuhan posko sumber belum dapat dihitung; pengiriman redistribusi dibatalkan.',
+                        ]);
+                    }
+
+                    $cadanganMinimum = max(
+                        (int) $stokSumber->ambang_batas_kritis,
+                        (int) $kebutuhan['jumlah_kebutuhan']
+                    );
+                    $surplus = max(0, $tersediaSumber - $cadanganMinimum);
+
+                    if ($jumlahDisetujui > $surplus) {
+                        throw ValidationException::withMessages([
+                            'jumlah_disetujui' => "Jumlah melebihi surplus aman posko sumber ({$surplus} unit).",
+                        ]);
+                    }
+
+                    $namaPemohon = $locked->poskoPemohon()->value('nama_posko') ?? "Posko #{$locked->id_pemohon_posko}";
+                    $this->stockService->catatTransaksiKeluar(
+                        $idSumberPosko,
+                        $idSuperAdmin,
+                        [
+                            'id_item_logistik' => $locked->id_item_logistik,
+                            'jumlah' => $jumlahDisetujui,
+                            'sumber_atau_tujuan' => "Redistribusi ke {$namaPemohon} ({$locked->kode_request})",
+                            'keterangan' => $data['catatan'] ?? $locked->catatan,
+                            'is_public_audit' => true,
+                            'tanggal_transaksi' => now(),
+                        ]
+                    );
                 }
             }
 
@@ -141,8 +195,9 @@ class LogistikRequestService
     }
 
     /**
-     * Konfirmasi barang diterima oleh Admin Posko pemohon:
-     * Mengubah status menjadi 'dipenuhi' dan menyinkronkan stok otomatis.
+     * Konfirmasi barang diterima oleh Admin Posko pemohon.
+     * Stok penerima bertambah pada tahap ini; stok sumber (jika ada) sudah
+     * dikurangi saat BPBD menandai permintaan sebagai ditindaklanjuti/dikirim.
      */
     public function konfirmasiPenerimaan(LogistikRequest $requestLogistik, int $idPosko, int $idUser): LogistikRequest
     {
@@ -158,33 +213,13 @@ class LogistikRequestService
                 ]);
             }
 
-            if (! in_array($locked->status, ['disetujui', 'ditindaklanjuti'], true)) {
+            if ($locked->status !== 'ditindaklanjuti') {
                 throw ValidationException::withMessages([
-                    'request' => 'Hanya pengajuan berstatus disetujui atau ditindaklanjuti yang dapat dikonfirmasi penerimaannya.',
+                    'request' => 'Penerimaan hanya dapat dikonfirmasi setelah BPBD menandai barang sebagai dikirim.',
                 ]);
             }
 
-            $jumlahDiterima = $locked->jumlah_disetujui ?? $locked->jumlah_diminta;
-
-            // 1. Jika sumber berasal dari redistribusi posko lain, catat barang keluar pada posko sumber
-            if ($locked->sumber_pengadaan === 'posko_lain' && $locked->id_sumber_posko !== null) {
-                $namaPemohon = $locked->poskoPemohon?->nama_posko ?? "Posko #{$locked->id_pemohon_posko}";
-
-                $this->stockService->catatTransaksiKeluar(
-                    (int) $locked->id_sumber_posko,
-                    $idUser,
-                    [
-                        'id_item_logistik' => $locked->id_item_logistik,
-                        'jumlah' => $jumlahDiterima,
-                        'sumber_atau_tujuan' => "Redistribusi ke {$namaPemohon} ({$locked->kode_request})",
-                        'keterangan' => $locked->catatan,
-                        'is_public_audit' => true,
-                        'tanggal_transaksi' => now(),
-                    ]
-                );
-            }
-
-            // 2. Catat barang masuk pada posko pemohon & hitung ulang status stok otomatis
+            $jumlahDiterima = (int) $locked->jumlah_disetujui;
             $namaSumberPosko = $locked->id_sumber_posko !== null
                 ? (Posko::whereKey($locked->id_sumber_posko)->value('nama_posko') ?? 'Posko Lain')
                 : 'Posko Lain';
@@ -215,6 +250,7 @@ class LogistikRequestService
             return $locked->fresh();
         });
     }
+
     private function generateKodeRequest(): string
     {
         return sprintf('REQ-%s-%s', now()->format('Ymd'), strtoupper(Str::random(5)));
