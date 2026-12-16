@@ -165,8 +165,22 @@ class LogistikRequestTest extends TestCase
         $this->patch(route('posko.request-logistik.terima', $req))
             ->assertForbidden();
 
-        // 3. Super Admin menindaklanjuti redistribusi 25 unit dari Posko Pronojiwo
+        // 3. Persetujuan belum mengubah stok pada posko mana pun.
         $this->actingAs($superAdmin);
+        $this->patch(route('admin.request-logistik.proses', $req), [
+            'status' => 'disetujui',
+            'jumlah_disetujui' => 25,
+            'sumber_pengadaan' => 'posko_lain',
+            'id_sumber_posko' => $poskoPronojiwo->id,
+            'catatan' => 'Disetujui 25 unit dari Posko Pronojiwo.',
+        ])->assertRedirect(route('admin.request-logistik.index'));
+
+        $stokSumber->refresh();
+        $stokPemohon->refresh();
+        $this->assertSame(100, $stokSumber->jumlah_tersedia);
+        $this->assertSame(2, $stokPemohon->jumlah_tersedia);
+
+        // 4. Saat BPBD menandai dikirim, stok pengirim berkurang dan transaksi keluar dicatat.
         $this->patch(route('admin.request-logistik.proses', $req), [
             'status' => 'ditindaklanjuti',
             'jumlah_disetujui' => 25,
