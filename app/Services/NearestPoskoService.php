@@ -9,8 +9,8 @@ class NearestPoskoService
 {
     /**
      * Pilih Posko terdekat yang telah disetujui, berstatus operasional aktif,
-     * dan memiliki koordinat. Penerima WhatsApp dimuat terpisah dari
-     * penentuan Posko agar persetujuan notifikasi tidak memengaruhi penugasan.
+     * dan memiliki koordinat. Penentuan Posko tidak bergantung pada
+     * petugas piket maupun konfigurasi notifikasi WhatsApp.
      */
     public function findNearestOperationalPosko(float $latitude, float $longitude): ?Posko
     {
