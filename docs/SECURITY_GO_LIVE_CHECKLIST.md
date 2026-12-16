@@ -58,14 +58,16 @@ Permintaan HTTP seharusnya dialihkan ke HTTPS. Periksa juga cookie sesi melalui 
 - [ ] Uji Super Admin tidak dapat membuka rute operasional Admin Posko.
 - [ ] Uji isolasi data antar-Posko.
 - [ ] Uji logout mengakhiri sesi.
+- [ ] Uji pemulihan kata sandi untuk akun petugas aktif, akun nonaktif, email tidak terdaftar, dan token tidak valid.
 - [ ] Pastikan akun demo dan kata sandi awal diganti atau dinonaktifkan sebelum deployment publik.
 
-Catatan audit: alur pemulihan kata sandi saat ini memberikan respons berbeda untuk beberapa kondisi akun (misalnya akun tidak aktif, bukan petugas, dan email yang tidak terdaftar). Perbedaan respons dapat membantu pihak luar menebak apakah suatu email terdaftar. Sebelum go-live publik, samakan respons yang terlihat oleh pemohon untuk email valid, dan catat alasan penolakan secara aman di sisi server. Pertahankan pembatasan percobaan pada rute pemulihan.
+Respons permintaan pemulihan kata sandi untuk email akun petugas aktif, akun nonaktif, dan email yang tidak terdaftar dibuat sama agar pemohon tidak dapat menebak keberadaan akun. Tautan pemulihan hanya diminta untuk akun petugas aktif dengan role yang diizinkan. Rute permintaan dan pembaruan kata sandi memiliki pembatasan percobaan.
 
 ## 5. Webhook dan notifikasi WhatsApp
 
 - [ ] Gunakan HTTPS pada URL webhook.
 - [ ] Verifikasi token webhook dan tanda tangan HMAC SHA256.
+- [ ] Pastikan pengecualian CSRF hanya berlaku untuk endpoint webhook WhatsApp yang memvalidasi tanda tangan.
 - [ ] Simpan access token, app secret, dan verify token hanya pada environment server.
 - [ ] Pastikan log tidak mencatat access token, app secret, verify token, atau isi sensitif yang tidak diperlukan.
 - [ ] Pastikan cron queue berjalan, worker memiliki timeout lebih kecil dari `retry_after`, dan `failed_jobs` dipantau.
@@ -82,6 +84,19 @@ Catatan audit: alur pemulihan kata sandi saat ini memberikan respons berbeda unt
 - [ ] Simpan salinan backup di lokasi terpisah dan batasi aksesnya.
 - [ ] Uji pemulihan backup sebelum sistem digunakan untuk operasional.
 
-## 7. Kriteria keputusan go-live
+## 7. Pemeriksaan alur aplikasi melalui browser
+
+- [ ] Halaman publik, peta posko, dan status logistik dapat dibuka.
+- [ ] Form laporan warga dapat dikirim dengan data valid dan menolak data tidak valid.
+- [ ] Foto bukti tersimpan privat dan hanya dapat diunduh oleh Super Admin.
+- [ ] Login, logout, dan pemulihan kata sandi berjalan.
+- [ ] Super Admin dapat memverifikasi laporan dan mengelola posko.
+- [ ] Admin Posko hanya dapat melihat dan mengubah data poskonya sendiri.
+- [ ] Pencatatan stok, pengungsi, request logistik, dan redistribusi menampilkan perubahan data yang benar.
+- [ ] Riwayat transaksi dan audit publik menampilkan data yang sesuai.
+- [ ] Tampilan diuji pada desktop dan perangkat mobile.
+- [ ] Jika WhatsApp diaktifkan, uji pengiriman, webhook status, dan pemrosesan antrean di hosting sebenarnya.
+
+## 8. Kriteria keputusan go-live
 
 Deployment baru dapat dinyatakan siap setelah semua pemeriksaan server di atas dilakukan pada domain/hosting sebenarnya, hasilnya dicatat, dan tidak ada temuan kritis yang belum ditangani. Pengujian otomatis Laravel yang berhasil tidak menggantikan pemeriksaan konfigurasi hosting.
