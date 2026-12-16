@@ -135,7 +135,7 @@ body table tbody tr { border-bottom: 1px solid var(--rl-border); }
 
 
 /* Public landing page — warm orange direction */
-:root {
+.rl-home {
     --rl-primary: #f97316;
     --rl-primary-dark: #ea580c;
     --rl-primary-soft: #ffedd5;
