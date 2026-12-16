@@ -136,6 +136,22 @@
                 </span>
             </div>
 
+            @php
+                $laporanDenganKoordinat = $laporanTerbaru->filter(fn ($laporan) => $laporan->latitude !== null && $laporan->longitude !== null
+                    && is_numeric($laporan->latitude) && is_numeric($laporan->longitude)
+                    && (float) $laporan->latitude >= -90 && (float) $laporan->latitude <= 90
+                    && (float) $laporan->longitude >= -180 && (float) $laporan->longitude <= 180);
+            @endphp
+            @if ($laporanDenganKoordinat->isNotEmpty())
+                <div class="mt-4">
+                    <h3 class="mb-2 text-sm font-semibold text-slate-800">Peta lokasi laporan terbaru</h3>
+                    <div id="posko-report-map" class="h-72 w-full rounded-lg border border-orange-100" role="region" aria-label="Peta lokasi laporan warga"></div>
+                    <p class="mt-2 text-xs text-slate-600">Peta menampilkan titik lokasi dari laporan terbaru yang memiliki koordinat. Data kontak dan foto pelapor tidak ditampilkan.</p>
+                </div>
+            @else
+                <p class="mt-4 rounded-lg bg-white p-3 text-xs text-slate-500">Belum ada koordinat valid pada lima laporan terbaru.</p>
+            @endif
+
             <div class="mt-4 divide-y divide-orange-100 rounded-lg border border-orange-100 bg-white">
                 @forelse ($laporanTerbaru as $laporan)
                     <div class="flex flex-wrap items-center justify-between gap-3 p-3">
@@ -145,6 +161,9 @@
                                 {{ ucfirst(str_replace('_', ' ', $laporan->kategori_pelapor)) }}
                                 · {{ $laporan->created_at?->format('d/m/Y H:i') }}
                             </p>
+                            @if ($laporan->lokasi_detail)
+                                <p class="mt-1 text-xs text-slate-600">Lokasi: {{ $laporan->lokasi_detail }}</p>
+                            @endif
                         </div>
                         <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
                             {{ ucfirst(str_replace('_', ' ', $laporan->status_laporan)) }}
@@ -210,4 +229,54 @@
         @endif
     
 </div>
+@push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+@endpush
+
+@push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const element = document.getElementById('posko-report-map');
+            if (!element) return;
+            if (typeof L === 'undefined') {
+                element.textContent = 'Peta gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+                return;
+            }
+
+            const reports = @json($laporanDenganKoordinat->map(fn ($laporan) => [
+                'latitude' => (float) $laporan->latitude,
+                'longitude' => (float) $laporan->longitude,
+                'code' => $laporan->kode_laporan,
+                'location' => $laporan->lokasi_detail,
+                'status' => str_replace('_', ' ', $laporan->status_laporan),
+            ])->values());
+
+            const map = L.map(element, { scrollWheelZoom: false }).setView(
+                [reports[0].latitude, reports[0].longitude], 12
+            );
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+
+            const bounds = [];
+            reports.forEach(function (report) {
+                const point = [report.latitude, report.longitude];
+                bounds.push(point);
+                const popup = document.createElement('div');
+                const title = document.createElement('strong');
+                title.textContent = report.code;
+                popup.appendChild(title);
+                const detail = document.createElement('p');
+                detail.textContent = (report.location || 'Lokasi tidak dirinci') + ' · Status: ' + report.status;
+                popup.appendChild(detail);
+                L.marker(point).addTo(map).bindPopup(popup);
+            });
+
+            if (bounds.length > 1) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 });
+            window.setTimeout(function () { map.invalidateSize(); }, 100);
+        });
+    </script>
+@endpush
+
 @endsection
