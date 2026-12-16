@@ -4,7 +4,6 @@
 @section('page-heading', 'Dashboard Admin Posko')
 
 @section('content')
-<div class="space-y-5">
 <div class="rl-posko-dashboard">
     <?php if ($hasAssignedPosko): ?>
         <section class="rl-posko-overview">
