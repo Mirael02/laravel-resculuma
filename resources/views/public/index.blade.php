@@ -14,10 +14,6 @@
                 <span class="rl-eyebrow"><span></span> Sistem Informasi Tanggap Darurat Lumajang</span>
                 <h1 id="hero-title">Koordinasi Cepat<br>di Lereng <em>Semeru.</em></h1>
                 <p>Lihat informasi Posko, pantau kebutuhan logistik, dan sampaikan laporan darurat dalam satu tempat.</p>
-                <div class="rl-hero-actions">
-                    <a class="rl-btn rl-btn-dark" href="#peta-posko">Lihat Peta &amp; Data Posko <span aria-hidden="true">→</span></a>
-                    <a class="rl-btn rl-btn-outline" href="{{ route('laporan-warga.create') }}">Buat Laporan Warga</a>
-                </div>
                 <div class="rl-hero-note"><span class="rl-live-dot"></span> Informasi Posko terverifikasi untuk masyarakat</div>
             </div>
             <aside class="rl-welcome-card">
