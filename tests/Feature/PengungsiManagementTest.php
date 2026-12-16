@@ -53,7 +53,7 @@ class PengungsiManagementTest extends TestCase
         ]);
     }
 
-    public function test_admin_posko_tidak_dapat_mengubah_data_pengungsi_milik_posko_lain(): void
+    public function test_admin_posko_tidak_dapat_mengakses_data_pengungsi_milik_posko_lain(): void
     {
         $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
         $pengungsiPronojiwo = Pengungsi::where('nik', '3508014506550001')->firstOrFail();
@@ -65,7 +65,7 @@ class PengungsiManagementTest extends TestCase
                 'status_pengungsi' => 'terdaftar',
                 'tanggal_masuk' => '2026-12-01',
             ])
-            ->assertForbidden();
+            ->assertNotFound();
 
         $this->assertDatabaseHas('pengungsi', [
             'id' => $pengungsiPronojiwo->id,
