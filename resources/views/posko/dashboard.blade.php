@@ -1,7 +1,7 @@
 @extends('layouts.posko')
 
 @section('title', 'Ringkasan Posko')
-@section('page-heading', 'Ringkasan operasional')
+@section('page-heading', 'Dashboard Admin Posko')
 
 @section('content')
 <div class="space-y-5">
@@ -10,7 +10,6 @@
         <section class="rl-posko-overview">
             <div class="rl-posko-overview-heading">
                 <div>
-                    <span class="rl-posko-eyebrow">RINGKASAN POSKO</span>
                     <h2>{{ $posko?->nama_posko ?? 'Posko Anda' }}</h2>
                     <p>{{ $posko?->kode_posko ?? '-' }} · {{ $posko?->kecamatan ?? '-' }}</p>
                 </div>
@@ -51,7 +50,6 @@
             <article class="rl-posko-summary-card">
                 <div class="rl-posko-card-heading">
                     <div><h2>Kelompok Rentan</h2><p>Pengungsi terdaftar di Posko ini</p></div>
-                    <a href="{{ route('posko.pengungsi.index') }}">Data pengungsi</a>
                 </div>
                 <div class="rl-posko-vulnerable-list">
                     <div><span>Balita</span><strong>{{ number_format($rekapPengungsi['balita']) }}</strong></div>
@@ -63,7 +61,6 @@
             <article class="rl-posko-summary-card">
                 <div class="rl-posko-card-heading">
                     <div><h2>Kondisi Stok</h2><p>Status persediaan yang tercatat</p></div>
-                    <a href="{{ route('posko.stok.index') }}">Kelola stok</a>
                 </div>
                 <div class="rl-posko-stock-status">
                     <div class="is-safe"><span>Aman</span><strong>{{ number_format($rekapStok['aman']) }}</strong></div>
@@ -89,7 +86,6 @@
         <section class="rl-posko-summary-card">
             <div class="rl-posko-card-heading">
                 <div><h2>Permintaan Logistik</h2><p>Ringkasan pengajuan suplai Posko kepada BPBD</p></div>
-                <a href="{{ route('posko.request-logistik.index') }}">Buka permintaan logistik</a>
             </div>
             <div class="rl-posko-request-counts">
                 <div><span>Menunggu</span><strong>{{ number_format($rekapPermintaan['menunggu']) }}</strong></div>
