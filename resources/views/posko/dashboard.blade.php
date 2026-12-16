@@ -4,6 +4,7 @@
 @section('page-heading', 'Ringkasan operasional')
 
 @section('content')
+@php($dataPetaLaporan = collect())
 <div class="space-y-5">
 <div class="rl-posko-dashboard">
     @if ($hasAssignedPosko)
@@ -153,7 +154,6 @@
                         'latitude' => (float) $laporan->latitude,
                         'longitude' => (float) $laporan->longitude,
                         'code' => $laporan->kode_laporan,
-                        'location' => $laporan->lokasi_detail,
                         'status' => str_replace('_', ' ', $laporan->status_laporan),
                     ];
                 })->values();
@@ -177,9 +177,6 @@
                                 {{ ucfirst(str_replace('_', ' ', $laporan->kategori_pelapor)) }}
                                 · {{ $laporan->created_at?->format('d/m/Y H:i') }}
                             </p>
-                            @if ($laporan->lokasi_detail)
-                                <p class="mt-1 text-xs text-slate-600">Lokasi: {{ $laporan->lokasi_detail }}</p>
-                            @endif
                         </div>
                         <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
                             {{ ucfirst(str_replace('_', ' ', $laporan->status_laporan)) }}
@@ -278,7 +275,7 @@
                 title.textContent = report.code;
                 popup.appendChild(title);
                 const detail = document.createElement('p');
-                detail.textContent = (report.location || 'Lokasi tidak dirinci') + ' · Status: ' + report.status;
+                detail.textContent = 'Status: ' + report.status;
                 popup.appendChild(detail);
                 L.marker(point).addTo(map).bindPopup(popup);
             });
