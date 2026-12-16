@@ -47,9 +47,9 @@
                 <h2 class="text-base font-bold">Daftar Kategori Logistik ({{ $daftarKategori->total() }})</h2>
 
                 <form method="GET" action="{{ route('admin.kategori-logistik.index') }}"
-                    class="flex items-center gap-2">
+                    class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kategori..."
-                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-orange-500 focus:outline-none">
+                        class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-orange-500 focus:outline-none sm:w-auto">
                     <button type="submit" class="px-3.5 py-1.5 bg-slate-800 text-white text-sm rounded-lg">
                         Cari
                     </button>
@@ -57,7 +57,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="w-full min-w-[650px] text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                             <th class="py-3 px-4">Kategori & Slug</th>
@@ -145,5 +145,6 @@
                 </div>
             @endif
         </div>
+</div>
 </div>
 @endsection
