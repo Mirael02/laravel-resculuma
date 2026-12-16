@@ -6,24 +6,6 @@
 @section('content')
 <div class="space-y-5">
 <div class="w-full space-y-6">
-        <div
-            class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span
-                        class="text-xs font-semibold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-1 rounded">Admin
-                        Posko</span>
-</div>
-                <p class="text-sm text-slate-500">{{ auth()->user()->posko?->nama_posko ?? 'Posko Belum Ditugaskan' }} —
-                    pencatatan dan pemutakhiran data pengungsi di Posko Anda.</p>
-            </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">Logout</button>
-            </form>
-        </div>
-
         <div id="pengungsi-status" role="status" aria-live="polite"
             class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
             {{ session('status') }}
