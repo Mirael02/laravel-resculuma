@@ -80,6 +80,64 @@ class AdminLaporanWargaTest extends TestCase
             ->assertSee('Tim posko sedang melakukan pemeriksaan.');
     }
 
+    public function test_super_admin_dapat_menugaskan_laporan_tanpa_posko_ke_posko_disetujui(): void
+    {
+        $laporan = LaporanWarga::create([
+            'id_bencana' => Bencana::where('is_active', true)->firstOrFail()->id,
+            'id_posko' => null,
+            'kode_laporan' => 'RPT-UNASSIGNED-001',
+            'nama_pelapor' => 'Pelapor Uji',
+            'no_whatsapp_pelapor' => '081234567890',
+            'kategori_pelapor' => 'publik',
+            'deskripsi_kejadian' => 'Laporan yang belum memiliki posko tujuan.',
+            'lokasi_detail' => 'Candipuro, Lumajang',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+            'status_laporan' => 'terkirim',
+        ]);
+        $poskoId = User::where('email', 'candipuro@resculuma.id')->value('id_posko');
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.laporan-warga.penugasan', $laporan), ['id_posko' => $poskoId])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('laporan_warga', [
+            'id' => $laporan->id,
+            'id_posko' => $poskoId,
+            'status_laporan' => 'terkirim',
+        ]);
+    }
+
+    public function test_penugasan_laporan_menolak_posko_yang_belum_disetujui(): void
+    {
+        $laporan = LaporanWarga::create([
+            'id_bencana' => Bencana::where('is_active', true)->firstOrFail()->id,
+            'id_posko' => null,
+            'kode_laporan' => 'RPT-UNASSIGNED-INVALID',
+            'nama_pelapor' => 'Pelapor Uji',
+            'no_whatsapp_pelapor' => '081234567890',
+            'kategori_pelapor' => 'publik',
+            'deskripsi_kejadian' => 'Laporan untuk validasi posko.',
+            'lokasi_detail' => 'Lumajang',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+            'status_laporan' => 'terkirim',
+        ]);
+        $posko = \\App\\Models\\Posko::withoutGlobalScopes()->where('status_verifikasi', '!=', 'disetujui')->first();
+        if (! $posko) {
+            $this->markTestSkipped('Seeder tidak menyediakan Posko yang belum disetujui.');
+        }
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan-warga.index'))
+            ->patch(route('admin.laporan-warga.penugasan', $laporan), ['id_posko' => $posko->id])
+            ->assertRedirect(route('admin.laporan-warga.index'))
+            ->assertSessionHasErrors('id_posko');
+
+        $this->assertDatabaseHas('laporan_warga', ['id' => $laporan->id, 'id_posko' => null]);
+    }
     public function test_super_admin_dapat_memfilter_laporan_berdasarkan_status(): void
     {
         $this->buatLaporan('RPT-TERKIRIM-001', 'terkirim');
