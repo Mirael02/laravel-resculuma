@@ -5,13 +5,8 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-col gap-1">
-        <h1>Permintaan Logistik</h1>
-        <p class="text-sm text-slate-500">Verifikasi permintaan bantuan logistik dari Posko.</p>
-    </div>
 <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">Antrean Permintaan & Redistribusi Logistik Posko</h1>
                 <p class="text-sm text-slate-600 mt-1">Verifikasi kebutuhan logistik posko kritis dan tentukan sumber
                     suplai BPBD atau redistribusi antar-posko.</p>
             </div>
@@ -20,29 +15,8 @@
                     class="px-4 py-2 text-sm font-semibold bg-orange-600 text-white rounded-lg hover:bg-orange-700">
                     Smart Logistics Redistribution
                 </a>
-                <a href="{{ route('admin.dashboard') }}"
-                    class="px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-900">
-                    &larr; Dashboard Super Admin
-                </a>
-            </div>
+</div>
         </div>
-
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         {{-- Kartu Ringkasan --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
