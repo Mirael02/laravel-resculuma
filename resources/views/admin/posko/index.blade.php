@@ -5,26 +5,11 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-col gap-1">
-        <h1>Manajemen Posko</h1>
-        <p class="text-sm text-slate-500">Kelola Posko resmi dan verifikasi pengajuan Posko swadaya.</p>
-    </div>
 <header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <a href="{{ route('admin.dashboard') }}" class="text-sm text-slate-500 hover:text-orange-600">&larr; Kembali ke Dashboard</a>
-            <h1 class="mt-3 text-xl font-bold">Manajemen dan Verifikasi Posko</h1>
+<h1 class="mt-3 text-xl font-bold">Manajemen dan Verifikasi Posko</h1>
             <p class="mt-1 text-sm text-slate-500">Kelola Posko resmi dan periksa pengajuan Posko Swadaya pada halaman yang sama.</p>
             <a href="{{ route('admin.posko.create') }}" class="mt-4 inline-flex rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Tambah Posko Resmi</a>
         </header>
-
-        @if (session('status'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('status') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                <ul class="list-inside list-disc space-y-1">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-            </div>
-        @endif
-
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full border-collapse text-left text-sm">
