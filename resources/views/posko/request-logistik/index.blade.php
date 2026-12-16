@@ -6,19 +6,6 @@
 @section('content')
 <div class="space-y-5">
 <div class="w-full space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <p class="text-sm text-slate-600 mt-1">
-                    Posko: <span class="font-semibold text-orange-600">{{ auth()->user()->posko?->nama_posko }}</span>
-                </p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('posko.stok.index') }}"
-                    class="px-4 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
-                    &larr; Kembali ke Stok & Transaksi
-                </a>
-</div>
-        </div>
         {{-- Peringatan Otomatis Stok Kritis & Menipis --}}
         <div class="bg-white rounded-2xl border border-orange-200 shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
