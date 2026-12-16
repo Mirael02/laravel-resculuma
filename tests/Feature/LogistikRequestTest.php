@@ -274,4 +274,154 @@ class LogistikRequestTest extends TestCase
             'tingkat_urgensi' => 'sedang',
         ])->assertForbidden();
     }
+
+    public function test_pengiriman_ditolak_jika_stok_posko_sumber_tidak_mencukupi(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $adminPronojiwo = User::where('email', 'pronojiwo@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+
+        $stokSumber = PoskoStock::withoutGlobalScopes()->updateOrCreate(
+            ['id_posko' => $adminPronojiwo->id_posko, 'id_item_logistik' => $item->id],
+            ['jumlah_tersedia' => 5, 'ambang_batas_kritis' => 1, 'status_stok' => 'aman']
+        );
+
+        $request = LogistikRequest::create([
+            'id_pemohon_posko' => $adminCandipuro->id_posko,
+            'id_sumber_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'requested_by' => $adminCandipuro->id,
+            'kode_request' => 'REQ-TEST-STOK-KURANG',
+            'jumlah_diminta' => 10,
+            'sumber_pengadaan' => 'posko_lain',
+            'tingkat_urgensi' => 'darurat',
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.request-logistik.proses', $request), [
+                'status' => 'ditindaklanjuti',
+                'jumlah_disetujui' => 10,
+                'sumber_pengadaan' => 'posko_lain',
+                'id_sumber_posko' => $adminPronojiwo->id_posko,
+            ])
+            ->assertSessionHasErrors('jumlah_disetujui');
+
+        $this->assertSame(5, (int) $stokSumber->fresh()->jumlah_tersedia);
+        $this->assertDatabaseHas('logistik_request', [
+            'id' => $request->id,
+            'status' => 'menunggu',
+        ]);
+        $this->assertDatabaseMissing('logistik_transactions', [
+            'id_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'jenis_transaksi' => 'keluar',
+            'jumlah' => 10,
+        ]);
+    }
+
+    public function test_pengiriman_ditolak_jika_melebihi_surplus_aman_posko_sumber(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $adminPronojiwo = User::where('email', 'pronojiwo@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+
+        $stokSumber = PoskoStock::withoutGlobalScopes()->updateOrCreate(
+            ['id_posko' => $adminPronojiwo->id_posko, 'id_item_logistik' => $item->id],
+            ['jumlah_tersedia' => 100, 'ambang_batas_kritis' => 95, 'status_stok' => 'aman']
+        );
+
+        $request = LogistikRequest::create([
+            'id_pemohon_posko' => $adminCandipuro->id_posko,
+            'id_sumber_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'requested_by' => $adminCandipuro->id,
+            'kode_request' => 'REQ-TEST-SURPLUS-KURANG',
+            'jumlah_diminta' => 10,
+            'sumber_pengadaan' => 'posko_lain',
+            'tingkat_urgensi' => 'darurat',
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.request-logistik.proses', $request), [
+                'status' => 'disetujui',
+                'jumlah_disetujui' => 10,
+                'sumber_pengadaan' => 'posko_lain',
+                'id_sumber_posko' => $adminPronojiwo->id_posko,
+            ])
+            ->assertRedirect(route('admin.request-logistik.index'));
+
+        $this->patch(route('admin.request-logistik.proses', $request), [
+            'status' => 'ditindaklanjuti',
+            'jumlah_disetujui' => 10,
+            'sumber_pengadaan' => 'posko_lain',
+            'id_sumber_posko' => $adminPronojiwo->id_posko,
+        ])->assertSessionHasErrors('jumlah_disetujui');
+
+        $this->assertSame(100, (int) $stokSumber->fresh()->jumlah_tersedia);
+        $this->assertDatabaseHas('logistik_request', [
+            'id' => $request->id,
+            'status' => 'disetujui',
+        ]);
+        $this->assertDatabaseMissing('logistik_transactions', [
+            'id_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'jenis_transaksi' => 'keluar',
+            'jumlah' => 10,
+        ]);
+    }
+
+    public function test_pengajuan_redistribusi_ditolak_jika_posko_sumber_tidak_aktif(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $adminPronojiwo = User::where('email', 'pronojiwo@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+
+        Posko::whereKey($adminPronojiwo->id_posko)->update([
+            'status_operasional' => 'nonaktif',
+        ]);
+
+        $stokSumber = PoskoStock::withoutGlobalScopes()->updateOrCreate(
+            ['id_posko' => $adminPronojiwo->id_posko, 'id_item_logistik' => $item->id],
+            ['jumlah_tersedia' => 100, 'ambang_batas_kritis' => 10, 'status_stok' => 'aman']
+        );
+
+        $request = LogistikRequest::create([
+            'id_pemohon_posko' => $adminCandipuro->id_posko,
+            'id_sumber_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'requested_by' => $adminCandipuro->id,
+            'kode_request' => 'REQ-TEST-SUMBER-NONAKTIF',
+            'jumlah_diminta' => 10,
+            'sumber_pengadaan' => 'posko_lain',
+            'tingkat_urgensi' => 'darurat',
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.request-logistik.proses', $request), [
+                'status' => 'disetujui',
+                'jumlah_disetujui' => 10,
+                'sumber_pengadaan' => 'posko_lain',
+                'id_sumber_posko' => $adminPronojiwo->id_posko,
+            ])
+            ->assertSessionHasErrors('id_sumber_posko');
+
+        $this->assertSame(100, (int) $stokSumber->fresh()->jumlah_tersedia);
+        $this->assertDatabaseHas('logistik_request', [
+            'id' => $request->id,
+            'status' => 'menunggu',
+        ]);
+        $this->assertDatabaseMissing('logistik_transactions', [
+            'id_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'jenis_transaksi' => 'keluar',
+            'jumlah' => 10,
+        ]);
+    }
+
 }
