@@ -69,6 +69,117 @@ class WhatsAppCloudApiTest extends TestCase
         });
     }
 
+    public function test_service_menolak_nomor_whatsapp_yang_tidak_valid(): void
+    {
+        config(['services.whatsapp.driver' => 'mock']);
+        Http::fake();
+
+        try {
+            app(WhatsAppCloudApiService::class)->sendReportAlert(
+                'nomor-tidak-valid',
+                'LPR-20261209-ABC123',
+                'Publik',
+                'Desa Contoh'
+            );
+            $this->fail('Nomor tidak valid seharusnya ditolak.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame(
+                'Nomor WhatsApp petugas tidak valid. Gunakan nomor Indonesia yang aktif.',
+                $exception->getMessage()
+            );
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function test_service_menolak_konfigurasi_cloud_api_yang_tidak_lengkap(): void
+    {
+        config([
+            'services.whatsapp.driver' => 'cloud_api',
+            'services.whatsapp.phone_number_id' => '123456789',
+            'services.whatsapp.access_token' => null,
+            'services.whatsapp.api_version' => 'vXX.X',
+            'services.whatsapp.report_template' => 'laporan_darurat_posko',
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Konfigurasi WhatsApp Cloud API belum lengkap.');
+
+        app(WhatsAppCloudApiService::class)->sendReportAlert(
+            '081234567890',
+            'LPR-20261209-ABC123',
+            'Publik',
+            'Desa Contoh'
+        );
+    }
+
+    public function test_service_mencatat_pesan_error_ketika_cloud_api_menolak_permintaan(): void
+    {
+        config([
+            'services.whatsapp.driver' => 'cloud_api',
+            'services.whatsapp.phone_number_id' => '123456789',
+            'services.whatsapp.access_token' => 'test-token',
+            'services.whatsapp.api_version' => 'vXX.X',
+            'services.whatsapp.report_template' => 'laporan_darurat_posko',
+        ]);
+
+        Http::fake([
+            'graph.facebook.com/*' => Http::response([
+                'error' => ['message' => 'Template tidak ditemukan.'],
+            ], 400),
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('WhatsApp Cloud API menolak permintaan: Template tidak ditemukan.');
+
+        app(WhatsAppCloudApiService::class)->sendReportAlert(
+            '081234567890',
+            'LPR-20261209-ABC123',
+            'Publik',
+            'Desa Contoh'
+        );
+    }
+
+    public function test_service_menolak_respons_sukses_tanpa_id_pesan(): void
+    {
+        config([
+            'services.whatsapp.driver' => 'cloud_api',
+            'services.whatsapp.phone_number_id' => '123456789',
+            'services.whatsapp.access_token' => 'test-token',
+            'services.whatsapp.api_version' => 'vXX.X',
+            'services.whatsapp.report_template' => 'laporan_darurat_posko',
+        ]);
+
+        Http::fake([
+            'graph.facebook.com/*' => Http::response(['messages' => []], 200),
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('WhatsApp Cloud API tidak mengembalikan ID pesan.');
+
+        app(WhatsAppCloudApiService::class)->sendReportAlert(
+            '081234567890',
+            'LPR-20261209-ABC123',
+            'Publik',
+            'Desa Contoh'
+        );
+    }
+
+    public function test_service_menolak_driver_whatsapp_yang_tidak_dikenal(): void
+    {
+        config(['services.whatsapp.driver' => 'provider_lain']);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Driver WhatsApp tidak dikenal.');
+
+        app(WhatsAppCloudApiService::class)->sendReportAlert(
+            '081234567890',
+            'LPR-20261209-ABC123',
+            'Publik',
+            'Desa Contoh'
+        );
+    }
+
     public function test_webhook_verification_requires_matching_verify_token(): void
     {
         config(['services.whatsapp.verify_token' => 'verify-secret']);
