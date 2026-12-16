@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Posko;
-use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\LaporanWarga;
+use App\\Models\\Posko;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\View\\View;
 
 class DashboardController extends Controller
 {
@@ -39,11 +40,9 @@ class DashboardController extends Controller
             ->get()
             ->map(function (Posko $posko) use ($statistikKelompokPerPosko) {
                 $kelompok = $statistikKelompokPerPosko->get($posko->id, collect())->keyBy('kategori');
-
                 $posko->total_balita = (int) ($kelompok->get('balita')->total ?? 0);
                 $posko->total_lansia = (int) ($kelompok->get('lansia')->total ?? 0);
                 $posko->total_ibu_hamil = (int) ($kelompok->get('ibu_hamil')->total ?? 0);
-
                 return $posko;
             });
 
@@ -67,6 +66,22 @@ class DashboardController extends Controller
             'jumlah_stok_kritis' => (int) ($statistikStok->jumlah_stok_kritis ?? 0),
         ];
 
-        return view('admin.dashboard', compact('statistik', 'daftarPosko'));
+        $laporanPeta = LaporanWarga::query()
+            ->with('bencana:id,nama_bencana')
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180])
+            ->latest()
+            ->get(['id', 'kode_laporan', 'id_bencana', 'latitude', 'longitude', 'status_laporan', 'created_at']);
+
+        $totalLaporanWarga = LaporanWarga::count();
+
+        return view('admin.dashboard', compact(
+            'statistik',
+            'daftarPosko',
+            'laporanPeta',
+            'totalLaporanWarga'
+        ));
     }
 }
