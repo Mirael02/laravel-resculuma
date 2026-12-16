@@ -48,24 +48,43 @@ class WhatsAppWebhookController extends Controller
                         continue;
                     }
 
-                    $log = NotificationLog::where('provider_message_id', $messageId)->first();
-                    if (! $log) {
-                        continue;
-                    }
+                    $error = $status['errors'][0] ?? [];
 
-                    $updates = ['status' => $state];
-                    if ($state === 'delivered') {
-                        $updates['delivered_at'] = now();
-                    } elseif ($state === 'read') {
-                        $updates['read_at'] = now();
-                        $updates['delivered_at'] = $log->delivered_at ?? now();
-                    } elseif ($state === 'failed') {
-                        $error = $status['errors'][0] ?? [];
-                        $updates['error_code'] = isset($error['code']) ? (string) $error['code'] : null;
-                        $updates['error_message'] = $error['title'] ?? 'Pesan gagal dikirim.';
-                    }
+                    NotificationLog::where('provider_message_id', $messageId)
+                        ->lockForUpdate()
+                        ->get()
+                        ->each(function (NotificationLog $log) use ($state, $error): void {
+                            $statusOrder = [
+                                'queued' => 0,
+                                'sent' => 1,
+                                'delivered' => 2,
+                                'read' => 3,
+                                'failed' => 4,
+                                'simulated' => 5,
+                            ];
 
-                    $log->update($updates);
+                            $currentOrder = $statusOrder[$log->status] ?? -1;
+                            $incomingOrder = $statusOrder[$state] ?? -1;
+
+                            // Abaikan webhook lama agar status tidak pernah mundur.
+                            if ($incomingOrder < $currentOrder) {
+                                return;
+                            }
+
+                            $updates = ['status' => $state];
+
+                            if ($state === 'delivered') {
+                                $updates['delivered_at'] = $log->delivered_at ?? now();
+                            } elseif ($state === 'read') {
+                                $updates['read_at'] = $log->read_at ?? now();
+                                $updates['delivered_at'] = $log->delivered_at ?? now();
+                            } elseif ($state === 'failed') {
+                                $updates['error_code'] = isset($error['code']) ? (string) $error['code'] : null;
+                                $updates['error_message'] = $error['title'] ?? 'Pesan gagal dikirim.';
+                            }
+
+                            $log->update($updates);
+                        });
                 }
             }
         }
