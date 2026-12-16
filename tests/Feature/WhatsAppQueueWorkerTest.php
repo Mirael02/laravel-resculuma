@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\SendWhatsAppAlert;
+use App\Models\Bencana;
 use App\Models\LaporanWarga;
 use App\Models\NotificationLog;
 use App\Models\User;
@@ -80,7 +81,7 @@ class WhatsAppQueueWorkerTest extends TestCase
             'whatsapp_opt_in_source' => 'test',
         ]);
 
-        $bencana = \App\Models\Bencana::where('is_active', true)->firstOrFail();
+        $bencana = Bencana::where('is_active', true)->firstOrFail();
 
         $response = $this->post(route('laporan-warga.store'), [
             'id_bencana' => $bencana->id,
@@ -102,9 +103,7 @@ class WhatsAppQueueWorkerTest extends TestCase
         $this->assertSame($petugas->id_posko, $report->id_posko);
         $this->assertSame('queued', $log->status);
         $this->assertDatabaseCount('jobs', 1);
-        $this->assertDatabaseHas('jobs', [
-            'queue' => 'default',
-        ]);
+        $this->assertDatabaseHas('jobs', ['queue' => 'default']);
 
         Artisan::call('queue:work', [
             'connection' => 'database',
@@ -125,7 +124,7 @@ class WhatsAppQueueWorkerTest extends TestCase
         $this->assertDatabaseCount('failed_jobs', 0);
     }
 
-    public function test_worker_mencatat_job_gagal_ke_log_dan_menjadwalkan_percobaan_ulang(): void
+    public function test_worker_mencatat_error_sementara_dan_menjadwalkan_percobaan_ulang(): void
     {
         $report = LaporanWarga::where('kode_laporan', 'LPR-20261202-001')->firstOrFail();
         $log = NotificationLog::create([
@@ -151,7 +150,7 @@ class WhatsAppQueueWorkerTest extends TestCase
 
         $log->refresh();
 
-        $this->assertSame('failed', $log->status);
+        $this->assertSame('queued', $log->status);
         $this->assertSame('Simulasi gangguan penyedia.', $log->error_message);
         $this->assertDatabaseCount('jobs', 1);
         $this->assertDatabaseCount('failed_jobs', 0);
