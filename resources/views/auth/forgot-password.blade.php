@@ -7,21 +7,7 @@
             <h1 class="text-2xl font-bold text-slate-800">Pemulihan Kata Sandi</h1>
             <p class="text-sm text-slate-500 mt-1">Masukkan email akun petugas untuk menerima tautan pengaturan ulang
                 kata sandi.</p>
-        </div>
-
-        @if (session('status'))
-            <div class="mb-4 p-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
+        </div><form method="POST" action="{{ route('password.email') }}" class="space-y-4">
             @csrf
 
             <div>
