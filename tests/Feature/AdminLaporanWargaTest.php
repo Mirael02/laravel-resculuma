@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Bencana;
 use App\Models\LaporanWarga;
 use App\Models\NotificationLog;
+use App\Models\Posko;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -170,10 +171,23 @@ class AdminLaporanWargaTest extends TestCase
             'longitude' => 113.0216000,
             'status_laporan' => 'terkirim',
         ]);
-        $posko = \\App\\Models\\Posko::withoutGlobalScopes()->where('status_verifikasi', '!=', 'disetujui')->first();
-        if (! $posko) {
-            $this->markTestSkipped('Seeder tidak menyediakan Posko yang belum disetujui.');
-        }
+        $posko = Posko::create([
+            'id_bencana' => Bencana::where('is_active', true)->firstOrFail()->id,
+            'diajukan_oleh' => User::where('email', 'admin@resculuma.id')->value('id'),
+            'kode_posko' => 'POSKO-BELUM-DISETUJUI',
+            'nama_posko' => 'Posko Belum Disetujui',
+            'jenis_posko' => 'pengungsian',
+            'kecamatan' => 'Candipuro',
+            'desa' => 'Sumberwuluh',
+            'alamat_lengkap' => 'Desa Sumberwuluh, Candipuro',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+            'kapasitas_maks' => 100,
+            'nama_koordinator' => 'Koordinator Uji',
+            'no_hp_koordinator' => '081234567890',
+            'status_verifikasi' => 'menunggu',
+            'status_operasional' => 'tidak_aktif',
+        ]);
         $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
 
         $this->actingAs($admin)
