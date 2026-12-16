@@ -1,11 +1,12 @@
 <?php
 
 namespace Tests\Feature;
+
 use App\Jobs\SendWhatsAppAlert;
 use App\Models\LaporanWarga;
-use Illuminate\Support\Facades\Bus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -75,6 +76,7 @@ class LaporanWargaTest extends TestCase
 
     public function test_laporan_tetap_diarahkan_ke_posko_meski_tidak_ada_petugas_piket(): void
     {
+        Bus::fake();
         User::where('role', 'admin_posko')->update(['is_on_duty' => false]);
         $bencana = \App\Models\Bencana::where('is_active', true)->firstOrFail();
 
@@ -94,10 +96,14 @@ class LaporanWargaTest extends TestCase
             'id_posko' => User::where('email', 'pronojiwo@resculuma.id')->value('id_posko'),
             'status_laporan' => 'terkirim',
         ]);
+        $laporan = LaporanWarga::where('nama_pelapor', 'Pelapor Tanpa Posko')->firstOrFail();
+        $this->assertDatabaseMissing('notification_logs', ['laporan_warga_id' => $laporan->id]);
+        Bus::assertNotDispatched(SendWhatsAppAlert::class);
     }
 
     public function test_laporan_tetap_diarahkan_ke_posko_jika_petugas_tidak_opt_in_whatsapp(): void
     {
+        Bus::fake();
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
         $petugas->update([
             'is_on_duty' => true,
@@ -121,6 +127,9 @@ class LaporanWargaTest extends TestCase
             'nama_pelapor' => 'Pelapor Tanpa Persetujuan',
             'id_posko' => $petugas->id_posko,
         ]);
+        $laporan = LaporanWarga::where('nama_pelapor', 'Pelapor Tanpa Persetujuan')->firstOrFail();
+        $this->assertDatabaseMissing('notification_logs', ['laporan_warga_id' => $laporan->id]);
+        Bus::assertNotDispatched(SendWhatsAppAlert::class);
     }
 
     public function test_laporan_menolak_koordinat_di_luar_rentang(): void
