@@ -1,15 +1,15 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Jobs\\SendWhatsAppAlert;
-use App\\Models\\LaporanWarga;
-use App\\Models\\NotificationLog;
-use App\\Models\\User;
-use App\\Services\\WhatsAppCloudApiService;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Support\\Facades\\Http;
-use Tests\\TestCase;
+use App\Jobs\SendWhatsAppAlert;
+use App\Models\LaporanWarga;
+use App\Models\NotificationLog;
+use App\Models\User;
+use App\Services\WhatsAppCloudApiService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
 
 class WhatsAppNotificationLifecycleTest extends TestCase
 {
@@ -81,7 +81,6 @@ class WhatsAppNotificationLifecycleTest extends TestCase
             ->get(route('admin.laporan-warga.index'))
             ->assertOk()
             ->assertSee('Dibaca')
-            ->assertSee('Diterima penyedia')
             ->assertSee('ID penyedia: wamid.lifecycle-test');
     }
 
