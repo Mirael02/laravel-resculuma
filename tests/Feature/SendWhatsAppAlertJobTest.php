@@ -58,7 +58,7 @@ class SendWhatsAppAlertJobTest extends TestCase
         $this->assertSame('mock_first-message', $log->fresh()->provider_message_id);
     }
 
-    public function test_kegagalan_pengiriman_dicatat_dan_job_memiliki_konfigurasi_percobaan_ulang(): void
+    public function test_kegagalan_sementara_dicatat_tanpa_mengubah_status_menjadi_gagal_final(): void
     {
         $report = $this->reportBelumTerkirim();
         $log = $this->buatLog($report);
@@ -76,7 +76,7 @@ class SendWhatsAppAlertJobTest extends TestCase
             $this->assertSame($exception->getMessage(), $thrown->getMessage());
         }
 
-        $this->assertSame('failed', $log->fresh()->status);
+        $this->assertSame('queued', $log->fresh()->status);
         $this->assertSame($exception->getMessage(), $log->fresh()->error_message);
 
         $job = new SendWhatsAppAlert($log->id);
