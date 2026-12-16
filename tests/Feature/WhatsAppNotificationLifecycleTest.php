@@ -108,6 +108,74 @@ class WhatsAppNotificationLifecycleTest extends TestCase
         $this->assertSame('Template pesan tidak tersedia.', $log->error_message);
     }
 
+    public function test_status_read_tidak_mundur_ketika_webhook_delivered_datang_terlambat(): void
+    {
+        config(['services.whatsapp.app_secret' => 'test-app-secret']);
+        $log = $this->buatLogWebhook('wamid-read-order', 'read');
+
+        $this->kirimWebhookStatus('wamid-read-order', 'delivered');
+
+        $this->assertSame('read', $log->fresh()->status);
+    }
+
+    public function test_status_delivered_tidak_mundur_ketika_webhook_sent_datang_terlambat(): void
+    {
+        config(['services.whatsapp.app_secret' => 'test-app-secret']);
+        $log = $this->buatLogWebhook('wamid-delivered-order', 'delivered');
+
+        $this->kirimWebhookStatus('wamid-delivered-order', 'sent');
+
+        $this->assertSame('delivered', $log->fresh()->status);
+    }
+
+    public function test_webhook_duplikat_tidak_mengubah_waktu_status_yang_sudah_dicatat(): void
+    {
+        config(['services.whatsapp.app_secret' => 'test-app-secret']);
+        $log = $this->buatLogWebhook('wamid-duplicate', 'delivered');
+        $waktuDelivered = $log->delivered_at;
+
+        $this->kirimWebhookStatus('wamid-duplicate', 'delivered');
+        $this->kirimWebhookStatus('wamid-duplicate', 'delivered');
+
+        $log->refresh();
+
+        $this->assertSame('delivered', $log->status);
+        $this->assertEquals($waktuDelivered, $log->delivered_at);
+    }
+
+    public function test_status_failed_tidak_ditindih_webhook_status_lama(): void
+    {
+        config(['services.whatsapp.app_secret' => 'test-app-secret']);
+        $log = $this->buatLogWebhook('wamid-failed-order', 'failed');
+
+        $this->kirimWebhookStatus('wamid-failed-order', 'sent');
+        $this->kirimWebhookStatus('wamid-failed-order', 'delivered');
+        $this->kirimWebhookStatus('wamid-failed-order', 'read');
+
+        $this->assertSame('failed', $log->fresh()->status);
+    }
+
+    private function buatLogWebhook(string $messageId, string $state): NotificationLog
+    {
+        $report = LaporanWarga::where('kode_laporan', 'LPR-20261202-001')->firstOrFail();
+
+        $timestamps = [];
+        if (in_array($state, ['delivered', 'read'], true)) {
+            $timestamps['delivered_at'] = now()->subMinute();
+        }
+        if ($state === 'read') {
+            $timestamps['read_at'] = now()->subSeconds(30);
+        }
+
+        return NotificationLog::create([
+            'laporan_warga_id' => $report->id,
+            'recipient_phone' => '6281234567890',
+            'provider_message_id' => $messageId,
+            'status' => $state,
+            ...$timestamps,
+        ]);
+    }
+
     private function kirimWebhookStatus(string $messageId, string $state, array $errors = []): void
     {
         $status = [
