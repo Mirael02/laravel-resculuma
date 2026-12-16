@@ -1,15 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.posko')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Pengungsi — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Data Pengungsi')
+@section('page-heading', 'Data Pengungsi')
 
-<body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Data Pengungsi</h1>
+        <p class="text-sm text-slate-500">Kelola pencatatan dan pemantauan data pengungsi Posko.</p>
+    </div>
+<div class="w-full space-y-6">
         <div
             class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -446,7 +446,5 @@
             });
         })();
     </script>
-
-</body>
-
-</html>
+</div>
+@endsection
