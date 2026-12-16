@@ -222,7 +222,7 @@ class LogistikRequestTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertSame(75, (int) $stokSumber->fresh()->jumlah_tersedia);
-        $this->assertSame(1, Illuminate\Support\Facades\DB::table('logistik_transactions')
+        $this->assertSame(1, \\Illuminate\Support\Facades\DB::table('logistik_transactions')
             ->where('id_posko', $poskoPronojiwo->id)
             ->where('id_item_logistik', $item->id)
             ->where('jenis_transaksi', 'keluar')
@@ -252,7 +252,7 @@ class LogistikRequestTest extends TestCase
 
         // Konfirmasi ulang tidak boleh menambah stok maupun transaksi masuk.
         $this->assertSame(27, (int) $stokPemohon->fresh()->jumlah_tersedia);
-        $this->assertSame(1, Illuminate\Support\Facades\DB::table('logistik_transactions')
+        $this->assertSame(1, \\Illuminate\Support\Facades\DB::table('logistik_transactions')
             ->where('id_posko', $poskoCandipuro->id)
             ->where('id_item_logistik', $item->id)
             ->where('jenis_transaksi', 'masuk')
