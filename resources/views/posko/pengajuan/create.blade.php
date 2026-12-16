@@ -5,25 +5,10 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-col gap-1">
-        <h1>Pengajuan Posko</h1>
-        <p class="text-sm text-slate-500">Lengkapi informasi Posko untuk diajukan kepada Super Admin.</p>
-    </div>
 <header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <a href="{{ route('posko.dashboard') }}" class="text-sm text-slate-500 hover:text-orange-600">&larr; Kembali ke Dashboard</a>
-            <h1 class="mt-3 text-xl font-bold">Pengajuan Posko Baru</h1>
+<h1 class="mt-3 text-xl font-bold">Pengajuan Posko Baru</h1>
             <p class="mt-1 text-sm text-slate-500">Lengkapi informasi Posko. Pengajuan akan diperiksa oleh Super Admin sebelum Posko dapat digunakan.</p>
         </header>
-
-        @if (session('status'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('status') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                <ul class="list-inside list-disc space-y-1">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-            </div>
-        @endif
-
         @if ($sudahMengajukan)
             <section class="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
                 Pengajuan Anda masih menunggu pemeriksaan Super Admin. Anda belum dapat mengirim pengajuan baru.
