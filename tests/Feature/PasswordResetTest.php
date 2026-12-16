@@ -55,16 +55,26 @@ class PasswordResetTest extends TestCase
         $this->assertTrue(Hash::check('sandibaru2026', $adminCandipuro->password));
     }
 
-    public function test_akun_nonaktif_dan_non_petugas_ditolak_saat_meminta_pemulihan_kata_sandi(): void
+    public function test_email_akun_nonaktif_dan_email_tidak_terdaftar_mendapat_respons_yang_sama(): void
     {
         Notification::fake();
 
         $adminPasirian = User::where('email', 'pasirian@resculuma.id')->firstOrFail();
         $adminPasirian->update(['is_active' => false]);
 
+        $message = 'Jika alamat email terdaftar untuk akun petugas aktif, tautan pemulihan kata sandi akan dikirim.';
+
         $this->post(route('password.email'), [
             'email' => $adminPasirian->email,
-        ])->assertSessionHasErrors('email');
+        ])->assertRedirect()
+            ->assertSessionHas('status', $message)
+            ->assertSessionHasNoErrors();
+
+        $this->post(route('password.email'), [
+            'email' => 'tidak-terdaftar@resculuma.id',
+        ])->assertRedirect()
+            ->assertSessionHas('status', $message)
+            ->assertSessionHasNoErrors();
 
         Notification::assertNothingSent();
     }
