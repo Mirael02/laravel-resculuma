@@ -5,11 +5,7 @@
 
 @section('content')
 <div class="space-y-5">
-<header class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <p class="mt-1 text-sm text-slate-600">Rekomendasi pemindahan stok dari Posko surplus ke Posko yang mengalami kekurangan.</p>
-            </div>
-</header>
+<p class="text-sm text-slate-600">Rekomendasi pemindahan stok dari Posko surplus ke Posko yang mengalami kekurangan.</p>
 
         <section class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
             Rekomendasi ini hanya berupa saran. Stok tidak berubah sampai Super Admin menekan tombol Jalankan Redistribusi.
