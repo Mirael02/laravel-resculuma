@@ -4,7 +4,6 @@
 @section('page-heading', 'Ringkasan operasional')
 
 @section('content')
-@php($dataPetaLaporan = collect())
 <div class="space-y-5">
 <div class="rl-posko-dashboard">
     <?php if ($hasAssignedPosko): ?>
@@ -125,28 +124,7 @@
                 </span>
             </div>
 
-            @php
-                $laporanDenganKoordinat = $laporanTerbaru->filter(function ($laporan) {
-                    return $laporan->latitude !== null
-                        && $laporan->longitude !== null
-                        && is_numeric($laporan->latitude)
-                        && is_numeric($laporan->longitude)
-                        && (float) $laporan->latitude >= -90
-                        && (float) $laporan->latitude <= 90
-                        && (float) $laporan->longitude >= -180
-                        && (float) $laporan->longitude <= 180;
-                });
-
-                $dataPetaLaporan = $laporanDenganKoordinat->map(function ($laporan) {
-                    return [
-                        'latitude' => (float) $laporan->latitude,
-                        'longitude' => (float) $laporan->longitude,
-                        'code' => $laporan->kode_laporan,
-                        'status' => str_replace('_', ' ', $laporan->status_laporan),
-                    ];
-                })->values();
-            @endphp
-            @if ($laporanDenganKoordinat->isNotEmpty())
+            @if ($dataPetaLaporan->isNotEmpty())
                 <div class="mt-4">
                     <h3 class="mb-2 text-sm font-semibold text-slate-800">Peta lokasi laporan terbaru</h3>
                     <div id="posko-report-map" class="h-72 w-full rounded-lg border border-orange-100" role="region" aria-label="Peta lokasi laporan warga"></div>
