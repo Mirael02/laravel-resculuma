@@ -61,9 +61,12 @@
                 <div><span>Titik pada peta</span><strong>{{ number_format($laporanPeta->count()) }}</strong></div>
             </div>
         </div>
-        <div id="admin-report-overview-map" class="rl-admin-report-map" role="region" aria-label="Peta lokasi laporan warga"></div>
-        @if ($laporanPeta->isEmpty())
-            <p class="rl-admin-empty-note">Belum ada laporan warga dengan koordinat lokasi yang valid.</p>
+        @if ($laporanPeta->isNotEmpty())
+            <div id="admin-report-overview-map" class="rl-admin-report-map" role="region" aria-label="Peta lokasi laporan warga"></div>
+        @else
+            <div class="rl-admin-empty-note" role="status">
+                Belum ada laporan warga dengan koordinat lokasi yang valid. Peta akan ditampilkan setelah lokasi laporan tersedia.
+            </div>
         @endif
     </section>
 
@@ -145,6 +148,8 @@
             if (!element || typeof L === 'undefined') return;
 
             const reports = @json($laporanPetaData);
+            if (!Array.isArray(reports) || reports.length === 0) return;
+
             const map = L.map(element).setView([-8.1077172, 112.9224087], 9);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
