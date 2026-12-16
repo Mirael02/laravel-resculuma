@@ -510,3 +510,68 @@ body.rl-report-page { background: #faf8f5; color: #18181b; }
     .rl-admin-detail-card { padding: 13px 15px; }
 }
 @media (max-width: 480px) { .rl-admin-stat-grid { grid-template-columns: 1fr; } .rl-admin-stat-card { min-height: 108px; } }
+
+
+/* Dashboard Admin Posko — ringkasan data per Posko */
+.rl-posko-dashboard { display: grid; gap: 18px; min-width: 0; }
+.rl-posko-overview, .rl-posko-summary-card { min-width: 0; padding: 21px; border: 1px solid #e1e8e4; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgb(22 42 34 / 4%); }
+.rl-posko-overview { background: linear-gradient(125deg, #fff 0%, #fffaf4 100%); border-color: #f1dfcc; }
+.rl-posko-overview-heading, .rl-posko-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.rl-posko-eyebrow { color: #c66b2b; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+.rl-posko-overview-heading h2 { margin: 5px 0 2px; color: #29251f; font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+.rl-posko-overview-heading p, .rl-posko-card-heading p { margin: 3px 0 0; color: #7a807c; font-size: 11px; }
+.rl-posko-operational-status { flex: 0 0 auto; padding: 5px 10px; border-radius: 99px; background: #edf5f0; color: #286348; font-size: 10px; font-weight: 750; }
+.rl-posko-metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.rl-posko-metric-card { display: flex; min-width: 0; min-height: 116px; flex-direction: column; justify-content: center; gap: 5px; padding: 14px; border: 1px solid #e9ece9; border-radius: 11px; background: #fff; }
+.rl-posko-metric-card > span { color: #687873; font-size: 10px; font-weight: 700; }
+.rl-posko-metric-card strong { color: #25342e; font-size: clamp(22px, 2vw, 28px); font-weight: 850; line-height: 1.15; letter-spacing: -.04em; }
+.rl-posko-metric-card small { color: #929b96; font-size: 9px; }
+.rl-posko-metric-card.is-critical strong { color: #c83f3f; }
+.rl-posko-metric-card.is-warning strong { color: #a86b16; }
+.rl-posko-capacity-track { height: 5px; overflow: hidden; margin-top: 4px; border-radius: 99px; background: #f0eee9; }
+.rl-posko-capacity-track span { display: block; height: 100%; border-radius: inherit; background: #e58a3a; }
+.rl-posko-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.rl-posko-card-heading { margin-bottom: 14px; }
+.rl-posko-card-heading h2 { margin: 0; color: #26332d; font-size: 14px; font-weight: 800; }
+.rl-posko-card-heading a { flex: 0 0 auto; color: #c66b2b; font-size: 10px; font-weight: 750; text-decoration: none; }
+.rl-posko-card-heading a:hover { text-decoration: underline; }
+.rl-posko-vulnerable-list, .rl-posko-stock-status, .rl-posko-request-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.rl-posko-vulnerable-list > div, .rl-posko-stock-status > div, .rl-posko-request-counts > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border: 1px solid #e9ece9; border-radius: 9px; background: #fafbf9; }
+.rl-posko-vulnerable-list span, .rl-posko-stock-status span, .rl-posko-request-counts span { color: #687873; font-size: 10px; font-weight: 650; }
+.rl-posko-vulnerable-list strong, .rl-posko-stock-status strong, .rl-posko-request-counts strong { color: #25342e; font-size: 17px; font-weight: 850; }
+.rl-posko-stock-status .is-safe { border-color: #d6eadf; background: #f2faf5; }
+.rl-posko-stock-status .is-safe strong { color: #24734d; }
+.rl-posko-stock-status .is-low { border-color: #f5e6c8; background: #fffaf0; }
+.rl-posko-stock-status .is-low strong { color: #a86b16; }
+.rl-posko-stock-status .is-critical { border-color: #f1d5d3; background: #fff6f5; }
+.rl-posko-stock-status .is-critical strong { color: #c83f3f; }
+.rl-posko-mini-list, .rl-posko-request-list { display: grid; margin-top: 13px; border-top: 1px solid #edf1ee; }
+.rl-posko-mini-list > div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #edf1ee; }
+.rl-posko-mini-list > div > span { overflow: hidden; color: #52625c; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.rl-posko-mini-list strong { color: #25342e; font-size: 10px; }
+.rl-posko-mini-list small, .rl-posko-request-badge { padding: 3px 7px; border-radius: 99px; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.rl-posko-mini-list .status-aman, .rl-posko-request-badge.status-dipenuhi { background: #dcfce7; color: #166534; }
+.rl-posko-mini-list .status-menipis, .rl-posko-request-badge.status-menunggu { background: #fef3c7; color: #92400e; }
+.rl-posko-mini-list .status-kritis, .rl-posko-request-badge.status-ditolak { background: #fee2e2; color: #991b1b; }
+.rl-posko-request-badge.status-disetujui, .rl-posko-request-badge.status-ditindaklanjuti { background: #dbeafe; color: #1e40af; }
+.rl-posko-request-counts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 13px; }
+.rl-posko-request-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf1ee; }
+.rl-posko-request-row > div { display: grid; gap: 2px; min-width: 0; }
+.rl-posko-request-row strong { color: #34443d; font-family: ui-monospace, monospace; font-size: 10px; }
+.rl-posko-request-row span:not(.rl-posko-request-badge) { color: #52625c; font-size: 11px; }
+.rl-posko-request-row small { color: #929b96; font-size: 9px; }
+.rl-posko-empty-note { margin: 12px 0 0; color: #929b96; font-size: 10px; }
+@media (max-width: 1150px) { .rl-posko-metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+    .rl-posko-summary-grid { grid-template-columns: 1fr; }
+    .rl-posko-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rl-posko-overview, .rl-posko-summary-card { padding: 16px; }
+}
+@media (max-width: 480px) {
+    .rl-posko-metric-grid { grid-template-columns: 1fr 1fr; }
+    .rl-posko-metric-card { min-height: 100px; padding: 11px; }
+    .rl-posko-request-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rl-posko-mini-list > div { grid-template-columns: minmax(0, 1fr) auto; }
+    .rl-posko-mini-list small { grid-column: 2; justify-self: end; }
+    .rl-posko-overview-heading { flex-direction: column; }
+}
