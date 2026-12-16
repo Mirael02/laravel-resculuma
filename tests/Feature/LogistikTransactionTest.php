@@ -227,7 +227,7 @@ class LogistikTransactionTest extends TestCase
             'jenis_transaksi' => 'masuk',
             'jumlah' => 9,
             'sumber_atau_tujuan' => 'Stok awal gudang BPBD',
-            'is_public_audit' => true,
+            'is_public_audit' => false,
         ]);
     }
 
