@@ -1,14 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Logistics Redistribution - RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <header class="flex flex-wrap items-center justify-between gap-4">
+@extends('layouts.admin')
+
+@section('title', 'Redistribusi Logistik')
+@section('page-heading', 'Redistribusi Logistik')
+
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Redistribusi Logistik</h1>
+        <p class="text-sm text-slate-500">Tinjau rekomendasi pemindahan stok antar-Posko.</p>
+    </div>
+<header class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900">Smart Logistics Redistribution</h1>
                 <p class="mt-1 text-sm text-slate-600">Rekomendasi pemindahan stok dari Posko surplus ke Posko yang mengalami kekurangan.</p>
@@ -90,6 +91,5 @@
                 </div>
             @endif
         </section>
-    </main>
-</body>
-</html>
+</div>
+@endsection
