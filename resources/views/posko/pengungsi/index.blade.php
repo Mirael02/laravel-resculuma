@@ -28,18 +28,6 @@
             class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
             {{ session('status') }}
         </div>
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-
         <form method="GET" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal mulai</label>
