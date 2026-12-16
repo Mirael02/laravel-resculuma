@@ -575,3 +575,46 @@ body.rl-report-page { background: #faf8f5; color: #18181b; }
     .rl-posko-mini-list small { grid-column: 2; justify-self: end; }
     .rl-posko-overview-heading { flex-direction: column; }
 }
+
+
+/* Penyempurnaan responsif workspace Admin dan Super Admin */
+.rl-sidebar-nav { min-width: 0; scrollbar-width: thin; scrollbar-color: #cbd5d0 transparent; }
+.rl-sidebar-nav a { min-height: 38px; display: flex; align-items: center; }
+.rl-sidebar-nav a:focus-visible,
+.rl-sidebar-bottom a:focus-visible,
+.rl-sidebar-logout:focus-visible {
+    outline: 2px solid var(--rl-primary);
+    outline-offset: 2px;
+}
+.rl-topbar strong { overflow-wrap: anywhere; }
+.rl-content { min-width: 0; }
+.rl-content > * { min-width: 0; }
+
+@media (max-width: 900px) {
+    .rl-sidebar { gap: 2px; }
+    .rl-sidebar-label { margin-top: 2px; }
+    .rl-sidebar-nav { max-width: 100%; overscroll-behavior-x: contain; }
+    .rl-sidebar-nav a { min-height: 40px; padding-inline: 12px; }
+    .rl-sidebar-bottom { align-items: center; gap: 14px; }
+    .rl-sidebar-bottom form { margin-left: auto; }
+    .rl-topbar { min-height: 62px; }
+}
+
+@media (max-width: 640px) {
+    .rl-sidebar { padding: 11px 12px 9px; }
+    .rl-sidebar-brand { padding: 0 3px 8px; }
+    .rl-sidebar-label { padding-left: 4px; font-size: 9px; }
+    .rl-sidebar-nav { margin-inline: -2px; padding: 2px 2px 8px; }
+    .rl-sidebar-nav a { min-height: 38px; padding: 8px 10px; font-size: 12px; }
+    .rl-sidebar-bottom { padding-inline: 4px; font-size: 11px; }
+    .rl-topbar { align-items: flex-start; padding: 11px 14px; }
+    .rl-topbar-kicker { font-size: 9px; }
+    .rl-topbar strong { font-size: 13px; }
+    .rl-content { padding: 17px 12px 30px; }
+    .rl-alert { margin-bottom: 13px; padding: 10px 12px; font-size: 12px; }
+    .rl-content .overflow-x-auto { max-width: 100%; }
+    .rl-posko-overview-heading,
+    .rl-posko-card-heading { gap: 9px; }
+    .rl-posko-request-row { align-items: flex-start; }
+    .rl-posko-request-row > div { overflow-wrap: anywhere; }
+}
