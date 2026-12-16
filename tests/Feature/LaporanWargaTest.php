@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Jobs\SendWhatsAppAlert;
+use App\Models\Bencana;
 use App\Models\LaporanWarga;
+use App\Models\NotificationLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -127,7 +129,7 @@ class LaporanWargaTest extends TestCase
 
         Bus::fake();
 
-        $bencana = \\App\\Models\\Bencana::where('is_active', true)->firstOrFail();
+        $bencana = Bencana::where('is_active', true)->firstOrFail();
 
         $this->post(route('laporan-warga.store'), [
             'id_bencana' => $bencana->id,
