@@ -1,15 +1,19 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Laporan Warga — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-</head>
-<body class="min-h-screen bg-slate-50 p-5 text-slate-800 md:p-8">
-    <main class="mx-auto max-w-7xl space-y-6">
-        <header class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+@extends('layouts.admin')
+
+@section('title', 'Verifikasi Laporan Warga')
+@section('page-heading', 'Verifikasi Laporan Warga')
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+@endpush
+
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Verifikasi Laporan Warga</h1>
+        <p class="text-sm text-slate-500">Tinjau laporan masyarakat dan lakukan verifikasi.</p>
+    </div>
+<header class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
             <div>
                 <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-orange-700 hover:underline">Kembali ke Dashboard</a>
                 <h1 class="mt-2 text-xl font-bold">Verifikasi Laporan Warga</h1>
@@ -187,5 +191,5 @@
             });
         });
     </script>
-</body>
-</html>
+</div>
+@endsection
