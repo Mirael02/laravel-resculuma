@@ -84,6 +84,40 @@ class SendWhatsAppAlertJobTest extends TestCase
         $this->assertSame([30, 120, 300], $job->backoff());
     }
 
+    public function test_callback_failed_mencatat_kegagalan_setelah_percobaan_habis(): void
+    {
+        $report = $this->reportBelumTerkirim();
+        $log = $this->buatLog($report);
+        $exception = new RuntimeException('Batas percobaan pengiriman tercapai.');
+
+        (new SendWhatsAppAlert($log->id))->failed($exception);
+
+        $this->assertSame('failed', $log->fresh()->status);
+        $this->assertSame($exception->getMessage(), $log->fresh()->error_message);
+    }
+
+    public function test_callback_failed_tidak_menimpa_status_notifikasi_terminal(): void
+    {
+        $report = $this->reportBelumTerkirim();
+        $petugasId = User::where('email', 'candipuro@resculuma.id')->value('id');
+        $exception = new RuntimeException('Percobaan ulang sudah habis.');
+
+        foreach (['delivered', 'read', 'simulated'] as $status) {
+            $log = NotificationLog::create([
+                'laporan_warga_id' => $report->id,
+                'user_id' => $petugasId,
+                'recipient_phone' => '081233445566',
+                'status' => $status,
+                'error_message' => null,
+            ]);
+
+            (new SendWhatsAppAlert($log->id))->failed($exception);
+
+            $this->assertSame($status, $log->fresh()->status);
+            $this->assertNull($log->fresh()->error_message);
+        }
+    }
+
     private function reportBelumTerkirim(): LaporanWarga
     {
         $report = LaporanWarga::query()
