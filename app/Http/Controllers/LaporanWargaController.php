@@ -71,23 +71,11 @@ class LaporanWargaController extends Controller
             'wa_sent_at' => null,
         ]);
 
-        if ($posko) {
-            foreach ($posko->users as $petugas) {
-                $log = NotificationLog::create([
-                    'laporan_warga_id' => $laporan->id,
-                    'user_id' => $petugas->id,
-                    'recipient_phone' => $petugas->nomor_telepon,
-                    'status' => 'queued',
-                ]);
-
-                SendWhatsAppAlert::dispatch($log->id);
-            }
-        }
-
         $message = 'Laporan berhasil dikirim. Simpan kode laporan Anda: ' . $kodeLaporan . '.';
         $message .= $posko
             ? ' Laporan diarahkan ke ' . $posko->nama_posko . '.'
-            : ' Belum ada Posko aktif dengan petugas piket. Laporan tersimpan untuk ditinjau Super Admin.';
+            : ' Belum ada Posko operasional yang sesuai. Laporan tersimpan untuk ditinjau Super Admin.';
+        $message .= ' Notifikasi WhatsApp sementara dinonaktifkan.';
 
         return redirect()
             ->route('laporan-warga.create')
