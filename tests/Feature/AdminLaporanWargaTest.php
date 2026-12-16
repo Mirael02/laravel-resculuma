@@ -6,8 +6,6 @@ use App\Models\Bencana;
 use App\Models\LaporanWarga;
 use App\Models\NotificationLog;
 use App\Models\User;
-use App\Jobs\SendWhatsAppAlert;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -122,7 +120,6 @@ class AdminLaporanWargaTest extends TestCase
 
     public function test_penugasan_manual_tidak_bergantung_pada_status_piket_petugas(): void
     {
-        Bus::fake();
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
         $petugas->update([
             'is_active' => true,
