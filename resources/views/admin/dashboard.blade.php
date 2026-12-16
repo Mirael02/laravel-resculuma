@@ -30,6 +30,29 @@
         </section>
 
         <section class="rounded-xl bg-white p-6 shadow-sm">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Peta Laporan Warga</h2>
+                    <p class="mt-1 text-sm text-slate-500">Lokasi laporan warga yang memiliki koordinat dan tersimpan di sistem.</p>
+                </div>
+                <div class="flex gap-4 text-sm">
+                    <div>
+                        <p class="text-xs text-slate-500">Total laporan</p>
+                        <p class="font-bold text-slate-800">{{ number_format($totalLaporanWarga) }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">Titik pada peta</p>
+                        <p class="font-bold text-slate-800">{{ number_format($laporanPeta->count()) }}</p>
+                    </div>
+                </div>
+            </div>
+            <div id="admin-report-overview-map" class="rl-admin-report-map" role="region" aria-label="Peta lokasi laporan warga"></div>
+            @if ($laporanPeta->isEmpty())
+                <p class="mt-3 text-sm text-slate-500">Belum ada laporan warga dengan koordinat lokasi yang valid.</p>
+            @endif
+        </section>
+
+        <section class="rounded-xl bg-white p-6 shadow-sm">
             <h2 class="text-lg font-bold text-slate-800">Kelompok Rentan</h2>
             <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div class="rounded-lg bg-slate-50 p-4">
