@@ -58,7 +58,25 @@
                         <p><strong>Kategori:</strong> {{ ucfirst(str_replace('_', ' ', $laporan->kategori_pelapor)) }}</p>
                         <p class="md:col-span-2"><strong>Lokasi:</strong> {{ $laporan->lokasi_detail }} ({{ $laporan->latitude }}, {{ $laporan->longitude }})</p>
                         <p class="md:col-span-2 whitespace-pre-line">{{ $laporan->deskripsi_kejadian }}</p>
-                        <p><strong>Posko tujuan:</strong> {{ $laporan->posko?->nama_posko ?? 'Belum ada petugas piket / perlu penugasan manual' }}</p>
+                        <div>
+    <p><strong>Posko tujuan:</strong> {{ $laporan->posko?->nama_posko ?? 'Belum ditugaskan' }}</p>
+    @if (! $laporan->id_posko)
+        <form method="POST" action="{{ route('admin.laporan-warga.penugasan', $laporan) }}" class="mt-2 flex flex-wrap gap-2">
+            @csrf
+            @method('PATCH')
+            <select name="id_posko" required class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">Pilih Posko tujuan</option>
+                @foreach ($daftarPosko as $poskoTujuan)
+                    <option value="{{ $poskoTujuan->id }}">{{ $poskoTujuan->nama_posko }} — {{ ucfirst(str_replace('_', ' ', $poskoTujuan->status_operasional)) }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="rounded-lg bg-orange-600 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-700" @disabled($daftarPosko->isEmpty())>Tugaskan ke Posko</button>
+        </form>
+        @if ($daftarPosko->isEmpty())
+            <p class="mt-1 text-xs text-amber-700">Belum ada Posko yang disetujui untuk dipilih.</p>
+        @endif
+    @endif
+</div>
                         <p><strong>Petugas verifikasi:</strong> {{ $laporan->verifier?->nama ?? 'Belum diverifikasi' }}</p>
                     </div>
 
