@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RescuLuma
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+RescuLuma adalah aplikasi web untuk membantu pengelolaan informasi kebencanaan, posko pengungsian, laporan warga, pengungsi, dan logistik di Kabupaten Lumajang.
 
-## About Laravel
+## Fitur utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Publik
+- Melihat peta posko dan informasi logistik yang dipublikasikan.
+- Mengirim laporan warga beserta lokasi dan foto bukti.
+- Melihat audit transaksi logistik publik.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Admin Posko
+- Mengelola stok dan transaksi barang masuk/keluar.
+- Mencatat data pengungsi dan mutasi antar-posko.
+- Mengajukan kebutuhan logistik.
+- Mengatur status operasional, piket, dan persetujuan notifikasi WhatsApp.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Super Admin
+- Mengelola dan memverifikasi posko.
+- Meninjau serta menugaskan laporan warga.
+- Memantau permintaan dan redistribusi logistik.
+- Mengelola akun petugas dan melihat rekapitulasi.
 
-## Learning Laravel
+## Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.3+
+- Laravel 13
+- MySQL/MariaDB
+- Vite, Tailwind CSS
+- Leaflet/OpenStreetMap untuk peta
+- WhatsApp Cloud API untuk notifikasi petugas (opsional, membutuhkan kredensial Meta)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Persyaratan
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Pastikan PHP 8.3 atau lebih baru dan ekstensi PHP yang dibutuhkan Laravel serta dependensi Composer tersedia. Untuk build aset frontend diperlukan Node.js dan npm.
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Menjalankan di lingkungan pengembangan
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Atur koneksi database pada `.env`, kemudian jalankan:
 
-## Contributing
+```bash
+php artisan migrate
+npm ci
+npm run build
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Jika menggunakan database baru, jalankan seeder yang tersedia sesuai kebutuhan lingkungan. Jangan gunakan data akun contoh untuk deployment publik.
 
-## Code of Conduct
+## Pengujian
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan test
+```
 
-## Security Vulnerabilities
+## Queue WhatsApp
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Aplikasi menggunakan database queue untuk memproses notifikasi secara asinkron. Pastikan migration queue sudah dijalankan dan worker aktif:
 
-## License
+```bash
+php artisan queue:work database --tries=3
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Pada shared hosting, gunakan cron sesuai panduan deployment. Tanpa worker/cron yang berjalan, job notifikasi akan tetap berada dalam antrean.
+
+## Dokumentasi deployment dan keamanan
+
+- [Panduan deployment shared hosting](docs/SHARED_HOSTING_DEPLOYMENT.md)
+- [Checklist audit keamanan dan go-live](docs/SECURITY_GO_LIVE_CHECKLIST.md)
+
+## Catatan keamanan
+
+- Jangan commit file `.env`, APP_KEY, password database, atau kredensial WhatsApp.
+- Gunakan HTTPS pada deployment.
+- Pastikan document root domain mengarah ke folder `public` Laravel.
+- Foto bukti laporan disimpan pada storage privat dan diakses melalui rute dengan pemeriksaan role.
+- Konfigurasi hosting harus diverifikasi pada server sebenarnya; keberhasilan pengujian lokal tidak membuktikan konfigurasi server sudah aman.
