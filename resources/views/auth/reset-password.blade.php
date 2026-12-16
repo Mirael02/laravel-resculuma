@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.auth')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atur Ulang Kata Sandi — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-
-<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-xl shadow-md p-8">
+@section('title', 'Atur Ulang Kata Sandi')
+@section('content')
+<div class="w-full max-w-md bg-white rounded-xl shadow-md p-8">
         <div class="mb-6 text-center">
             <h1 class="text-2xl font-bold text-slate-800">Buat Kata Sandi Baru</h1>
             <p class="text-sm text-slate-500 mt-1">Masukkan kata sandi baru untuk akun petugas RescuLuma Anda.</p>
@@ -52,6 +45,4 @@
             </button>
         </form>
     </div>
-</body>
-
-</html>
+@endsection
