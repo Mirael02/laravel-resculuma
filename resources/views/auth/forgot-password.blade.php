@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.auth')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lupa Kata Sandi — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-
-<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-xl shadow-md p-8">
+@section('title', 'Lupa Kata Sandi')
+@section('content')
+<div class="w-full max-w-md bg-white rounded-xl shadow-md p-8">
         <div class="mb-6 text-center">
             <h1 class="text-2xl font-bold text-slate-800">Pemulihan Kata Sandi</h1>
             <p class="text-sm text-slate-500 mt-1">Masukkan email akun petugas untuk menerima tautan pengaturan ulang
@@ -50,6 +43,4 @@
             </div>
         </form>
     </div>
-</body>
-
-</html>
+@endsection
