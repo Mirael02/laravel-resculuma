@@ -7,6 +7,7 @@ use App\Models\LaporanWarga;
 use App\Models\NotificationLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminLaporanWargaTest extends TestCase
@@ -253,6 +254,65 @@ class AdminLaporanWargaTest extends TestCase
             ->assertSee('Gagal')
             ->assertSee('131000')
             ->assertSee('Template pesan tidak tersedia.');
+    }
+
+    public function test_super_admin_dapat_mengunduh_foto_bukti_laporan(): void
+    {
+        Storage::fake('local');
+        $path = 'laporan-warga/bukti/foto-pendukung.jpg';
+        Storage::disk('local')->put($path, 'isi-file-uji');
+
+        $laporan = $this->buatLaporan('RPT-ADMIN-PHOTO-001');
+        $laporan->update(['foto_bukti' => $path]);
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.laporan-warga.foto', $laporan))
+            ->assertOk()
+            ->assertDownload('foto-pendukung.jpg');
+    }
+
+    public function test_unduhan_foto_laporan_mengembalikan_404_jika_file_tidak_tersedia(): void
+    {
+        Storage::fake('local');
+        $laporan = $this->buatLaporan('RPT-ADMIN-PHOTO-MISSING');
+        $laporan->update(['foto_bukti' => 'laporan-warga/bukti/tidak-ada.jpg']);
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get(route('admin.laporan-warga.foto', $laporan))
+            ->assertNotFound();
+    }
+
+    public function test_admin_posko_tidak_dapat_mengunduh_foto_laporan(): void
+    {
+        $laporan = $this->buatLaporan('RPT-ADMIN-PHOTO-FORBIDDEN');
+        $adminPosko = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+
+        $this->actingAs($adminPosko)
+            ->get(route('admin.laporan-warga.foto', $laporan))
+            ->assertForbidden();
+    }
+
+    public function test_super_admin_ditolak_jika_memasukkan_status_laporan_di_luar_daftar(): void
+    {
+        $laporan = $this->buatLaporan('RPT-ADMIN-STATUS-INVALID');
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->from(route('admin.laporan-warga.index'))
+            ->patch(route('admin.laporan-warga.status', $laporan), [
+                'status_laporan' => 'status_tidak_valid',
+                'catatan_petugas' => 'Catatan tidak boleh tersimpan.',
+            ])
+            ->assertRedirect(route('admin.laporan-warga.index'))
+            ->assertSessionHasErrors('status_laporan');
+
+        $this->assertDatabaseHas('laporan_warga', [
+            'id' => $laporan->id,
+            'status_laporan' => 'terkirim',
+            'catatan_petugas' => null,
+        ]);
     }
 
     public function test_admin_posko_tidak_dapat_mengakses_panel_pengelolaan_laporan_super_admin(): void
