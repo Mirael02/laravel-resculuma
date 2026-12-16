@@ -66,8 +66,22 @@ class LaporanWargaController extends Controller
 
     public function downloadPhoto(LaporanWarga $laporanWarga): StreamedResponse
     {
-        abort_unless($laporanWarga->foto_bukti && Storage::disk('local')->exists($laporanWarga->foto_bukti), 404);
-        return Storage::disk('local')->download($laporanWarga->foto_bukti);
+        $path = $laporanWarga->foto_bukti;
+
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        $stream = Storage::disk('local')->readStream($path);
+        abort_if($stream === false, 404);
+
+        return response()->streamDownload(function () use ($stream): void {
+            try {
+                fpassthru($stream);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
+        }, basename($path));
     }
 
     public function updateStatus(Request $request, LaporanWarga $laporanWarga): RedirectResponse
