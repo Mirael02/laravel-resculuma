@@ -6,6 +6,8 @@ use App\Models\Bencana;
 use App\Models\LaporanWarga;
 use App\Models\NotificationLog;
 use App\Models\User;
+use App\Jobs\SendWhatsAppAlert;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
