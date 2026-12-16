@@ -215,7 +215,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="w-full min-w-[850px] text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                             <th class="py-3 px-4">Barang Logistik</th>
