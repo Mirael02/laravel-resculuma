@@ -11,8 +11,6 @@ use Illuminate\\Support\\Facades\\Storage;
 use Illuminate\\Support\\Facades\\DB;
 use Illuminate\\Validation\\Rule;
 use App\\Models\\Posko;
-use App\\Models\\NotificationLog;
-use App\\Jobs\\SendWhatsAppAlert;
 use Symfony\\Component\\HttpFoundation\\StreamedResponse;
 
 class LaporanWargaController extends Controller
@@ -79,7 +77,7 @@ class LaporanWargaController extends Controller
             'id_posko.exists' => 'Posko tujuan tidak ditemukan atau belum disetujui.',
         ]);
 
-        $notificationLogIds = DB::transaction(function () use ($laporanWarga, $validated) {
+        DB::transaction(function () use ($laporanWarga, $validated) {
             $laporan = LaporanWarga::query()
                 ->lockForUpdate()
                 ->findOrFail($laporanWarga->id);
@@ -87,38 +85,12 @@ class LaporanWargaController extends Controller
             abort_if($laporan->id_posko !== null, 409, 'Laporan sudah memiliki posko tujuan.');
 
             $laporan->update(['id_posko' => $validated['id_posko']]);
-
-            $posko = Posko::withoutGlobalScopes()
-                ->with(['users' => fn ($query) => $query
-                    ->where('role', 'admin_posko')
-                    ->where('is_active', true)
-                    ->where('is_on_duty', true)
-                    ->where('whatsapp_notifications_enabled', true)
-                    ->whereNotNull('nomor_telepon')])
-                ->findOrFail($validated['id_posko']);
-
-            return $posko->users->map(function ($petugas) use ($laporan) {
-                $log = NotificationLog::create([
-                    'laporan_warga_id' => $laporan->id,
-                    'user_id' => $petugas->id,
-                    'recipient_phone' => $petugas->nomor_telepon,
-                    'status' => 'queued',
-                ]);
-
-                return $log->id;
-            })->all();
         });
 
-        foreach ($notificationLogIds as $notificationLogId) {
-            SendWhatsAppAlert::dispatch($notificationLogId)->afterCommit();
-        }
-
-        $message = "Laporan {$laporanWarga->kode_laporan} berhasil ditugaskan ke Posko.";
-        $message .= count($notificationLogIds) > 0
-            ? ' Notifikasi WhatsApp telah dimasukkan ke antrean untuk ' . count($notificationLogIds) . ' petugas.'
-            : ' Tidak ada petugas piket yang memenuhi pengaturan penerimaan notifikasi WhatsApp.';
-
-        return back()->with('status', $message);
+        return back()->with(
+            'status',
+            "Laporan {$laporanWarga->kode_laporan} berhasil ditugaskan ke Posko. Notifikasi WhatsApp sementara dinonaktifkan."
+        );
     }
     public function downloadPhoto(LaporanWarga $laporanWarga): StreamedResponse
     {
