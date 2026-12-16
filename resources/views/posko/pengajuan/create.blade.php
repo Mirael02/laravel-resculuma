@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="space-y-5">
-<header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+<header class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
 <p class="mt-1 text-sm text-slate-500">Lengkapi informasi Posko. Pengajuan akan diperiksa oleh Super Admin sebelum Posko dapat digunakan.</p>
         </header>
         @if ($sudahMengajukan)
@@ -13,7 +13,7 @@
                 Pengajuan Anda masih menunggu pemeriksaan Super Admin. Anda belum dapat mengirim pengajuan baru.
             </section>
         @else
-            <form method="POST" action="{{ route('posko.pengajuan.store') }}" class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-2">
+            <form method="POST" action="{{ route('posko.pengajuan.store') }}" class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm md:grid-cols-2">
                 @csrf
                 <div class="md:col-span-2">
                     <label for="id_bencana" class="mb-1 block text-sm font-medium">Bencana terkait *</label>
