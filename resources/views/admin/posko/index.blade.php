@@ -6,8 +6,7 @@
 @section('content')
 <div class="space-y-5">
 <header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-<h1 class="mt-3 text-xl font-bold">Manajemen dan Verifikasi Posko</h1>
-            <p class="mt-1 text-sm text-slate-500">Kelola Posko resmi dan periksa pengajuan Posko Swadaya pada halaman yang sama.</p>
+<p class="mt-1 text-sm text-slate-500">Kelola Posko resmi dan periksa pengajuan Posko Swadaya pada halaman yang sama.</p>
             <a href="{{ route('admin.posko.create') }}" class="mt-4 inline-flex rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700">Tambah Posko Resmi</a>
         </header>
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
