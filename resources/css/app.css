@@ -444,3 +444,8 @@ body.rl-report-page { background: #faf8f5; color: #18181b; }
 
 .rl-report-page .rl-alert { display: none; }
 .rl-report-page .rl-header-actions .rl-btn-danger { display: none; }
+\n
+/* Maps for Super Admin citizen-report monitoring */
+.rl-admin-report-map { z-index: 0; min-height: 360px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 14px; background: #f1f5f9; }
+.rl-admin-report-detail-map { z-index: 0; min-height: 230px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 12px; background: #f1f5f9; }
+@media (max-width: 640px) { .rl-admin-report-map { min-height: 290px; } .rl-admin-report-detail-map { min-height: 210px; } }
