@@ -6,27 +6,10 @@
 @section('content')
 <div class="space-y-5">
     <div class="flex flex-col gap-1">
-        <h1>Jenis Barang Logistik</h1>
         <p class="text-sm text-slate-500">Atur data barang, satuan, dan kebutuhan logistik.</p>
     </div>
 <div class="space-y-6">
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        {{-- Form Tambah Jenis Barang --}}
+{{-- Form Tambah Jenis Barang --}}
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h2 class="text-base font-bold mb-4">Tambah Jenis Barang Logistik Baru</h2>
             <form method="POST" action="{{ route('admin.logistik-items.store') }}"
