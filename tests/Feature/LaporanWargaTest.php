@@ -1,8 +1,9 @@
 <?php
 
 namespace Tests\Feature;
-
+use App\Jobs\SendWhatsAppAlert;
 use App\Models\LaporanWarga;
+use Illuminate\Support\Facades\Bus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -36,6 +37,8 @@ class LaporanWargaTest extends TestCase
             'whatsapp_opt_in_at' => now(),
             'whatsapp_opt_in_source' => 'test',
         ]);
+
+        Bus::fake();
 
         $bencana = \App\Models\Bencana::where('is_active', true)->firstOrFail();
 
