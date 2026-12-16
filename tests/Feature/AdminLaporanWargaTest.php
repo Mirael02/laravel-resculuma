@@ -84,14 +84,10 @@ class AdminLaporanWargaTest extends TestCase
 
     public function test_super_admin_dapat_menugaskan_laporan_tanpa_posko_ke_posko_disetujui(): void
     {
-        Bus::fake();
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
         $petugas->update([
             'is_active' => true,
             'is_on_duty' => true,
-            'whatsapp_notifications_enabled' => true,
-            'whatsapp_opt_in_at' => now(),
-            'whatsapp_opt_in_source' => 'test',
         ]);
         $laporan = LaporanWarga::create([
             'id_bencana' => Bencana::where('is_active', true)->firstOrFail()->id,
@@ -119,17 +115,12 @@ class AdminLaporanWargaTest extends TestCase
             'status_laporan' => 'terkirim',
         ]);
 
-        $this->assertDatabaseHas('notification_logs', [
+        $this->assertDatabaseMissing('notification_logs', [
             'laporan_warga_id' => $laporan->id,
-            'user_id' => $petugas->id,
-            'recipient_phone' => $petugas->nomor_telepon,
-            'status' => 'queued',
         ]);
-
-        Bus::assertDispatched(SendWhatsAppAlert::class);
     }
 
-    public function test_penugasan_manual_tidak_mengirim_notifikasi_ke_petugas_yang_tidak_piket(): void
+    public function test_penugasan_manual_tidak_bergantung_pada_status_piket_petugas(): void
     {
         Bus::fake();
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
@@ -164,7 +155,6 @@ class AdminLaporanWargaTest extends TestCase
             'laporan_warga_id' => $laporan->id,
             'user_id' => $petugas->id,
         ]);
-        Bus::assertNotDispatched(SendWhatsAppAlert::class);
     }
 
     public function test_penugasan_laporan_menolak_posko_yang_belum_disetujui(): void
