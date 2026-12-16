@@ -9,14 +9,9 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-col gap-1">
-        <h1>Verifikasi Laporan Warga</h1>
-        <p class="text-sm text-slate-500">Tinjau laporan masyarakat dan lakukan verifikasi.</p>
-    </div>
 <header class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
             <div>
-                <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-orange-700 hover:underline">Kembali ke Dashboard</a>
-                <h1 class="mt-2 text-xl font-bold">Verifikasi Laporan Warga</h1>
+<h1 class="mt-2 text-xl font-bold">Verifikasi Laporan Warga</h1>
                 <p class="mt-1 text-sm text-slate-600">Data pelapor hanya dapat dilihat oleh Super Admin.</p>
             </div>
             <form method="GET" class="flex flex-wrap gap-2">
@@ -30,14 +25,6 @@
                 <button class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Cari</button>
             </form>
         </header>
-
-        @if (session('status'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('status') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ $errors->first() }}</div>
-        @endif
-
         <section class="grid grid-cols-2 gap-3 md:grid-cols-5">
             @foreach ($ringkasanStatus as $ringkasan)
                 <div class="rounded-xl border border-slate-200 bg-white p-4">
