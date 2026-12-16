@@ -2,11 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Jobs\SendWhatsAppAlert;
 use App\Models\LaporanWarga;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -19,7 +17,6 @@ class LaporanWargaTest extends TestCase
         parent::setUp();
         $this->seed();
         Storage::fake('local');
-        Queue::fake();
     }
 
     public function test_form_laporan_warga_dapat_diakses_tanpa_login(): void
