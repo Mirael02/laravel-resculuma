@@ -50,10 +50,11 @@ class WhatsAppWebhookController extends Controller
 
                     $error = $status['errors'][0] ?? [];
 
-                    NotificationLog::where('provider_message_id', $messageId)
-                        ->lockForUpdate()
-                        ->get()
-                        ->each(function (NotificationLog $log) use ($state, $error): void {
+                    DB::transaction(function () use ($messageId, $state, $error): void {
+                        NotificationLog::where('provider_message_id', $messageId)
+                            ->lockForUpdate()
+                            ->get()
+                            ->each(function (NotificationLog $log) use ($state, $error): void {
                             $statusOrder = [
                                 'queued' => 0,
                                 'sent' => 1,
@@ -83,8 +84,9 @@ class WhatsAppWebhookController extends Controller
                                 $updates['error_message'] = $error['title'] ?? 'Pesan gagal dikirim.';
                             }
 
-                            $log->update($updates);
-                        });
+                                $log->update($updates);
+                            });
+                    });
                 }
             }
         }
