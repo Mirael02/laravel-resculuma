@@ -82,6 +82,15 @@ class AdminLaporanWargaTest extends TestCase
 
     public function test_super_admin_dapat_menugaskan_laporan_tanpa_posko_ke_posko_disetujui(): void
     {
+        Bus::fake();
+        $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $petugas->update([
+            'is_active' => true,
+            'is_on_duty' => true,
+            'whatsapp_notifications_enabled' => true,
+            'whatsapp_opt_in_at' => now(),
+            'whatsapp_opt_in_source' => 'test',
+        ]);
         $laporan = LaporanWarga::create([
             'id_bencana' => Bencana::where('is_active', true)->firstOrFail()->id,
             'id_posko' => null,
@@ -107,6 +116,53 @@ class AdminLaporanWargaTest extends TestCase
             'id_posko' => $poskoId,
             'status_laporan' => 'terkirim',
         ]);
+
+        $this->assertDatabaseHas('notification_logs', [
+            'laporan_warga_id' => $laporan->id,
+            'user_id' => $petugas->id,
+            'recipient_phone' => $petugas->nomor_telepon,
+            'status' => 'queued',
+        ]);
+
+        Bus::assertDispatched(SendWhatsAppAlert::class);
+    }
+
+    public function test_penugasan_manual_tidak_mengirim_notifikasi_ke_petugas_yang_tidak_piket(): void
+    {
+        Bus::fake();
+        $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $petugas->update([
+            'is_active' => true,
+            'is_on_duty' => false,
+            'whatsapp_notifications_enabled' => true,
+        ]);
+
+        $laporan = LaporanWarga::create([
+            'id_bencana' => Bencana::where('is_active', true)->firstOrFail()->id,
+            'id_posko' => null,
+            'kode_laporan' => 'RPT-UNASSIGNED-NO-DUTY',
+            'nama_pelapor' => 'Pelapor Uji',
+            'no_whatsapp_pelapor' => '081234567890',
+            'kategori_pelapor' => 'publik',
+            'deskripsi_kejadian' => 'Laporan tanpa petugas piket untuk notifikasi.',
+            'lokasi_detail' => 'Lumajang',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+            'status_laporan' => 'terkirim',
+        ]);
+        $admin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $poskoId = $petugas->id_posko;
+
+        $this->actingAs($admin)
+            ->patch(route('admin.laporan-warga.penugasan', $laporan), ['id_posko' => $poskoId])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseMissing('notification_logs', [
+            'laporan_warga_id' => $laporan->id,
+            'user_id' => $petugas->id,
+        ]);
+        Bus::assertNotDispatched(SendWhatsAppAlert::class);
     }
 
     public function test_penugasan_laporan_menolak_posko_yang_belum_disetujui(): void
