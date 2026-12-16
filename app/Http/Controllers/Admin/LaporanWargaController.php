@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\LaporanWarga;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\LaporanWarga;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\View\\View;
+use Illuminate\\Support\\Facades\\Storage;
+use Symfony\\Component\\HttpFoundation\\StreamedResponse;
 
 class LaporanWargaController extends Controller
 {
@@ -48,13 +48,25 @@ class LaporanWargaController extends Controller
 
         $laporans = $query->paginate(15)->withQueryString();
 
-        return view('admin.laporan-warga.index', compact('laporans', 'ringkasanStatus'));
+        $laporanPeta = LaporanWarga::query()
+            ->with('bencana:id,nama_bencana')
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->whereBetween('latitude', [-90, 90])
+            ->whereBetween('longitude', [-180, 180])
+            ->latest()
+            ->get(['id', 'kode_laporan', 'id_bencana', 'latitude', 'longitude', 'status_laporan', 'created_at']);
+
+        return view('admin.laporan-warga.index', compact(
+            'laporans',
+            'ringkasanStatus',
+            'laporanPeta'
+        ));
     }
 
     public function downloadPhoto(LaporanWarga $laporanWarga): StreamedResponse
     {
         abort_unless($laporanWarga->foto_bukti && Storage::disk('local')->exists($laporanWarga->foto_bukti), 404);
-
         return Storage::disk('local')->download($laporanWarga->foto_bukti);
     }
 
