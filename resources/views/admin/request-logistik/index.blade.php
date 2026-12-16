@@ -1,16 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Persetujuan Request Logistik - BPBD RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Permintaan Logistik')
+@section('page-heading', 'Permintaan Logistik')
 
-<body class="bg-slate-50 text-slate-800 antialiased">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Permintaan Logistik</h1>
+        <p class="text-sm text-slate-500">Verifikasi permintaan bantuan logistik dari Posko.</p>
+    </div>
+<div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900">Antrean Permintaan & Redistribusi Logistik Posko</h1>
                 <p class="text-sm text-slate-600 mt-1">Verifikasi kebutuhan logistik posko kritis dan tentukan sumber
@@ -242,7 +241,5 @@
         <div>
             {{ $daftarRequest->links() }}
         </div>
-    </div>
-</body>
-
-</html>
+</div>
+@endsection
