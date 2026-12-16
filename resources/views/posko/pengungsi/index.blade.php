@@ -5,10 +5,6 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-col gap-1">
-        <h1>Data Pengungsi</h1>
-        <p class="text-sm text-slate-500">Kelola pencatatan dan pemantauan data pengungsi Posko.</p>
-    </div>
 <div class="w-full space-y-6">
         <div
             class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -17,10 +13,7 @@
                     <span
                         class="text-xs font-semibold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-1 rounded">Admin
                         Posko</span>
-                    <a href="{{ route('posko.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">&larr;
-                        Dashboard Posko</a>
-                </div>
-                <h1 class="text-xl font-bold mt-2">Manajemen Data Pengungsi</h1>
+</div>
                 <p class="text-sm text-slate-500">{{ auth()->user()->posko?->nama_posko ?? 'Posko Belum Ditugaskan' }} —
                     pencatatan dan pemutakhiran data pengungsi di Posko Anda.</p>
             </div>
