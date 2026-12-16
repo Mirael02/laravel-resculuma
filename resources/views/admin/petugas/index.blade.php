@@ -1,38 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manajemen Akun Petugas — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
-    <div class="max-w-6xl mx-auto space-y-6">
+@extends('layouts.admin')
 
-        {{-- Header --}}
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider bg-red-100 text-red-700 px-2.5 py-1 rounded">
-                        Super Admin BPBD
-                    </span>
-                    <a href="{{ route('admin.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">
-                        &larr; Kembali ke Dashboard
-                    </a>
-                </div>
-                <h1 class="text-xl font-bold mt-2">Manajemen Akun Petugas Posko</h1>
-                <p class="text-sm text-slate-500">Tambah akun relawan/admin posko, atur penugasan posko, dan kelola status aktif akun.</p>
-            </div>
+@section('title', 'Manajemen Petugas')
+@section('page-heading', 'Manajemen Petugas')
 
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">
-                    Logout
-                </button>
-            </form>
-        </div>
-
-        {{-- Flash & Validation Alerts --}}
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <h1>Manajemen Petugas</h1>
+        <p class="text-sm text-slate-500">Kelola akun petugas, penugasan Posko, dan status keaktifan.</p>
+    </div>
+<div class="space-y-6">
         @if (session('status'))
             <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
                 {{ session('status') }}
@@ -260,6 +237,5 @@
                 </div>
             @endif
         </div>
-    </div>
-</body>
-</html>
+</div>
+@endsection
