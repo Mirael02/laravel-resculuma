@@ -44,6 +44,7 @@ class DashboardController extends Controller
         $permintaanTerbaru = collect();
         $jumlahLaporanBaru = 0;
         $laporanTerbaru = collect();
+        $dataPetaLaporan = collect();
 
         if ($hasAssignedPosko) {
             $idPosko = (int) $user->id_posko;
@@ -138,6 +139,27 @@ class DashboardController extends Controller
                 ->latest()
                 ->limit(5)
                 ->get();
+
+            $dataPetaLaporan = $laporanTerbaru
+                ->filter(function ($laporan) {
+                    return $laporan->latitude !== null
+                        && $laporan->longitude !== null
+                        && is_numeric($laporan->latitude)
+                        && is_numeric($laporan->longitude)
+                        && (float) $laporan->latitude >= -90
+                        && (float) $laporan->latitude <= 90
+                        && (float) $laporan->longitude >= -180
+                        && (float) $laporan->longitude <= 180;
+                })
+                ->map(function ($laporan) {
+                    return [
+                        'latitude' => (float) $laporan->latitude,
+                        'longitude' => (float) $laporan->longitude,
+                        'code' => $laporan->kode_laporan,
+                        'status' => str_replace('_', ' ', $laporan->status_laporan),
+                    ];
+                })
+                ->values();
         }
 
         return view('posko.dashboard', compact(
@@ -149,7 +171,8 @@ class DashboardController extends Controller
             'stokTerbaru',
             'permintaanTerbaru',
             'jumlahLaporanBaru',
-            'laporanTerbaru'
+            'laporanTerbaru',
+            'dataPetaLaporan'
         ));
     }
 }
