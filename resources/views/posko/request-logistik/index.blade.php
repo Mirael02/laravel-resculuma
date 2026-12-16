@@ -5,14 +5,9 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-col gap-1">
-        <h1>Permintaan Logistik</h1>
-        <p class="text-sm text-slate-500">Ajukan kebutuhan suplai dan pantau proses permintaan logistik.</p>
-    </div>
 <div class="w-full space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">Pengajuan Suplai & Redistribusi Logistik</h1>
                 <p class="text-sm text-slate-600 mt-1">
                     Posko: <span class="font-semibold text-orange-600">{{ auth()->user()->posko?->nama_posko }}</span>
                 </p>
@@ -22,29 +17,8 @@
                     class="px-4 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
                     &larr; Kembali ke Stok & Transaksi
                 </a>
-                <a href="{{ route('posko.dashboard') }}"
-                    class="px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-900">
-                    Dashboard Posko
-                </a>
-            </div>
+</div>
         </div>
-
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         {{-- Peringatan Otomatis Stok Kritis & Menipis --}}
         <div class="bg-white rounded-2xl border border-orange-200 shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
