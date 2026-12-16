@@ -30,7 +30,7 @@ class LaporanWargaTest extends TestCase
             ->assertSee('Kirim Laporan');
     }
 
-    public function test_laporan_diarahkan_ke_posko_terdekat_dan_notifikasi_dikirim_ke_petugas_opt_in(): void
+    public function test_laporan_diarahkan_ke_posko_terdekat_tanpa_mengirim_whatsapp(): void
     {
         $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
         $petugas->update([
@@ -62,12 +62,9 @@ class LaporanWargaTest extends TestCase
         $this->assertSame('terkirim', $laporan->status_laporan);
         $this->assertFalse($laporan->is_wa_sent);
         $this->assertNull($laporan->verified_by);
-        $this->assertDatabaseHas('notification_logs', [
+        $this->assertDatabaseMissing('notification_logs', [
             'laporan_warga_id' => $laporan->id,
-            'user_id' => $petugas->id,
-            'status' => 'queued',
         ]);
-        Queue::assertPushed(SendWhatsAppAlert::class);
     }
 
     public function test_laporan_tetap_diarahkan_ke_posko_meski_tidak_ada_petugas_piket(): void
@@ -118,10 +115,6 @@ class LaporanWargaTest extends TestCase
             'nama_pelapor' => 'Pelapor Tanpa Persetujuan',
             'id_posko' => $petugas->id_posko,
         ]);
-        $this->assertDatabaseMissing('notification_logs', [
-            'recipient_phone' => $petugas->nomor_telepon,
-        ]);
-        Queue::assertNothingPushed();
     }
 
     public function test_laporan_menolak_koordinat_di_luar_rentang(): void
