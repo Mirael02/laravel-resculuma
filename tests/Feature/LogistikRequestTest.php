@@ -183,7 +183,21 @@ class LogistikRequestTest extends TestCase
             'approved_by' => $superAdmin->id,
         ]);
 
-        // 4. Admin Candipuro mengonfirmasi penerimaan -> status 'dipenuhi', stok Candipuro +25, Pronojiwo -25
+        // Saat status berubah menjadi dikirim, hanya stok pengirim yang berkurang.
+        $stokSumber->refresh();
+        $stokPemohon->refresh();
+        $this->assertSame(75, $stokSumber->jumlah_tersedia);
+        $this->assertSame(2, $stokPemohon->jumlah_tersedia);
+
+        $this->assertDatabaseHas('logistik_transactions', [
+            'id_posko' => $poskoPronojiwo->id,
+            'id_item_logistik' => $item->id,
+            'jenis_transaksi' => 'keluar',
+            'jumlah' => 25,
+            'sumber_atau_tujuan' => "Redistribusi ke {$poskoCandipuro->nama_posko} ({$req->kode_request})",
+        ]);
+
+        // 4. Admin Candipuro mengonfirmasi penerimaan -> stok penerima bertambah.
         $this->actingAs($adminCandipuro);
         $this->patch(route('posko.request-logistik.terima', $req))
             ->assertRedirect(route('posko.request-logistik.index'));
@@ -199,6 +213,10 @@ class LogistikRequestTest extends TestCase
         $this->assertSame(27, $stokPemohon->jumlah_tersedia);
         $this->assertSame('aman', $stokPemohon->status_stok);
         $this->assertSame(75, $stokSumber->jumlah_tersedia);
+
+        // Konfirmasi ulang harus ditolak dan tidak boleh membuat transaksi masuk ganda.
+        $this->patch(route('posko.request-logistik.terima', $req))
+            ->assertSessionHasErrors('request');
 
         // Pastikan riwayat transaksi keluar (sumber) & masuk (pemohon) tercatat otomatis
         $this->assertDatabaseHas('logistik_transactions', [
