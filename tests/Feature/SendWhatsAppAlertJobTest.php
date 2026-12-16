@@ -81,7 +81,7 @@ class SendWhatsAppAlertJobTest extends TestCase
 
         $job = new SendWhatsAppAlert($log->id);
         $this->assertSame(3, $job->tries);
-        $this->assertSame([30, 120, 300], $job->backoff());
+        $this->assertSame([30, 120], $job->backoff());
     }
 
     public function test_callback_failed_mencatat_kegagalan_setelah_percobaan_habis(): void
