@@ -5,10 +5,6 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-col gap-1">
-        <h1>Stok dan Transaksi Logistik</h1>
-        <p class="text-sm text-slate-500">Pantau inventaris serta catat arus barang masuk dan keluar.</p>
-    </div>
 <div class="w-full space-y-6">
 
         {{-- Header --}}
@@ -20,11 +16,7 @@
                         class="text-xs font-semibold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-1 rounded">
                         Admin Posko
                     </span>
-                    <a href="{{ route('posko.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">
-                        &larr; Dashboard Posko
-                    </a>
-                </div>
-                <h1 class="text-xl font-bold mt-2">Inventaris & Arus Transaksi Logistik Posko</h1>
+</div>
                 <p class="text-sm text-slate-500">
                     {{ auth()->user()->posko?->nama_posko ?? 'Posko Belum Ditugaskan' }} — Pencatatan barang masuk,
                     distribusi keluar, dan monitoring rasio kebutuhan pengungsi.
@@ -41,23 +33,6 @@
         </div>
 
         {{-- Alerts --}}
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-
         <form method="GET" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal mulai</label>
