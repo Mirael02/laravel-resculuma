@@ -60,7 +60,15 @@
                         <p><strong>Posko tujuan:</strong> {{ $laporan->posko?->nama_posko ?? 'Belum ada petugas piket / perlu penugasan manual' }}</p>
                         <p><strong>Petugas verifikasi:</strong> {{ $laporan->verifier?->nama ?? 'Belum diverifikasi' }}</p>
                     </div>
-                    <div class="mt-4 rounded-lg bg-slate-50 p-3">
+
+                    <div class="mt-4">
+                        <p class="mb-2 text-sm font-semibold text-slate-700">Titik kejadian pada peta</p>
+                        @if ($laporan->latitude !== null && $laporan->longitude !== null)
+                            <div id="report-map-{{ $laporan->id }}" class="rl-admin-report-detail-map" data-lat="{{ $laporan->latitude }}" data-lng="{{ $laporan->longitude }}" role="region" aria-label="Lokasi laporan {{ $laporan->kode_laporan }}"></div>
+                        @else
+                            <p class="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Koordinat lokasi belum tersedia untuk laporan ini.</p>
+                        @endif
+                    </div>\n                    <div class="mt-4 rounded-lg bg-slate-50 p-3">
                         <p class="text-sm font-semibold">Riwayat Notifikasi WhatsApp</p>
                         @forelse ($laporan->notificationLogs->sortByDesc('created_at') as $notification)
                             <div class="mt-3 border-t border-slate-200 pt-3 first:border-0 first:pt-1">
