@@ -172,6 +172,31 @@ class LogistikStockService
         }
     }
 
+    /**
+     * Sinkronkan status item tertentu di seluruh posko setelah standar kebutuhan
+     * atau kelompok sasaran item diubah oleh Admin.
+     */
+    public function sinkronkanStokItemSemuaPosko(LogistikItem $item): void
+    {
+        $daftarStok = PoskoStock::withoutGlobalScope(PoskoScope::class)
+            ->where('id_item_logistik', $item->id)
+            ->get();
+
+        foreach ($daftarStok as $stok) {
+            $kalkulasi = $this->hitungStatusStok(
+                (int) $stok->id_posko,
+                $item,
+                (int) $stok->jumlah_tersedia,
+                (int) $stok->ambang_batas_kritis
+            );
+
+            $stok->update([
+                'status_stok' => $kalkulasi['status_stok'],
+                'last_synced_at' => now(),
+            ]);
+        }
+    }
+
     private function generateKodeTransaksi(string $prefix): string
     {
         return sprintf('TRX-%s-%s-%s', $prefix, now()->format('Ymd'), strtoupper(Str::random(5)));
