@@ -237,7 +237,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    @if (in_array($req->status, ['disetujui', 'ditindaklanjuti'], true))
+                                    @if ($req->status === 'ditindaklanjuti')
                                         <form action="{{ route('posko.request-logistik.terima', $req) }}" method="POST"
                                             onsubmit="return confirm('Konfirmasi logistik telah tiba di posko? Stok akan otomatis ditambahkan.')">
                                             @csrf
