@@ -6,21 +6,7 @@
         <div class="mb-6 text-center">
             <h1 class="text-2xl font-bold text-slate-800">RescuLuma</h1>
             <p class="text-sm text-slate-500 mt-1">Sistem Tanggap Darurat & Logistik Bencana Lumajang</p>
-        </div>
-
-        @if (session('status'))
-            <div class="mb-4 p-3 rounded-lg bg-emerald-50 text-emerald-700 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('login.attempt') }}" class="space-y-4">
+        </div><form method="POST" action="{{ route('login.attempt') }}" class="space-y-4">
             @csrf
 
             <div>
