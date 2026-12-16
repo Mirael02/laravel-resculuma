@@ -1,11 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\LogistikTransaction;
-use App\Models\Posko;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\\Models\\LogistikTransaction;
+use App\\Models\\Posko;
+use App\\Models\\PoskoStock;
+use App\\Models\\Scopes\\PoskoScope;
+use Illuminate\\Http\\Request;
+use Illuminate\\View\\View;
 
 class AuditPublikController extends Controller
 {
@@ -68,11 +70,32 @@ class AuditPublikController extends Controller
             ->orderBy('nama_posko')
             ->get(['id', 'nama_posko']);
 
+        $stokPublik = PoskoStock::withoutGlobalScope(PoskoScope::class)
+            ->with([
+                'posko' => fn ($posko) => $posko->withoutGlobalScope(PoskoScope::class),
+                'item.kategori',
+            ])
+            ->whereHas('posko', fn ($posko) => $posko
+                ->withoutGlobalScope(PoskoScope::class)
+                ->where('status_verifikasi', 'disetujui'))
+            ->get()
+            ->filter(fn ($stok) => $stok->posko !== null)
+            ->groupBy('id_posko');
+
+        $ringkasanStok = [
+            'posko' => $stokPublik->count(),
+            'jenis_barang' => $stokPublik->flatten(1)->count(),
+            'kritis' => $stokPublik->flatten(1)->where('status_stok', 'kritis')->count(),
+            'menipis' => $stokPublik->flatten(1)->where('status_stok', 'menipis')->count(),
+        ];
+
         return view('audit-publik.index', compact(
             'transaksi',
             'daftarPosko',
             'filters',
-            'ringkasan'
+            'ringkasan',
+            'stokPublik',
+            'ringkasanStok'
         ));
     }
 }
