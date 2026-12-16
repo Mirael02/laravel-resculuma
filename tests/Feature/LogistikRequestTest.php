@@ -211,6 +211,24 @@ class LogistikRequestTest extends TestCase
             'sumber_atau_tujuan' => "Redistribusi ke {$poskoCandipuro->nama_posko} ({$req->kode_request})",
         ]);
 
+        // Pengiriman ulang pada request yang sama harus ditolak tanpa mengurangi stok lagi.
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.request-logistik.proses', $req), [
+                'status' => 'ditindaklanjuti',
+                'jumlah_disetujui' => 25,
+                'sumber_pengadaan' => 'posko_lain',
+                'id_sumber_posko' => $poskoPronojiwo->id,
+            ])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame(75, (int) $stokSumber->fresh()->jumlah_tersedia);
+        $this->assertSame(1, Illuminate\Support\Facades\DB::table('logistik_transactions')
+            ->where('id_posko', $poskoPronojiwo->id)
+            ->where('id_item_logistik', $item->id)
+            ->where('jenis_transaksi', 'keluar')
+            ->where('jumlah', 25)
+            ->count());
+
         // 4. Admin Candipuro mengonfirmasi penerimaan -> stok penerima bertambah.
         $this->actingAs($adminCandipuro);
         $this->patch(route('posko.request-logistik.terima', $req))
@@ -231,6 +249,15 @@ class LogistikRequestTest extends TestCase
         // Konfirmasi ulang harus ditolak dan tidak boleh membuat transaksi masuk ganda.
         $this->patch(route('posko.request-logistik.terima', $req))
             ->assertSessionHasErrors('request');
+
+        // Konfirmasi ulang tidak boleh menambah stok maupun transaksi masuk.
+        $this->assertSame(27, (int) $stokPemohon->fresh()->jumlah_tersedia);
+        $this->assertSame(1, Illuminate\Support\Facades\DB::table('logistik_transactions')
+            ->where('id_posko', $poskoCandipuro->id)
+            ->where('id_item_logistik', $item->id)
+            ->where('jenis_transaksi', 'masuk')
+            ->where('jumlah', 25)
+            ->count());
 
         // Pastikan riwayat transaksi keluar (sumber) & masuk (pemohon) tercatat otomatis
         $this->assertDatabaseHas('logistik_transactions', [
