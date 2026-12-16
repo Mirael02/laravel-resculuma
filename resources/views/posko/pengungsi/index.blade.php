@@ -8,7 +8,6 @@
 <div class="w-full space-y-6">
         <div id="pengungsi-status" role="status" aria-live="polite"
             class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-            {{ session('status') }}
         </div>
         <form method="GET" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div>
@@ -130,7 +129,7 @@
                 <span class="text-sm text-slate-500">Total pada halaman ini: {{ $daftarPengungsi->count() }}</span>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="w-full min-w-[900px] text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                             <th class="py-3 px-4">Identitas</th>
