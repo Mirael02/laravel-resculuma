@@ -26,7 +26,7 @@ class LaporanWargaTest extends TestCase
     {
         $this->get(route('laporan-warga.create'))
             ->assertOk()
-            ->assertSee('Sampaikan Laporan Warga')
+            ->assertSeeText('Sampaikan Laporan Warga')
             ->assertSee('Kirim Laporan');
     }
 
