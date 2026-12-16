@@ -11,6 +11,8 @@ use Illuminate\\Support\\Facades\\Storage;
 use Illuminate\\Support\\Facades\\DB;
 use Illuminate\\Validation\\Rule;
 use App\\Models\\Posko;
+use App\\Models\\NotificationLog;
+use App\\Jobs\\SendWhatsAppAlert;
 use Symfony\\Component\\HttpFoundation\\StreamedResponse;
 
 class LaporanWargaController extends Controller
