@@ -21,7 +21,6 @@
                     <a href="{{ route('audit-publik.index') }}">Transparansi</a>
                 </nav>
                 <div class="rl-header-actions">
-                    <a class="rl-btn rl-btn-danger" href="{{ route('laporan-warga.create') }}">Lapor Darurat</a>
                     @auth
                         @if(auth()->user()->role === 'super_admin')
                             <a class="rl-btn rl-btn-orange" href="{{ route('admin.dashboard') }}">Panel Admin</a>
