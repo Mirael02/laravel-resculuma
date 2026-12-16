@@ -7,32 +7,7 @@
 <div class="space-y-5">
 <div class="w-full space-y-6">
 
-        {{-- Header --}}
-        <div
-            class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span
-                        class="text-xs font-semibold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-1 rounded">
-                        Admin Posko
-                    </span>
-</div>
-                <p class="text-sm text-slate-500">
-                    {{ auth()->user()->posko?->nama_posko ?? 'Posko Belum Ditugaskan' }} — Pencatatan barang masuk,
-                    distribusi keluar, dan monitoring rasio kebutuhan pengungsi.
-                </p>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">
-                    Logout
-                </button>
-            </form>
-        </div>
-
-        {{-- Alerts --}}
+        {{-- Filter dan ringkasan stok --}}
         <form method="GET" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal mulai</label>
