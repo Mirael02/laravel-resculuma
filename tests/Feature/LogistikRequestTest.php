@@ -451,4 +451,143 @@ class LogistikRequestTest extends TestCase
         ]);
     }
 
+
+    public function test_pengajuan_redistribusi_ditolak_jika_posko_sumber_adalah_posko_pemohon(): void
+    {
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+
+        $this->actingAs($adminCandipuro)
+            ->post(route('posko.request-logistik.store'), [
+                'id_item_logistik' => $item->id,
+                'jumlah_diminta' => 5,
+                'sumber_pengadaan' => 'posko_lain',
+                'id_sumber_posko' => $adminCandipuro->id_posko,
+                'tingkat_urgensi' => 'tinggi',
+            ])
+            ->assertSessionHasErrors('id_sumber_posko');
+
+        $this->assertDatabaseMissing('logistik_request', [
+            'id_pemohon_posko' => $adminCandipuro->id_posko,
+            'id_sumber_posko' => $adminCandipuro->id_posko,
+            'id_item_logistik' => $item->id,
+        ]);
+    }
+
+    public function test_pengiriman_redistribusi_ditolak_jika_posko_sumber_belum_disetujui(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $adminPronojiwo = User::where('email', 'pronojiwo@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+
+        Posko::whereKey($adminPronojiwo->id_posko)->update([
+            'status_verifikasi' => 'menunggu',
+        ]);
+
+        $stokSumber = PoskoStock::withoutGlobalScopes()->updateOrCreate(
+            ['id_posko' => $adminPronojiwo->id_posko, 'id_item_logistik' => $item->id],
+            ['jumlah_tersedia' => 100, 'ambang_batas_kritis' => 10, 'status_stok' => 'aman']
+        );
+
+        $request = LogistikRequest::create([
+            'id_pemohon_posko' => $adminCandipuro->id_posko,
+            'id_sumber_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'requested_by' => $adminCandipuro->id,
+            'kode_request' => 'REQ-TEST-SUMBER-BELUM-DISETUJUI',
+            'jumlah_diminta' => 10,
+            'sumber_pengadaan' => 'posko_lain',
+            'tingkat_urgensi' => 'darurat',
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($superAdmin)
+            ->patch(route('admin.request-logistik.proses', $request), [
+                'status' => 'disetujui',
+                'jumlah_disetujui' => 10,
+                'sumber_pengadaan' => 'posko_lain',
+                'id_sumber_posko' => $adminPronojiwo->id_posko,
+            ])
+            ->assertSessionHasErrors('id_sumber_posko');
+
+        $this->assertSame(100, (int) $stokSumber->fresh()->jumlah_tersedia);
+        $this->assertDatabaseHas('logistik_request', [
+            'id' => $request->id,
+            'status' => 'menunggu',
+        ]);
+        $this->assertDatabaseMissing('logistik_transactions', [
+            'id_posko' => $adminPronojiwo->id_posko,
+            'id_item_logistik' => $item->id,
+            'jenis_transaksi' => 'keluar',
+            'jumlah' => 10,
+        ]);
+    }
+
+    public function test_pengiriman_bertahap_tidak_boleh_mengurangi_stok_di_bawah_cadangan_aman(): void
+    {
+        $superAdmin = User::where('email', 'admin@resculuma.id')->firstOrFail();
+        $adminCandipuro = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+        $adminPronojiwo = User::where('email', 'pronojiwo@resculuma.id')->firstOrFail();
+        $item = LogistikItem::firstOrFail();
+
+        // Seeder menyediakan satu pengungsi balita terdaftar di Pronojiwo.
+        // Kebutuhan item balita pertama terhitung 1 unit; ambang 95 menjadi cadangan minimum.
+        $stokSumber = PoskoStock::withoutGlobalScopes()->updateOrCreate(
+            ['id_posko' => $adminPronojiwo->id_posko, 'id_item_logistik' => $item->id],
+            ['jumlah_tersedia' => 100, 'ambang_batas_kritis' => 95, 'status_stok' => 'aman']
+        );
+
+        $buatRequest = function (string $kode) use ($adminCandipuro, $adminPronojiwo, $item): LogistikRequest {
+            return LogistikRequest::create([
+                'id_pemohon_posko' => $adminCandipuro->id_posko,
+                'id_sumber_posko' => $adminPronojiwo->id_posko,
+                'id_item_logistik' => $item->id,
+                'requested_by' => $adminCandipuro->id,
+                'kode_request' => $kode,
+                'jumlah_diminta' => 4,
+                'jumlah_disetujui' => 4,
+                'sumber_pengadaan' => 'posko_lain',
+                'tingkat_urgensi' => 'darurat',
+                'status' => 'disetujui',
+            ]);
+        };
+
+        $requestPertama = $buatRequest('REQ-TEST-CADANGAN-001');
+        $requestKedua = $buatRequest('REQ-TEST-CADANGAN-002');
+
+        $this->actingAs($superAdmin);
+
+        $payloadPengiriman = [
+            'status' => 'ditindaklanjuti',
+            'jumlah_disetujui' => 4,
+            'sumber_pengadaan' => 'posko_lain',
+            'id_sumber_posko' => $adminPronojiwo->id_posko,
+        ];
+
+        $this->patch(route('admin.request-logistik.proses', $requestPertama), $payloadPengiriman)
+            ->assertRedirect(route('admin.request-logistik.index'));
+
+        $this->assertSame(96, (int) $stokSumber->fresh()->jumlah_tersedia);
+
+        $this->patch(route('admin.request-logistik.proses', $requestKedua), $payloadPengiriman)
+            ->assertSessionHasErrors('jumlah_disetujui');
+
+        $this->assertSame(96, (int) $stokSumber->fresh()->jumlah_tersedia);
+        $this->assertDatabaseHas('logistik_request', [
+            'id' => $requestPertama->id,
+            'status' => 'ditindaklanjuti',
+        ]);
+        $this->assertDatabaseHas('logistik_request', [
+            'id' => $requestKedua->id,
+            'status' => 'disetujui',
+        ]);
+        $this->assertSame(1, \\Illuminate\\Support\\Facades\\DB::table('logistik_transactions')
+            ->where('id_posko', $adminPronojiwo->id_posko)
+            ->where('id_item_logistik', $item->id)
+            ->where('jenis_transaksi', 'keluar')
+            ->where('jumlah', 4)
+            ->count());
+    }
+
 }
