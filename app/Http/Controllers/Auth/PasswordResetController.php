@@ -30,23 +30,16 @@ class PasswordResetController extends Controller
 
         $user = User::where('email', $validated['email'])->first();
 
-        if ($user && ! in_array($user->role, ['super_admin', 'admin_posko'], true)) {
-            return back()->withErrors([
-                'email' => 'Pemulihan kata sandi hanya berlaku untuk akun petugas BPBD dan Admin Posko.',
-            ])->onlyInput('email');
+        // Hanya akun petugas aktif yang boleh menerima tautan. Respons ke pemohon
+        // tetap sama agar keberadaan dan status akun tidak dapat ditebak.
+        if ($user && $user->is_active && in_array($user->role, ['super_admin', 'admin_posko'], true)) {
+            Password::sendResetLink($validated);
         }
 
-        if ($user && ! $user->is_active) {
-            return back()->withErrors([
-                'email' => 'Akun Anda sedang dinonaktifkan. Hubungi Super Admin BPBD.',
-            ])->onlyInput('email');
-        }
-
-        $status = Password::sendResetLink($validated);
-
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', 'Tautan pemulihan kata sandi telah dikirim ke email Anda.')
-            : back()->withErrors(['email' => 'Email tidak terdaftar pada sistem RescuLuma.'])->onlyInput('email');
+        return back()->with(
+            'status',
+            'Jika alamat email terdaftar untuk akun petugas aktif, tautan pemulihan kata sandi akan dikirim.'
+        )->onlyInput('email');
     }
 
     public function showResetForm(Request $request, string $token): View
