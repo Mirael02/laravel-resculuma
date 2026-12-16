@@ -54,7 +54,7 @@ class LogistikTransactionTest extends TestCase
             'jenis_transaksi' => 'masuk',
             'jumlah' => 30,
             'sumber_atau_tujuan' => 'Drop Logistik BPBD Kabupaten Lumajang',
-            'is_public_audit' => true,
+            'is_public_audit' => false,
         ]);
     }
 
