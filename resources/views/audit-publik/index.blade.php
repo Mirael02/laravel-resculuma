@@ -1,71 +1,150 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Open Audit Trail Logistik — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-slate-50 p-4 text-slate-800 md:p-8">
-<div class="mx-auto max-w-7xl space-y-6">
-    <header class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <a href="{{ route('home') }}" class="text-sm text-slate-500 hover:text-orange-600">&larr; Beranda</a>
-        <h1 class="mt-3 text-2xl font-bold">Open Audit Trail Logistik</h1>
-        <p class="mt-1 text-sm text-slate-600">Riwayat barang masuk dan keluar yang ditandai untuk dipublikasikan oleh Posko.</p>
-    </header>
+@extends('layouts.public')
 
-    <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div class="rounded-xl border bg-white p-5"><p class="text-sm text-slate-500">Total transaksi</p><p class="mt-1 text-2xl font-bold">{{ number_format($ringkasan['transaksi']) }}</p></div>
-        <div class="rounded-xl border bg-white p-5"><p class="text-sm text-slate-500">Jumlah barang masuk</p><p class="mt-1 text-2xl font-bold text-emerald-700">{{ number_format($ringkasan['masuk']) }}</p></div>
-        <div class="rounded-xl border bg-white p-5"><p class="text-sm text-slate-500">Jumlah barang keluar</p><p class="mt-1 text-2xl font-bold text-amber-700">{{ number_format($ringkasan['keluar']) }}</p></div>
+@section('title', 'Transparansi Logistik')
+@section('body-class', 'rl-audit-page')
+
+@section('content')
+    <section class="rl-audit-hero">
+        <div class="rl-audit-hero-copy">
+            <a href="{{ route('home') }}" class="rl-audit-back">← Kembali ke Beranda</a>
+            <span class="rl-audit-eyebrow">KETERBUKAAN INFORMASI PUBLIK</span>
+            <h1>Transparansi <em>Logistik</em></h1>
+            <p>Pantau ketersediaan bantuan di Posko dan lihat riwayat distribusi yang dipublikasikan.</p>
+        </div>
+        <div class="rl-audit-hero-mark" aria-hidden="true">RL</div>
     </section>
 
-    <form method="GET" action="{{ route('audit-publik.index') }}" class="grid grid-cols-1 gap-3 rounded-xl border bg-white p-5 md:grid-cols-6">
-        <select name="posko" class="rounded-lg border-slate-300 text-sm md:col-span-2">
-            <option value="">Semua Posko</option>
-            @foreach ($daftarPosko as $posko)
-                <option value="{{ $posko->id }}" @selected(($filters['posko'] ?? '') == $posko->id)>{{ $posko->nama_posko }}</option>
-            @endforeach
-        </select>
-        <select name="jenis" class="rounded-lg border-slate-300 text-sm">
-            <option value="">Semua transaksi</option>
-            <option value="masuk" @selected(($filters['jenis'] ?? '') === 'masuk')>Barang masuk</option>
-            <option value="keluar" @selected(($filters['jenis'] ?? '') === 'keluar')>Barang keluar</option>
-        </select>
-        <input type="date" name="tanggal_mulai" value="{{ $filters['tanggal_mulai'] ?? '' }}" class="rounded-lg border-slate-300 text-sm" aria-label="Tanggal mulai">
-        <input type="date" name="tanggal_akhir" value="{{ $filters['tanggal_akhir'] ?? '' }}" class="rounded-lg border-slate-300 text-sm" aria-label="Tanggal akhir">
-        <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari barang..." class="rounded-lg border-slate-300 text-sm">
-        <div class="flex gap-2 md:col-span-6">
-            <button class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Terapkan filter</button>
-            <a href="{{ route('audit-publik.index') }}" class="rounded-lg border px-4 py-2 text-sm">Reset</a>
+    <section class="rl-audit-section">
+        <div class="rl-audit-section-heading">
+            <div>
+                <span class="rl-audit-kicker">KONDISI TERKINI</span>
+                <h2>Ringkasan stok Posko</h2>
+                <p>Informasi di bawah berasal dari pencatatan stok masing-masing Posko.</p>
+            </div>
         </div>
-    </form>
 
-    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b p-5"><h2 class="font-bold">Riwayat transaksi publik</h2><p class="mt-1 text-xs text-slate-500">Data pribadi, catatan internal, identitas pencatat, dan foto bukti tidak ditampilkan.</p></div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
-                    <tr><th class="px-4 py-3">Kode transaksi</th><th class="px-4 py-3">Posko</th><th class="px-4 py-3">Barang</th><th class="px-4 py-3">Jenis</th><th class="px-4 py-3">Jumlah</th><th class="px-4 py-3">Tanggal</th></tr>
+        <div class="rl-audit-stats">
+            <article class="rl-audit-stat">
+                <span>Posko dengan data stok</span>
+                <strong>{{ number_format($ringkasanStok['posko']) }}</strong>
+            </article>
+            <article class="rl-audit-stat">
+                <span>Catatan jenis barang</span>
+                <strong>{{ number_format($ringkasanStok['jenis_barang']) }}</strong>
+            </article>
+            <article class="rl-audit-stat is-danger">
+                <span>Stok kritis</span>
+                <strong>{{ number_format($ringkasanStok['kritis']) }}</strong>
+            </article>
+            <article class="rl-audit-stat is-warning">
+                <span>Stok menipis</span>
+                <strong>{{ number_format($ringkasanStok['menipis']) }}</strong>
+            </article>
+        </div>
+
+        <div class="rl-audit-posko-grid">
+            @forelse ($stokPublik as $stokPosko)
+                @php
+                    $posko = $stokPosko->first()->posko;
+                    $kritis = $stokPosko->where('status_stok', 'kritis')->count();
+                    $menipis = $stokPosko->where('status_stok', 'menipis')->count();
+                @endphp
+                <article class="rl-audit-posko-card">
+                    <div class="rl-audit-posko-head">
+                        <div>
+                            <span class="rl-audit-kicker">{{ $posko->kecamatan }}</span>
+                            <h3>{{ $posko->nama_posko }}</h3>
+                        </div>
+                        <span class="rl-audit-stock-count">{{ $stokPosko->count() }} jenis barang</span>
+                    </div>
+                    <div class="rl-audit-stock-summary">
+                        <span class="is-danger">{{ $kritis }} kritis</span>
+                        <span class="is-warning">{{ $menipis }} menipis</span>
+                        <span class="is-safe">{{ $stokPosko->where('status_stok', 'aman')->count() }} aman</span>
+                    </div>
+                    <div class="rl-audit-stock-list">
+                        @foreach ($stokPosko->sortBy('item.nama_barang') as $stok)
+                            @php
+                                $statusLabel = ['aman' => 'Aman', 'menipis' => 'Menipis', 'kritis' => 'Kritis'][$stok->status_stok] ?? ucfirst($stok->status_stok);
+                            @endphp
+                            <div class="rl-audit-stock-row">
+                                <div class="rl-audit-stock-name">
+                                    <strong>{{ $stok->item?->nama_barang ?? 'Barang tidak diketahui' }}</strong>
+                                    <small>{{ $stok->item?->kategori?->nama_kategori ?? 'Kategori belum diatur' }}</small>
+                                </div>
+                                <div class="rl-audit-stock-value">
+                                    <strong>{{ number_format($stok->jumlah_tersedia) }} {{ $stok->item?->satuan }}</strong>
+                                    <span class="rl-audit-stock-badge is-{{ $stok->status_stok }}">{{ $statusLabel }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                    <p class="rl-audit-updated">Pembaruan terakhir mengikuti catatan stok Posko.</p>
+                </article>
+            @empty
+                <div class="rl-audit-empty">Belum ada data stok Posko yang dapat ditampilkan.</div>
+            @endforelse
+        </div>
+    </section>
+
+    <section class="rl-audit-section rl-audit-history">
+        <div class="rl-audit-section-heading">
+            <div>
+                <span class="rl-audit-kicker">CATATAN TERBUKA</span>
+                <h2>Riwayat distribusi bantuan</h2>
+                <p>Hanya transaksi yang ditandai untuk publikasi yang ditampilkan di sini.</p>
+            </div>
+            <div class="rl-audit-history-total">{{ number_format($ringkasan['transaksi']) }} transaksi</div>
+        </div>
+
+        <div class="rl-audit-flow-stats">
+            <article><span>Barang masuk</span><strong>{{ number_format($ringkasan['masuk']) }}</strong></article>
+            <article><span>Barang keluar</span><strong>{{ number_format($ringkasan['keluar']) }}</strong></article>
+        </div>
+
+        <form method="GET" action="{{ route('audit-publik.index') }}" class="rl-audit-filters">
+            <select name="posko" aria-label="Filter Posko">
+                <option value="">Semua Posko</option>
+                @foreach ($daftarPosko as $posko)
+                    <option value="{{ $posko->id }}" @selected(($filters['posko'] ?? '') == $posko->id)>{{ $posko->nama_posko }}</option>
+                @endforeach
+            </select>
+            <select name="jenis" aria-label="Jenis transaksi">
+                <option value="">Semua transaksi</option>
+                <option value="masuk" @selected(($filters['jenis'] ?? '') === 'masuk')>Barang masuk</option>
+                <option value="keluar" @selected(($filters['jenis'] ?? '') === 'keluar')>Barang keluar</option>
+            </select>
+            <input type="date" name="tanggal_mulai" value="{{ $filters['tanggal_mulai'] ?? '' }}" aria-label="Tanggal mulai">
+            <input type="date" name="tanggal_akhir" value="{{ $filters['tanggal_akhir'] ?? '' }}" aria-label="Tanggal akhir">
+            <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama barang..." aria-label="Cari barang">
+            <div class="rl-audit-filter-actions">
+                <button type="submit" class="rl-audit-button">Terapkan</button>
+                <a href="{{ route('audit-publik.index') }}" class="rl-audit-reset">Reset</a>
+            </div>
+        </form>
+
+        <div class="rl-audit-table-wrap">
+            <table class="rl-audit-table">
+                <thead>
+                    <tr><th>Kode transaksi</th><th>Posko</th><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Tanggal</th></tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody>
                     @forelse ($transaksi as $trx)
                         <tr>
-                            <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">{{ $trx->kode_transaksi }}</td>
-                            <td class="px-4 py-3">{{ $trx->posko?->nama_posko }}</td>
-                            <td class="px-4 py-3">{{ $trx->item?->nama_barang }} <span class="text-xs text-slate-500">({{ $trx->item?->kode_barang }})</span></td>
-                            <td class="px-4 py-3"><span class="rounded-full px-2 py-1 text-xs font-semibold {{ $trx->jenis_transaksi === 'masuk' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800' }}">{{ $trx->jenis_transaksi === 'masuk' ? 'Barang masuk' : 'Barang keluar' }}</span></td>
-                            <td class="px-4 py-3 font-semibold">{{ number_format($trx->jumlah) }} {{ $trx->item?->satuan }}</td>
-                            <td class="whitespace-nowrap px-4 py-3">{{ $trx->tanggal_transaksi?->format('d-m-Y H:i') }}</td>
+                            <td data-label="Kode transaksi"><span class="rl-audit-code">{{ $trx->kode_transaksi }}</span></td>
+                            <td data-label="Posko">{{ $trx->posko?->nama_posko }}</td>
+                            <td data-label="Barang">{{ $trx->item?->nama_barang }} <small>{{ $trx->item?->kode_barang }}</small></td>
+                            <td data-label="Jenis"><span class="rl-audit-stock-badge {{ $trx->jenis_transaksi === 'masuk' ? 'is-aman' : 'is-menipis' }}">{{ $trx->jenis_transaksi === 'masuk' ? 'Barang masuk' : 'Barang keluar' }}</span></td>
+                            <td data-label="Jumlah"><strong>{{ number_format($trx->jumlah) }} {{ $trx->item?->satuan }}</strong></td>
+                            <td data-label="Tanggal">{{ $trx->tanggal_transaksi?->format('d-m-Y H:i') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">Belum ada transaksi yang dipublikasikan untuk filter ini.</td></tr>
+                        <tr><td colspan="6" class="rl-audit-empty-cell">Belum ada transaksi publik untuk filter ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="border-t p-4">{{ $transaksi->links() }}</div>
+        <div class="rl-audit-pagination">{{ $transaksi->links() }}</div>
+        <p class="rl-audit-privacy-note">Data pribadi, catatan internal, identitas pencatat, dan foto bukti tidak ditampilkan.</p>
     </section>
-</div>
-</body>
-</html>
+@endsection
