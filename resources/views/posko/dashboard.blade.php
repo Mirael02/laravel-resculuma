@@ -137,10 +137,26 @@
             </div>
 
             @php
-                $laporanDenganKoordinat = $laporanTerbaru->filter(fn ($laporan) => $laporan->latitude !== null && $laporan->longitude !== null
-                    && is_numeric($laporan->latitude) && is_numeric($laporan->longitude)
-                    && (float) $laporan->latitude >= -90 && (float) $laporan->latitude <= 90
-                    && (float) $laporan->longitude >= -180 && (float) $laporan->longitude <= 180);
+                $laporanDenganKoordinat = $laporanTerbaru->filter(function ($laporan) {
+                    return $laporan->latitude !== null
+                        && $laporan->longitude !== null
+                        && is_numeric($laporan->latitude)
+                        && is_numeric($laporan->longitude)
+                        && (float) $laporan->latitude >= -90
+                        && (float) $laporan->latitude <= 90
+                        && (float) $laporan->longitude >= -180
+                        && (float) $laporan->longitude <= 180;
+                });
+
+                $dataPetaLaporan = $laporanDenganKoordinat->map(function ($laporan) {
+                    return [
+                        'latitude' => (float) $laporan->latitude,
+                        'longitude' => (float) $laporan->longitude,
+                        'code' => $laporan->kode_laporan,
+                        'location' => $laporan->lokasi_detail,
+                        'status' => str_replace('_', ' ', $laporan->status_laporan),
+                    ];
+                })->values();
             @endphp
             @if ($laporanDenganKoordinat->isNotEmpty())
                 <div class="mt-4">
@@ -244,13 +260,7 @@
                 return;
             }
 
-            const reports = @json($laporanDenganKoordinat->map(fn ($laporan) => [
-                'latitude' => (float) $laporan->latitude,
-                'longitude' => (float) $laporan->longitude,
-                'code' => $laporan->kode_laporan,
-                'location' => $laporan->lokasi_detail,
-                'status' => str_replace('_', ' ', $laporan->status_laporan),
-            ])->values());
+            const reports = @json($dataPetaLaporan);
 
             const map = L.map(element, { scrollWheelZoom: false }).setView(
                 [reports[0].latitude, reports[0].longitude], 12
