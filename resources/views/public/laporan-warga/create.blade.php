@@ -36,6 +36,7 @@
 
             <form method="POST" action="{{ route('laporan-warga.store') }}" enctype="multipart/form-data" class="rl-report-form" data-offline-report-form>
                 @csrf
+                <input type="hidden" name="client_submission_id" value="">
                 <div class="rl-report-form-heading">
                     <div>
                         <span class="rl-report-kicker">FORMULIR PELAPORAN</span>
