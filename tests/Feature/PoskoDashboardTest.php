@@ -63,15 +63,27 @@ class PoskoDashboardTest extends TestCase
     public function test_dashboard_admin_posko_menampilkan_kondisi_kosong_jika_laporan_tidak_memiliki_koordinat_valid(): void
     {
         $admin = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
-        $laporan = $this->buatLaporan($admin->id_posko, 'RPT-TANPA-KOORDINAT');
-        $laporan->update([
-            'latitude' => null,
-            'longitude' => null,
+
+        // Jadikan koordinat seluruh laporan Posko tidak valid.
+        LaporanWarga::where('id_posko', $admin->id_posko)->update([
+            'latitude' => 999,
+            'longitude' => 999,
         ]);
 
-        $this->actingAs($admin)
-            ->get(route('posko.dashboard'))
-            ->assertOk()
+        $laporan = $this->buatLaporan(
+            $admin->id_posko,
+            'RPT-TANPA-KOORDINAT'
+        );
+
+        $laporan->update([
+            'latitude' => 999,
+            'longitude' => 999,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('posko.dashboard'));
+
+        $response->assertOk()
             ->assertSee('Belum ada koordinat valid pada lima laporan terbaru.')
             ->assertDontSee('id="posko-report-map"')
             ->assertSee('RPT-TANPA-KOORDINAT');
