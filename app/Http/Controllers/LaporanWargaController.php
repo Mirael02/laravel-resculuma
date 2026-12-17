@@ -28,7 +28,7 @@ class LaporanWargaController extends Controller
     {
         $validated = $request->validate([
             'id_bencana' => ['required', 'integer', 'exists:bencana,id'],
-            'client_submission_id' => ['required', 'uuid'],
+            'client_submission_id' => ['nullable', 'uuid'],
             'nama_pelapor' => ['required', 'string', 'max:255'],
             'no_whatsapp_pelapor' => ['required', 'string', 'max:20', 'regex:/^[0-9+(). -]+$/'],
             'kategori_pelapor' => ['required', 'in:publik,relawan,petugas_posko,lainnya'],
@@ -39,9 +39,9 @@ class LaporanWargaController extends Controller
             'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        $existingReport = LaporanWarga::with('posko')
-            ->where('client_submission_id', $validated['client_submission_id'])
-            ->first();
+        $existingReport = ! empty($validated['client_submission_id'])
+            ? LaporanWarga::with('posko')->where('client_submission_id', $validated['client_submission_id'])->first()
+            : null;
 
         if ($existingReport) {
             $message = 'Laporan berhasil dikirim. Simpan kode laporan Anda: ' . $existingReport->kode_laporan . '.';
@@ -76,7 +76,9 @@ class LaporanWargaController extends Controller
             'wa_sent_at' => null,
         ];
 
-        $laporan = LaporanWarga::where('client_submission_id', $validated['client_submission_id'])->first();
+        $laporan = ! empty($validated['client_submission_id'])
+            ? LaporanWarga::where('client_submission_id', $validated['client_submission_id'])->first()
+            : null;
         $isNewReport = false;
 
         if (! $laporan) {
@@ -94,7 +96,9 @@ class LaporanWargaController extends Controller
                 $isNewReport = true;
             } catch (QueryException $exception) {
                 // Unique index is the final guard if two retries arrive simultaneously.
-                $laporan = LaporanWarga::where('client_submission_id', $validated['client_submission_id'])->first();
+                $laporan = ! empty($validated['client_submission_id'])
+                    ? LaporanWarga::where('client_submission_id', $validated['client_submission_id'])->first()
+                    : null;
                 if (! $laporan) {
                     throw $exception;
                 }
