@@ -20,11 +20,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     const url = new URL(request.url);
+    if (request.method !== 'GET') return;
 
-    if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-
-    // Always prefer fresh HTML so Laravel can issue a current CSRF token.
-    if (request.mode === 'navigate' && url.pathname === '/laporan-warga') {
+    if (url.origin === self.location.origin && request.mode === 'navigate' && url.pathname === '/laporan-warga') {
         event.respondWith((async () => {
             try {
                 const response = await fetch(request);
@@ -35,6 +33,24 @@ self.addEventListener('fetch', (event) => {
                 return response;
             } catch {
                 return (await caches.match('/laporan-warga')) || Response.error();
+            }
+        })());
+        return;
+    }
+
+    const isAppAsset = (url.origin === self.location.origin && (url.pathname.startsWith('/build/assets/') || url.pathname.startsWith('/icons/')))
+        || url.hostname === 'unpkg.com';
+    if (isAppAsset) {
+        event.respondWith((async () => {
+            const cache = await caches.open(CACHE_NAME);
+            const cached = await cache.match(request);
+            if (cached) return cached;
+            try {
+                const response = await fetch(request);
+                if (response.ok || response.type === 'opaque') await cache.put(request, response.clone());
+                return response;
+            } catch {
+                return cached || Response.error();
             }
         })());
     }
