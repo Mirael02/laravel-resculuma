@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Middleware\RoleMiddleware;
@@ -15,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: "/up",
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Tambahan untuk Cloudflare Tunnel / HTTPS Proxy
+        $middleware->trustProxies(at: '*');
+
         $middleware->validateCsrfTokens(except: ['webhooks/meta/whatsapp']);
 
         $middleware->alias([
