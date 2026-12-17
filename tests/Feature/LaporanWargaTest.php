@@ -246,4 +246,47 @@ class LaporanWargaTest extends TestCase
             'nama_pelapor' => 'Pelapor Tidak Valid',
         ]);
     }
+
+    public function test_pengiriman_ulang_dengan_client_submission_id_yang_sama_tidak_membuat_laporan_ganda(): void
+    {
+        $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+
+        $petugas->update([
+            'is_on_duty' => true,
+            'whatsapp_notifications_enabled' => true,
+            'whatsapp_opt_in_at' => now(),
+            'whatsapp_opt_in_source' => 'test',
+        ]);
+
+        Bus::fake();
+
+        $bencana = Bencana::where('is_active', true)->firstOrFail();
+        $submissionId = (string) \Illuminate\Support\Str::uuid();
+        $payload = [
+            'id_bencana' => $bencana->id,
+            'client_submission_id' => $submissionId,
+            'nama_pelapor' => 'Pelapor Offline',
+            'no_whatsapp_pelapor' => '081234567899',
+            'kategori_pelapor' => 'publik',
+            'deskripsi_kejadian' => 'Laporan uji antrean offline yang dikirim ulang.',
+            'lokasi_detail' => 'Desa Sumberwuluh, Kecamatan Candipuro',
+            'latitude' => -8.1543000,
+            'longitude' => 113.0216000,
+        ];
+
+        $firstResponse = $this->post(route('laporan-warga.store'), $payload);
+        $firstResponse->assertRedirect(route('laporan-warga.create'));
+        $firstCode = $firstResponse->getSession()->get('kode_laporan');
+
+        $secondResponse = $this->post(route('laporan-warga.store'), $payload);
+        $secondResponse->assertRedirect(route('laporan-warga.create'))
+            ->assertSessionHas('kode_laporan', $firstCode);
+
+        $this->assertSame(1, LaporanWarga::where('client_submission_id', $submissionId)->count());
+        $this->assertSame(1, LaporanWarga::where('nama_pelapor', 'Pelapor Offline')->count());
+
+        $report = LaporanWarga::where('client_submission_id', $submissionId)->firstOrFail();
+        $this->assertSame(1, NotificationLog::where('laporan_warga_id', $report->id)->count());
+        Bus::assertDispatchedTimes(SendWhatsAppAlert::class, NotificationLog::where('laporan_warga_id', $report->id)->count());
+    }
 }

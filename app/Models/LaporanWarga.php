@@ -18,6 +18,7 @@ class LaporanWarga extends Model
         'id_posko',
         'verified_by',
         'kode_laporan',
+        'client_submission_id',
         'nama_pelapor',
         'no_whatsapp_pelapor',
         'kategori_pelapor',

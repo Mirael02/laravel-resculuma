@@ -9,6 +9,7 @@ use App\Jobs\SendWhatsAppAlert;
 use App\Services\NearestPoskoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -28,6 +29,7 @@ class LaporanWargaController extends Controller
     {
         $validated = $request->validate([
             'id_bencana' => ['required', 'integer', 'exists:bencana,id'],
+            'client_submission_id' => ['nullable', 'uuid'],
             'nama_pelapor' => ['required', 'string', 'max:255'],
             'no_whatsapp_pelapor' => ['required', 'string', 'max:20', 'regex:/^[0-9+(). -]+$/'],
             'kategori_pelapor' => ['required', 'in:publik,relawan,petugas_posko,lainnya'],
@@ -37,6 +39,21 @@ class LaporanWargaController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
+
+        $existingReport = ! empty($validated['client_submission_id'])
+            ? LaporanWarga::with('posko')->where('client_submission_id', $validated['client_submission_id'])->first()
+            : null;
+
+        if ($existingReport) {
+            $message = 'Laporan berhasil dikirim. Simpan kode laporan Anda: ' . $existingReport->kode_laporan . '.';
+            $message .= $existingReport->posko
+                ? ' Laporan diarahkan ke ' . $existingReport->posko->nama_posko . '.'
+                : ' Laporan tersimpan untuk ditinjau Super Admin.';
+
+            return redirect()->route('laporan-warga.create')
+                ->with('status', $message)
+                ->with('kode_laporan', $existingReport->kode_laporan);
+        }
 
         $bencana = Bencana::query()
             ->whereKey($validated['id_bencana'])
@@ -49,29 +66,49 @@ class LaporanWargaController extends Controller
                 ->withInput();
         }
 
-        $fotoPath = $request->file('foto_bukti')?->store('laporan-warga', 'local');
-
-        $posko = $nearestPosko->findNearestOperationalPosko(
-            (float) $validated['latitude'],
-            (float) $validated['longitude']
-        );
-
-        do {
-            $kodeLaporan = 'LPR-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6));
-        } while (LaporanWarga::where('kode_laporan', $kodeLaporan)->exists());
-
-        $laporan = LaporanWarga::create([
+        $laporanData = [
             ...$validated,
-            'id_posko' => $posko?->id,
+            'id_posko' => null,
             'verified_by' => null,
-            'kode_laporan' => $kodeLaporan,
-            'foto_bukti' => $fotoPath,
+            'kode_laporan' => 'LPR-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6)),
+            'foto_bukti' => null,
             'status_laporan' => 'terkirim',
             'is_wa_sent' => false,
             'wa_sent_at' => null,
-        ]);
+        ];
 
-        if ($posko) {
+        $laporan = ! empty($validated['client_submission_id'])
+            ? LaporanWarga::where('client_submission_id', $validated['client_submission_id'])->first()
+            : null;
+        $isNewReport = false;
+
+        if (! $laporan) {
+            $fotoPath = $request->file('foto_bukti')?->store('laporan-warga', 'local');
+            $posko = $nearestPosko->findNearestOperationalPosko(
+                (float) $validated['latitude'],
+                (float) $validated['longitude']
+            );
+
+            $laporanData['id_posko'] = $posko?->id;
+            $laporanData['foto_bukti'] = $fotoPath;
+
+            try {
+                $laporan = LaporanWarga::create($laporanData);
+                $isNewReport = true;
+            } catch (QueryException $exception) {
+                // Unique index is the final guard if two retries arrive simultaneously.
+                $laporan = ! empty($validated['client_submission_id'])
+                    ? LaporanWarga::where('client_submission_id', $validated['client_submission_id'])->first()
+                    : null;
+                if (! $laporan) {
+                    throw $exception;
+                }
+            }
+        }
+
+        $posko = $laporan->posko;
+
+        if ($isNewReport && $posko) {
             $petugasPenerima = $posko->users()
                 ->where('role', 'admin_posko')
                 ->where('is_active', true)
@@ -93,7 +130,7 @@ class LaporanWargaController extends Controller
             }
         }
 
-        $message = 'Laporan berhasil dikirim. Simpan kode laporan Anda: ' . $kodeLaporan . '.';
+        $message = 'Laporan berhasil dikirim. Simpan kode laporan Anda: ' . $laporan->kode_laporan . '.';
         $message .= $posko
             ? ' Laporan diarahkan ke ' . $posko->nama_posko . '.'
             : ' Belum ada Posko operasional yang sesuai. Laporan tersimpan untuk ditinjau Super Admin.';
@@ -101,6 +138,6 @@ class LaporanWargaController extends Controller
         return redirect()
             ->route('laporan-warga.create')
             ->with('status', $message)
-            ->with('kode_laporan', $kodeLaporan);
+            ->with('kode_laporan', $laporan->kode_laporan);
     }
 }

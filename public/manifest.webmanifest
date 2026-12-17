@@ -1,0 +1,20 @@
+{
+  "id": "/laporan-warga",
+  "name": "RescuLuma - Pelaporan Warga",
+  "short_name": "RescuLuma",
+  "description": "Akses layanan pelaporan warga RescuLuma.",
+  "lang": "id-ID",
+  "start_url": "/laporan-warga",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1f2937",
+  "icons": [
+    {
+      "src": "/icons/resculuma.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -34,8 +34,9 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('laporan-warga.store') }}" enctype="multipart/form-data" class="rl-report-form">
+            <form method="POST" action="{{ route('laporan-warga.store') }}" enctype="multipart/form-data" class="rl-report-form" data-offline-report-form>
                 @csrf
+                <input type="hidden" name="client_submission_id" value="">
                 <div class="rl-report-form-heading">
                     <div>
                         <span class="rl-report-kicker">FORMULIR PELAPORAN</span>
@@ -129,6 +130,12 @@
                     <input id="foto_bukti" name="foto_bukti" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                     <small class="rl-report-field-help">Format JPG, PNG, atau WEBP. Ukuran maksimal 5 MB.</small>
                     @error('foto_bukti')<small class="rl-report-error">{{ $message }}</small>@enderror
+                </div>
+
+                <div class="rl-report-offline-tools">
+                    <button type="button" id="rl-install-app" class="rl-report-location-button" hidden>Pasang aplikasi RescuLuma</button>
+                    <p id="rl-offline-status" role="status" aria-live="polite">Laporan yang dikirim saat offline akan disimpan di perangkat ini.</p>
+                    <small id="rl-pending-count"></small>
                 </div>
 
                 <div class="rl-report-submit-area">
