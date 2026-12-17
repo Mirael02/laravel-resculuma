@@ -89,9 +89,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (form) {
         form.addEventListener('submit', async (event) => {
+            const submissionId = form.querySelector('[name="client_submission_id"]');
+            if (submissionId && !submissionId.value) submissionId.value = crypto.randomUUID();
             if (navigator.onLine) return;
             event.preventDefault();
             if (!form.reportValidity()) return;
+
+            const photoInput = form.querySelector('[name="foto_bukti"]');
+            if (photoInput?.files?.length && status) {
+                status.textContent = 'Foto tidak disimpan dalam antrean offline. Hapus pilihan foto atau kirim laporan saat internet tersedia.';
+                return;
+            }
 
             const fields = {};
             new FormData(form).forEach((value, key) => {
