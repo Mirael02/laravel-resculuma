@@ -249,6 +249,15 @@ class LaporanWargaTest extends TestCase
 
     public function test_pengiriman_ulang_dengan_client_submission_id_yang_sama_tidak_membuat_laporan_ganda(): void
     {
+        $petugas = User::where('email', 'candipuro@resculuma.id')->firstOrFail();
+
+        $petugas->update([
+            'is_on_duty' => true,
+            'whatsapp_notifications_enabled' => true,
+            'whatsapp_opt_in_at' => now(),
+            'whatsapp_opt_in_source' => 'test',
+        ]);
+        
         Bus::fake();
 
         $bencana = Bencana::where('is_active', true)->firstOrFail();
