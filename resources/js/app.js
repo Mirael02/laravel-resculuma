@@ -51,6 +51,11 @@ async function syncPendingReports(statusElement) {
                 body,
             });
             if (!response.ok) throw new Error('Server belum menerima laporan.');
+            const resultHtml = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const successNotice = resultHtml.querySelector('.rl-alert-success');
+            if (!successNotice || !successNotice.textContent.includes('Laporan berhasil dikirim')) {
+                throw new Error('Laporan belum dikonfirmasi oleh server.');
+            }
             await reportStoreRequest('readwrite', (store) => store.delete(report.id));
         } catch {
             if (statusElement) statusElement.textContent = 'Sebagian laporan masih tersimpan di perangkat dan belum berhasil dikirim. RescuLuma akan mencoba lagi saat koneksi tersedia.';
