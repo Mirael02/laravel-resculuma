@@ -1,13 +1,13 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\LogistikTransaction;
-use App\\Models\\Posko;
-use App\\Models\\PoskoStock;
-use App\\Models\\Scopes\\PoskoScope;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Models\LogistikTransaction;
+use App\Models\Posko;
+use App\Models\PoskoStock;
+use App\Models\Scopes\PoskoScope;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class AuditPublikController extends Controller
 {

@@ -257,7 +257,7 @@ class LaporanWargaTest extends TestCase
             'whatsapp_opt_in_at' => now(),
             'whatsapp_opt_in_source' => 'test',
         ]);
-        
+
         Bus::fake();
 
         $bencana = Bencana::where('is_active', true)->firstOrFail();
