@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Posko;
 
 use App\Http\Controllers\Controller;
 use App\Models\LogistikItem;
+use App\Models\LogistikTransaction;
+use App\Models\Pengungsi;
 use App\Models\PoskoStock;
 use App\Services\LogistikStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -24,11 +27,24 @@ class StokController extends Controller
 
         $idPosko = (int) $request->user()->id_posko;
 
+        $kelompokRentan = DB::table('pengungsi_kelompok_rentan')
+            ->join('pengungsi', 'pengungsi.id', '=', 'pengungsi_kelompok_rentan.pengungsi_id')
+            ->where('pengungsi.id_posko', $idPosko)
+            ->where('pengungsi.status_pengungsi', 'terdaftar')
+            ->whereIn('pengungsi_kelompok_rentan.kategori', ['balita', 'ibu_hamil', 'lansia'])
+            ->select('pengungsi_kelompok_rentan.kategori')
+            ->selectRaw('COUNT(DISTINCT pengungsi.id) AS total')
+            ->groupBy('pengungsi_kelompok_rentan.kategori')
+            ->get()
+            ->keyBy('kategori');
+
         $rekapPengungsi = [
-            'total' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->count(),
-            'balita' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'balita')->count(),
-            'ibu_hamil' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'ibu_hamil')->count(),
-            'lansia' => \App\Models\Pengungsi::where('status_pengungsi', 'terdaftar')->where('kelompok_rentan', 'lansia')->count(),
+            'total' => Pengungsi::where('id_posko', $idPosko)
+                ->where('status_pengungsi', 'terdaftar')
+                ->count(),
+            'balita' => (int) ($kelompokRentan->get('balita')->total ?? 0),
+            'ibu_hamil' => (int) ($kelompokRentan->get('ibu_hamil')->total ?? 0),
+            'lansia' => (int) ($kelompokRentan->get('lansia')->total ?? 0),
         ];
 
         $daftarStok = PoskoStock::with('item.kategori')
@@ -52,7 +68,7 @@ class StokController extends Controller
             ->orderBy('nama_barang')
             ->get();
 
-        $riwayatTransaksi = \App\Models\LogistikTransaction::with(['item', 'pencatat'])
+        $riwayatTransaksi = LogistikTransaction::with(['item', 'pencatat'])
             ->where('id_posko', $idPosko)
             ->latest('tanggal_transaksi')
             ->latest('id')

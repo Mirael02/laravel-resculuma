@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\KategoriLogistik;
 use App\Models\LogistikItem;
+use App\Services\LogistikStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -106,10 +107,11 @@ class LogistikItemController extends Controller
         $validated['kode_barang'] = strtoupper(trim($validated['kode_barang']));
 
         $logistikItem->update($validated);
+        app(LogistikStockService::class)->sinkronkanStokItemSemuaPosko($logistikItem->fresh());
 
         return redirect()
             ->route('admin.logistik-items.index')
-            ->with('status', "Jenis barang \"{$logistikItem->nama_barang}\" berhasil diperbarui.");
+            ->with('status', "Jenis barang \"{$logistikItem->nama_barang}\" berhasil diperbarui dan status stok di seluruh posko disinkronkan.");
     }
 
     public function destroy(LogistikItem $logistikItem): RedirectResponse

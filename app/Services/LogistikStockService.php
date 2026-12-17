@@ -59,7 +59,7 @@ class LogistikStockService
                 'sumber_atau_tujuan' => $data['sumber_atau_tujuan'],
                 'keterangan' => $data['keterangan'] ?? null,
                 'bukti_foto' => $data['bukti_foto'] ?? null,
-                'is_public_audit' => true,
+                'is_public_audit' => (bool) ($data['is_public_audit'] ?? true),
                 'tanggal_transaksi' => $data['tanggal_transaksi'],
             ]);
         });
@@ -104,7 +104,7 @@ class LogistikStockService
                 'sumber_atau_tujuan' => $data['sumber_atau_tujuan'],
                 'keterangan' => $data['keterangan'] ?? null,
                 'bukti_foto' => $data['bukti_foto'] ?? null,
-                'is_public_audit' => true,
+                'is_public_audit' => (bool) ($data['is_public_audit'] ?? true),
                 'tanggal_transaksi' => $data['tanggal_transaksi'],
             ]);
         });
@@ -163,6 +163,31 @@ class LogistikStockService
                 $stok->item,
                 $stok->jumlah_tersedia,
                 $stok->ambang_batas_kritis
+            );
+
+            $stok->update([
+                'status_stok' => $kalkulasi['status_stok'],
+                'last_synced_at' => now(),
+            ]);
+        }
+    }
+
+    /**
+     * Sinkronkan status item tertentu di seluruh posko setelah standar kebutuhan
+     * atau kelompok sasaran item diubah oleh Admin.
+     */
+    public function sinkronkanStokItemSemuaPosko(LogistikItem $item): void
+    {
+        $daftarStok = PoskoStock::withoutGlobalScope(PoskoScope::class)
+            ->where('id_item_logistik', $item->id)
+            ->get();
+
+        foreach ($daftarStok as $stok) {
+            $kalkulasi = $this->hitungStatusStok(
+                (int) $stok->id_posko,
+                $item,
+                (int) $stok->jumlah_tersedia,
+                (int) $stok->ambang_batas_kritis
             );
 
             $stok->update([

@@ -1,137 +1,179 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Super Admin BPBD — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Ringkasan')
+@section('page-heading', 'Ringkasan')
 
-<body class="min-h-screen bg-slate-50 p-4 md:p-8">
-    <main class="mx-auto max-w-7xl space-y-6">
-        <section class="rounded-xl bg-white p-6 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-                <div>
-                    <span class="rounded bg-red-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-red-700">Super Admin BPBD</span>
-                    <h1 class="mt-2 text-xl font-bold">Halo, {{ auth()->user()->nama }}</h1>
-                    <p class="mt-1 text-sm text-slate-600">Ringkasan statistik seluruh Posko RescuLuma.</p>
-                </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm text-white">Logout</button>
-                </form>
+@section('content')
+@php
+    $laporanPetaData = $laporanPeta->map(function ($laporan) {
+        return [
+            'lat' => (float) $laporan->latitude,
+            'lng' => (float) $laporan->longitude,
+            'code' => $laporan->kode_laporan,
+            'disaster' => $laporan->bencana?->nama_bencana ?? 'Tidak diketahui',
+            'status' => ucfirst(str_replace('_', ' ', $laporan->status_laporan)),
+            'date' => $laporan->created_at?->format('d/m/Y H:i') ?? '-',
+        ];
+    })->values();
+@endphp
+
+<div class="rl-admin-dashboard">
+    <section class="rl-admin-dashboard-section">
+        <div class="rl-admin-section-heading">
+            <div>
+                <h2>Ringkasan Keseluruhan</h2>
+                <p>Gambaran umum kondisi Posko, pengungsi, dan persediaan logistik.</p>
             </div>
+        </div>
 
-            <div class="mt-5 flex flex-wrap gap-3">
-                <a href="{{ route('admin.laporan-warga.index') }}" class="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white">Verifikasi Laporan Warga</a>
-                <a href="{{ route('admin.posko.index') }}" class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white">Verifikasi & Manajemen Posko</a>
-                <a href="{{ route('admin.petugas.index') }}" class="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white">Kelola Akun Petugas Posko</a>
-                <a href="{{ route('admin.kategori-logistik.index') }}" class="rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white">Kelola Kategori Logistik</a>
-                <a href="{{ route('admin.logistik-items.index') }}" class="rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white">Kelola Jenis Barang Logistik</a>
-                <a href="{{ route('admin.request-logistik.index') }}" class="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Permintaan & Redistribusi Logistik</a>
-            </div>
-        </section>
+        <div class="rl-admin-stat-grid">
+            <article class="rl-admin-stat-card">
+                <span class="rl-admin-stat-label">Total Posko</span>
+                <strong>{{ number_format($statistik['total_posko']) }}</strong>
+                <small>{{ number_format($statistik['posko_aktif']) }} Posko aktif</small>
+            </article>
+            <article class="rl-admin-stat-card">
+                <span class="rl-admin-stat-label">Pengungsi Terdaftar</span>
+                <strong>{{ number_format($statistik['total_pengungsi']) }}</strong>
+                <small>Total pengungsi di seluruh Posko</small>
+            </article>
+            <article class="rl-admin-stat-card">
+                <span class="rl-admin-stat-label">Total Unit Stok</span>
+                <strong>{{ number_format($statistik['total_unit_stok']) }}</strong>
+                <small>Jumlah unit barang tersedia</small>
+            </article>
+            <article class="rl-admin-stat-card is-critical">
+                <span class="rl-admin-stat-label">Stok Kritis</span>
+                <strong>{{ number_format($statistik['jumlah_stok_kritis']) }}</strong>
+                <small>Catatan stok berstatus kritis</small>
+            </article>
+        </div>
+    </section>
 
-        <section>
-            <h2 class="mb-3 text-lg font-bold text-slate-800">Ringkasan Keseluruhan</h2>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <article class="rounded-xl bg-white p-5 shadow-sm">
-                    <p class="text-sm text-slate-500">Total Posko</p>
-                    <p class="mt-1 text-2xl font-bold">{{ number_format($statistik['total_posko']) }}</p>
-                    <p class="mt-1 text-xs text-slate-500">{{ number_format($statistik['posko_aktif']) }} Posko aktif</p>
-                </article>
-                <article class="rounded-xl bg-white p-5 shadow-sm">
-                    <p class="text-sm text-slate-500">Pengungsi Terdaftar</p>
-                    <p class="mt-1 text-2xl font-bold">{{ number_format($statistik['total_pengungsi']) }}</p>
-                </article>
-                <article class="rounded-xl bg-white p-5 shadow-sm">
-                    <p class="text-sm text-slate-500">Total Unit Stok</p>
-                    <p class="mt-1 text-2xl font-bold">{{ number_format($statistik['total_unit_stok']) }}</p>
-                </article>
-                <article class="rounded-xl bg-white p-5 shadow-sm">
-                    <p class="text-sm text-slate-500">Stok Kritis</p>
-                    <p class="mt-1 text-2xl font-bold text-red-700">{{ number_format($statistik['jumlah_stok_kritis']) }}</p>
-                    <p class="mt-1 text-xs text-slate-500">Catatan stok per barang dan Posko</p>
-                </article>
+    <section class="rl-admin-panel">
+        <div class="rl-admin-panel-heading">
+            <div>
+                <h2>Peta Laporan Warga</h2>
+                <p>Lokasi laporan warga yang memiliki koordinat dan tersimpan di sistem.</p>
             </div>
-        </section>
+            <div class="rl-admin-map-counts">
+                <div><span>Total laporan</span><strong>{{ number_format($totalLaporanWarga) }}</strong></div>
+                <div><span>Titik pada peta</span><strong>{{ number_format($laporanPeta->count()) }}</strong></div>
+            </div>
+        </div>
+        @if ($laporanPeta->isNotEmpty())
+            <div id="admin-report-overview-map" class="rl-admin-report-map" role="region" aria-label="Peta lokasi laporan warga"></div>
+        @else
+            <div class="rl-admin-empty-note" role="status">
+                Belum ada laporan warga dengan koordinat lokasi yang valid. Peta akan ditampilkan setelah lokasi laporan tersedia.
+            </div>
+        @endif
+    </section>
 
-        <section class="rounded-xl bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-bold text-slate-800">Kelompok Rentan</h2>
-            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div class="rounded-lg bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">Balita</p>
-                    <p class="text-xl font-bold">{{ number_format($statistik['total_balita']) }}</p>
-                </div>
-                <div class="rounded-lg bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">Lansia</p>
-                    <p class="text-xl font-bold">{{ number_format($statistik['total_lansia']) }}</p>
-                </div>
-                <div class="rounded-lg bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">Ibu Hamil</p>
-                    <p class="text-xl font-bold">{{ number_format($statistik['total_ibu_hamil']) }}</p>
-                </div>
+    <section class="rl-admin-panel">
+        <div class="rl-admin-panel-heading">
+            <div>
+                <h2>Kelompok Rentan</h2>
+                <p>Jumlah pengungsi berdasarkan kategori kelompok rentan.</p>
             </div>
-        </section>
+        </div>
+        <div class="rl-admin-detail-grid">
+            <article class="rl-admin-detail-card"><span>Balita</span><strong>{{ number_format($statistik['total_balita']) }}</strong></article>
+            <article class="rl-admin-detail-card"><span>Lansia</span><strong>{{ number_format($statistik['total_lansia']) }}</strong></article>
+            <article class="rl-admin-detail-card"><span>Ibu Hamil</span><strong>{{ number_format($statistik['total_ibu_hamil']) }}</strong></article>
+        </div>
+    </section>
 
-        <section class="rounded-xl bg-white p-6 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-lg font-bold text-slate-800">Statistik per Posko</h2>
-                <p class="text-xs text-slate-500">Pengungsi dihitung dengan status Terdaftar.</p>
+    <section class="rl-admin-panel">
+        <div class="rl-admin-panel-heading">
+            <div>
+                <h2>Statistik per Posko</h2>
+                <p>Rincian pengungsi terdaftar dan kelompok rentan di setiap Posko.</p>
             </div>
-            <div class="mt-4 overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50 text-left text-xs uppercase text-slate-500">
+            <span class="rl-admin-table-note">Pengungsi dihitung dengan status Terdaftar.</span>
+        </div>
+        <div class="rl-admin-table-wrap">
+            <table class="rl-admin-table">
+                <thead>
+                    <tr>
+                        <th>Posko</th><th>Kecamatan</th><th>Status</th>
+                        <th class="is-number">Pengungsi</th><th class="is-number">Balita</th>
+                        <th class="is-number">Lansia</th><th class="is-number">Ibu Hamil</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($daftarPosko as $posko)
                         <tr>
-                            <th class="px-3 py-3">Posko</th>
-                            <th class="px-3 py-3">Kecamatan</th>
-                            <th class="px-3 py-3">Status</th>
-                            <th class="px-3 py-3 text-right">Pengungsi</th>
-                            <th class="px-3 py-3 text-right">Balita</th>
-                            <th class="px-3 py-3 text-right">Lansia</th>
-                            <th class="px-3 py-3 text-right">Ibu Hamil</th>
+                            <td><strong>{{ $posko->nama_posko }}</strong><small>{{ $posko->kode_posko }}</small></td>
+                            <td>{{ $posko->kecamatan }}</td>
+                            <td><span class="rl-admin-status">{{ ucfirst(str_replace('_', ' ', $posko->status_operasional)) }}</span></td>
+                            <td class="is-number">{{ number_format($posko->total_pengungsi) }}</td>
+                            <td class="is-number">{{ number_format($posko->total_balita) }}</td>
+                            <td class="is-number">{{ number_format($posko->total_lansia) }}</td>
+                            <td class="is-number">{{ number_format($posko->total_ibu_hamil) }}</td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($daftarPosko as $posko)
-                            <tr>
-                                <td class="px-3 py-3">
-                                    <p class="font-semibold text-slate-800">{{ $posko->nama_posko }}</p>
-                                    <p class="text-xs text-slate-500">{{ $posko->kode_posko }}</p>
-                                </td>
-                                <td class="px-3 py-3">{{ $posko->kecamatan }}</td>
-                                <td class="px-3 py-3">{{ ucfirst(str_replace('_', ' ', $posko->status_operasional)) }}</td>
-                                <td class="px-3 py-3 text-right">{{ number_format($posko->total_pengungsi) }}</td>
-                                <td class="px-3 py-3 text-right">{{ number_format($posko->total_balita) }}</td>
-                                <td class="px-3 py-3 text-right">{{ number_format($posko->total_lansia) }}</td>
-                                <td class="px-3 py-3 text-right">{{ number_format($posko->total_ibu_hamil) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="7" class="px-3 py-6 text-center text-slate-500">Belum ada data Posko.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                    @empty
+                        <tr><td colspan="7" class="rl-admin-empty-cell">Belum ada data Posko.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-        <section class="rounded-xl bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-bold text-slate-800">Kondisi Stok Seluruh Posko</h2>
-            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div class="rounded-lg bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">Aman</p>
-                    <p class="text-xl font-bold">{{ number_format($statistik['jumlah_stok_aman']) }}</p>
-                </div>
-                <div class="rounded-lg bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">Menipis</p>
-                    <p class="text-xl font-bold">{{ number_format($statistik['jumlah_stok_menipis']) }}</p>
-                </div>
-                <div class="rounded-lg bg-slate-50 p-4">
-                    <p class="text-sm text-slate-500">Kritis</p>
-                    <p class="text-xl font-bold text-red-700">{{ number_format($statistik['jumlah_stok_kritis']) }}</p>
-                </div>
+    <section class="rl-admin-panel">
+        <div class="rl-admin-panel-heading">
+            <div>
+                <h2>Kondisi Stok Seluruh Posko</h2>
+                <p>Jumlah catatan stok berdasarkan status ketersediaannya.</p>
             </div>
-        </section>
-    </main>
-</body>
-</html>
+        </div>
+        <div class="rl-admin-detail-grid">
+            <article class="rl-admin-detail-card is-safe"><span>Aman</span><strong>{{ number_format($statistik['jumlah_stok_aman']) }}</strong></article>
+            <article class="rl-admin-detail-card is-low"><span>Menipis</span><strong>{{ number_format($statistik['jumlah_stok_menipis']) }}</strong></article>
+            <article class="rl-admin-detail-card is-critical"><span>Kritis</span><strong>{{ number_format($statistik['jumlah_stok_kritis']) }}</strong></article>
+        </div>
+    </section>
+</div>
+@endsection
+
+@push('styles')
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+@endpush
+
+@push('scripts')
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        (() => {
+            const element = document.getElementById('admin-report-overview-map');
+            if (!element || typeof L === 'undefined') return;
+
+            const reports = @json($laporanPetaData);
+            if (!Array.isArray(reports) || reports.length === 0) return;
+
+            const map = L.map(element).setView([-8.1077172, 112.9224087], 9);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+
+            const bounds = [];
+            reports.forEach(report => {
+                const marker = L.marker([report.lat, report.lng]).addTo(map);
+                const popup = document.createElement('div');
+                const title = document.createElement('strong');
+                title.textContent = report.code;
+                const details = document.createElement('div');
+                details.textContent = report.disaster + ' · ' + report.date;
+                const status = document.createElement('div');
+                status.textContent = 'Status: ' + report.status;
+                popup.append(title, details, status);
+                marker.bindPopup(popup);
+                bounds.push([report.lat, report.lng]);
+            });
+
+            if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+            requestAnimationFrame(() => map.invalidateSize());
+        })();
+    </script>
+@endpush

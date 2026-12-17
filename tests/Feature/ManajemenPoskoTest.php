@@ -188,7 +188,7 @@ class ManajemenPoskoTest extends TestCase
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('Login Petugas')
+            ->assertSee('Masuk Petugas')
             ->assertSee('Daftar Posko');
     }
 

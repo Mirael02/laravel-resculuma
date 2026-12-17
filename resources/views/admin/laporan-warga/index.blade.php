@@ -1,18 +1,17 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Laporan Warga — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="min-h-screen bg-slate-50 p-5 text-slate-800 md:p-8">
-    <main class="mx-auto max-w-7xl space-y-6">
-        <header class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+@extends('layouts.admin')
+
+@section('title', 'Verifikasi Laporan Warga')
+@section('page-heading', 'Verifikasi Laporan Warga')
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+@endpush
+
+@section('content')
+<div class="space-y-5">
+<header class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
             <div>
-                <a href="{{ route('admin.dashboard') }}" class="text-sm font-semibold text-orange-700 hover:underline">Kembali ke Dashboard</a>
-                <h1 class="mt-2 text-xl font-bold">Verifikasi Laporan Warga</h1>
-                <p class="mt-1 text-sm text-slate-600">Data pelapor hanya dapat dilihat oleh Super Admin.</p>
+<p class="mt-1 text-sm text-slate-600">Data pelapor hanya dapat dilihat oleh Super Admin.</p>
             </div>
             <form method="GET" class="flex flex-wrap gap-2">
                 <input name="search" value="{{ request('search') }}" placeholder="Kode, nama, atau lokasi" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
@@ -25,14 +24,6 @@
                 <button class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white">Cari</button>
             </form>
         </header>
-
-        @if (session('status'))
-            <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('status') }}</div>
-        @endif
-        @if ($errors->any())
-            <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ $errors->first() }}</div>
-        @endif
-
         <section class="grid grid-cols-2 gap-3 md:grid-cols-5">
             @foreach ($ringkasanStatus as $ringkasan)
                 <div class="rounded-xl border border-slate-200 bg-white p-4">
@@ -57,10 +48,36 @@
                         <p><strong>Kategori:</strong> {{ ucfirst(str_replace('_', ' ', $laporan->kategori_pelapor)) }}</p>
                         <p class="md:col-span-2"><strong>Lokasi:</strong> {{ $laporan->lokasi_detail }} ({{ $laporan->latitude }}, {{ $laporan->longitude }})</p>
                         <p class="md:col-span-2 whitespace-pre-line">{{ $laporan->deskripsi_kejadian }}</p>
-                        <p><strong>Posko tujuan:</strong> {{ $laporan->posko?->nama_posko ?? 'Belum ada petugas piket / perlu penugasan manual' }}</p>
+                        <div>
+    <p><strong>Posko tujuan:</strong> {{ $laporan->posko?->nama_posko ?? 'Belum ditugaskan' }}</p>
+    @if (! $laporan->id_posko)
+        <form method="POST" action="{{ route('admin.laporan-warga.penugasan', $laporan) }}" class="mt-2 flex flex-wrap gap-2">
+            @csrf
+            @method('PATCH')
+            <select name="id_posko" required class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">Pilih Posko tujuan</option>
+                @foreach ($daftarPosko as $poskoTujuan)
+                    <option value="{{ $poskoTujuan->id }}">{{ $poskoTujuan->nama_posko }} — {{ ucfirst(str_replace('_', ' ', $poskoTujuan->status_operasional)) }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="rounded-lg bg-orange-600 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-700" @disabled($daftarPosko->isEmpty())>Tugaskan ke Posko</button>
+        </form>
+        @if ($daftarPosko->isEmpty())
+            <p class="mt-1 text-xs text-amber-700">Belum ada Posko yang disetujui untuk dipilih.</p>
+        @endif
+    @endif
+</div>
                         <p><strong>Petugas verifikasi:</strong> {{ $laporan->verifier?->nama ?? 'Belum diverifikasi' }}</p>
                     </div>
-                    <div class="mt-4 rounded-lg bg-slate-50 p-3">
+
+                    <div class="mt-4">
+                        <p class="mb-2 text-sm font-semibold text-slate-700">Titik kejadian pada peta</p>
+                        @if ($laporan->latitude !== null && $laporan->longitude !== null)
+                            <div id="report-map-{{ $laporan->id }}" class="rl-admin-report-detail-map" data-lat="{{ $laporan->latitude }}" data-lng="{{ $laporan->longitude }}" role="region" aria-label="Lokasi laporan {{ $laporan->kode_laporan }}"></div>
+                        @else
+                            <p class="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">Koordinat lokasi belum tersedia untuk laporan ini.</p>
+                        @endif
+                    </div>\n                    <div class="mt-4 rounded-lg bg-slate-50 p-3">
                         <p class="text-sm font-semibold">Riwayat Notifikasi WhatsApp</p>
                         @forelse ($laporan->notificationLogs->sortByDesc('created_at') as $notification)
                             <div class="mt-3 border-t border-slate-200 pt-3 first:border-0 first:pt-1">
@@ -123,6 +140,42 @@
             @endforelse
         </section>
         {{ $laporans->links() }}
-    </main>
-</body>
-</html>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.rl-admin-report-detail-map').forEach(function (element) {
+                const latitude = Number(element.dataset.lat);
+                const longitude = Number(element.dataset.lng);
+
+                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+                    element.textContent = 'Koordinat laporan tidak valid.';
+                    return;
+                }
+
+                if (typeof L === 'undefined') {
+                    element.textContent = 'Peta gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.';
+                    return;
+                }
+
+                const map = L.map(element, {
+                    scrollWheelZoom: false,
+                    zoomControl: true
+                }).setView([latitude, longitude], 15);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }).addTo(map);
+
+                L.marker([latitude, longitude]).addTo(map)
+                    .bindPopup('Lokasi laporan warga')
+                    .openPopup();
+
+                window.setTimeout(function () {
+                    map.invalidateSize();
+                }, 100);
+            });
+        });
+    </script>
+</div>
+@endsection

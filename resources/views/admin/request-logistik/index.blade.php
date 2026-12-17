@@ -1,49 +1,16 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Persetujuan Request Logistik - BPBD RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Permintaan Logistik')
+@section('page-heading', 'Permintaan Logistik')
 
-<body class="bg-slate-50 text-slate-800 antialiased">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+@section('content')
+<div class="space-y-5">
+<div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">Antrean Permintaan & Redistribusi Logistik Posko</h1>
                 <p class="text-sm text-slate-600 mt-1">Verifikasi kebutuhan logistik posko kritis dan tentukan sumber
                     suplai BPBD atau redistribusi antar-posko.</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('admin.redistribusi-logistik.index') }}"
-                    class="px-4 py-2 text-sm font-semibold bg-orange-600 text-white rounded-lg hover:bg-orange-700">
-                    Smart Logistics Redistribution
-                </a>
-                <a href="{{ route('admin.dashboard') }}"
-                    class="px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-900">
-                    &larr; Dashboard Super Admin
-                </a>
-            </div>
-        </div>
-
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
+</div>
         {{-- Kartu Ringkasan --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200">
@@ -158,7 +125,7 @@
                     </div>
 
                     {{-- Form Keputusan Super Admin --}}
-                    @if (!in_array($req->status, ['dipenuhi', 'ditolak'], true))
+                    @if (in_array($req->status, ['menunggu', 'disetujui'], true))
                         <form action="{{ route('admin.request-logistik.proses', $req) }}" method="POST"
                             class="mt-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
                             @csrf
@@ -222,6 +189,13 @@
                             Diproses oleh: <strong>{{ $req->penyetuju?->nama ?? '-' }}</strong>
                             &bull; Jumlah disetujui: <strong>{{ $req->jumlah_disetujui ?? 0 }}
                                 {{ $req->item?->satuan }}</strong>
+                            @if ($req->status === 'ditindaklanjuti')
+                                <p class="mt-2 font-semibold text-blue-700">Barang telah ditandai dikirim. Menunggu konfirmasi penerimaan dari posko pemohon.</p>
+                            @elseif ($req->status === 'dipenuhi')
+                                <p class="mt-2 font-semibold text-emerald-700">Penerimaan barang telah dikonfirmasi oleh posko pemohon.</p>
+                            @elseif ($req->status === 'ditolak')
+                                <p class="mt-2 font-semibold text-rose-700">Permintaan ditolak.</p>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -235,7 +209,5 @@
         <div>
             {{ $daftarRequest->links() }}
         </div>
-    </div>
-</body>
-
-</html>
+</div>
+@endsection

@@ -23,7 +23,7 @@ class SendWhatsAppAlert implements ShouldQueue
 
     public function backoff(): array
     {
-        return [30, 120, 300];
+        return [30, 120];
     }
 
     public function handle(WhatsAppCloudApiService $whatsApp): void
@@ -60,10 +60,13 @@ class SendWhatsAppAlert implements ShouldQueue
                 ]);
             }
         } catch (Throwable $exception) {
-            $log->update([
-                'status' => 'failed',
-                'error_message' => mb_substr($exception->getMessage(), 0, 2000),
-            ]);
+            // Jangan tandai gagal final di sini: Laravel masih akan menjadwalkan retry.
+            // Simpan pesan error terakhir tanpa menimpa status yang mungkin sudah diperbarui webhook.
+            NotificationLog::whereKey($log->id)
+                ->whereNotIn('status', ['delivered', 'read', 'simulated'])
+                ->update([
+                    'error_message' => mb_substr($exception->getMessage(), 0, 2000),
+                ]);
 
             throw $exception;
         }

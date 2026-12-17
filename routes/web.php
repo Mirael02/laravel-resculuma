@@ -35,14 +35,18 @@ Route::post('/webhooks/meta/whatsapp', [WhatsAppWebhookController::class, 'recei
 // Rute Autentikasi & Pemulihan Kata Sandi Petugas
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+    Route::post('/login', [LoginController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('login.attempt');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
         ->middleware('throttle:6,1')
         ->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])
@@ -59,6 +63,7 @@ Route::middleware(['auth', 'role:super_admin'])
         // Verifikasi laporan warga
         Route::get('/laporan-warga', [AdminLaporanWargaController::class, 'index'])->name('laporan-warga.index');
         Route::get('/laporan-warga/{laporanWarga}/foto', [AdminLaporanWargaController::class, 'downloadPhoto'])->name('laporan-warga.foto');
+        Route::patch('/laporan-warga/{laporanWarga}/penugasan', [AdminLaporanWargaController::class, 'assignPosko'])->name('laporan-warga.penugasan');
         Route::patch('/laporan-warga/{laporanWarga}/status', [AdminLaporanWargaController::class, 'updateStatus'])->name('laporan-warga.status');
 
         // Manajemen Posko dan verifikasi pengajuan

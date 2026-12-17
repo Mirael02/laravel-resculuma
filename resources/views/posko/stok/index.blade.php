@@ -1,63 +1,13 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.posko')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventaris & Transaksi Logistik Posko — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Stok dan Transaksi Logistik')
+@section('page-heading', 'Stok dan Transaksi Logistik')
 
-<body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
-    <div class="max-w-7xl mx-auto space-y-6">
+@section('content')
+<div class="space-y-5">
+<div class="w-full space-y-6">
 
-        {{-- Header --}}
-        <div
-            class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span
-                        class="text-xs font-semibold uppercase tracking-wider bg-blue-100 text-blue-700 px-2.5 py-1 rounded">
-                        Admin Posko
-                    </span>
-                    <a href="{{ route('posko.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">
-                        &larr; Dashboard Posko
-                    </a>
-                </div>
-                <h1 class="text-xl font-bold mt-2">Inventaris & Arus Transaksi Logistik Posko</h1>
-                <p class="text-sm text-slate-500">
-                    {{ auth()->user()->posko?->nama_posko ?? 'Posko Belum Ditugaskan' }} — Pencatatan barang masuk,
-                    distribusi keluar, dan monitoring rasio kebutuhan pengungsi.
-                </p>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">
-                    Logout
-                </button>
-            </form>
-        </div>
-
-        {{-- Alerts --}}
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-
+        {{-- Filter dan ringkasan stok --}}
         <form method="GET" class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Tanggal mulai</label>
@@ -265,7 +215,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="w-full min-w-[850px] text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                             <th class="py-3 px-4">Barang Logistik</th>
@@ -431,6 +381,5 @@
             @endif
         </div>
     </div>
-</body>
-
-</html>
+</div>
+@endsection

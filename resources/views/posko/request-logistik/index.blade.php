@@ -1,50 +1,11 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.posko')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Request Logistik Posko - RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Permintaan Logistik')
+@section('page-heading', 'Permintaan Logistik')
 
-<body class="bg-slate-50 text-slate-800 antialiased">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900">Pengajuan Suplai & Redistribusi Logistik</h1>
-                <p class="text-sm text-slate-600 mt-1">
-                    Posko: <span class="font-semibold text-orange-600">{{ auth()->user()->posko?->nama_posko }}</span>
-                </p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ route('posko.stok.index') }}"
-                    class="px-4 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
-                    &larr; Kembali ke Stok & Transaksi
-                </a>
-                <a href="{{ route('posko.dashboard') }}"
-                    class="px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-900">
-                    Dashboard Posko
-                </a>
-            </div>
-        </div>
-
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
+@section('content')
+<div class="space-y-5">
+<div class="w-full space-y-6">
         {{-- Peringatan Otomatis Stok Kritis & Menipis --}}
         <div class="bg-white rounded-2xl border border-orange-200 shadow-sm p-6">
             <div class="flex items-center justify-between mb-4">
@@ -237,7 +198,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    @if (in_array($req->status, ['disetujui', 'ditindaklanjuti'], true))
+                                    @if ($req->status === 'ditindaklanjuti')
                                         <form action="{{ route('posko.request-logistik.terima', $req) }}" method="POST"
                                             onsubmit="return confirm('Konfirmasi logistik telah tiba di posko? Stok akan otomatis ditambahkan.')">
                                             @csrf
@@ -285,6 +246,5 @@
             }
         }
     </script>
-</body>
-
-</html>
+</div>
+@endsection

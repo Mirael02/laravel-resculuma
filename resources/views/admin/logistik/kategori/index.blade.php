@@ -1,66 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.admin')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Kategori Logistik — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
+@section('title', 'Kategori Logistik')
+@section('page-heading', 'Kategori Logistik')
 
-<body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
-    <div class="max-w-5xl mx-auto space-y-6">
-
-        {{-- Header --}}
-        <div
-            class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span
-                        class="text-xs font-semibold uppercase tracking-wider bg-red-100 text-red-700 px-2.5 py-1 rounded">
-                        Super Admin BPBD
-                    </span>
-                    <a href="{{ route('admin.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">
-                        &larr; Dashboard
-                    </a>
-                    <span class="text-slate-300">|</span>
-                    <a href="{{ route('admin.logistik-items.index') }}"
-                        class="text-xs font-medium text-orange-600 hover:underline">
-                        Kelola Jenis Barang Logistik &rarr;
-                    </a>
-                </div>
-                <h1 class="text-xl font-bold mt-2">Kelola Kategori Logistik</h1>
-                <p class="text-sm text-slate-500">Pengelompokan komoditas bantuan (makanan pokok, air bersih,
-                    obat-obatan, perlengkapan bayi/lansia, selimut).</p>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">
-                    Logout
-                </button>
-            </form>
-        </div>
-
-        {{-- Alerts --}}
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        {{-- Form Tambah Kategori --}}
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <p class="text-sm text-slate-500">Kelola pengelompokan komoditas bantuan untuk seluruh Posko.</p>
+    </div>
+<div class="space-y-6">
+{{-- Form Tambah Kategori --}}
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
             <h2 class="text-base font-bold mb-4">Tambah Kategori Logistik Baru</h2>
             <form method="POST" action="{{ route('admin.kategori-logistik.store') }}"
@@ -98,9 +47,9 @@
                 <h2 class="text-base font-bold">Daftar Kategori Logistik ({{ $daftarKategori->total() }})</h2>
 
                 <form method="GET" action="{{ route('admin.kategori-logistik.index') }}"
-                    class="flex items-center gap-2">
+                    class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kategori..."
-                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-orange-500 focus:outline-none">
+                        class="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-orange-500 focus:outline-none sm:w-auto">
                     <button type="submit" class="px-3.5 py-1.5 bg-slate-800 text-white text-sm rounded-lg">
                         Cari
                     </button>
@@ -108,7 +57,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="w-full min-w-[650px] text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                             <th class="py-3 px-4">Kategori & Slug</th>
@@ -196,7 +145,6 @@
                 </div>
             @endif
         </div>
-    </div>
-</body>
-
-</html>
+</div>
+</div>
+@endsection

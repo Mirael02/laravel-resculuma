@@ -1,55 +1,15 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manajemen Akun Petugas — RescuLuma</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-50 min-h-screen p-6 md:p-8 text-slate-800">
-    <div class="max-w-6xl mx-auto space-y-6">
+@extends('layouts.admin')
 
-        {{-- Header --}}
-        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider bg-red-100 text-red-700 px-2.5 py-1 rounded">
-                        Super Admin BPBD
-                    </span>
-                    <a href="{{ route('admin.dashboard') }}" class="text-xs text-slate-500 hover:text-orange-600">
-                        &larr; Kembali ke Dashboard
-                    </a>
-                </div>
-                <h1 class="text-xl font-bold mt-2">Manajemen Akun Petugas Posko</h1>
-                <p class="text-sm text-slate-500">Tambah akun relawan/admin posko, atur penugasan posko, dan kelola status aktif akun.</p>
-            </div>
+@section('title', 'Manajemen Petugas')
+@section('page-heading', 'Manajemen Petugas')
 
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm rounded-lg transition">
-                    Logout
-                </button>
-            </form>
-        </div>
-
-        {{-- Flash & Validation Alerts --}}
-        @if (session('status'))
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                <ul class="list-disc list-inside space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        {{-- Kartu Statistik Ringkas --}}
+@section('content')
+<div class="space-y-5">
+    <div class="flex flex-col gap-1">
+        <p class="text-sm text-slate-500">Kelola akun petugas, penugasan Posko, dan status keaktifan.</p>
+    </div>
+<div class="space-y-6">
+{{-- Kartu Statistik Ringkas --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                 <p class="text-xs text-slate-500">Total Admin Posko</p>
@@ -161,7 +121,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
+                <table class="w-full min-w-[760px] text-left border-collapse text-sm">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
                             <th class="py-3 px-4">Petugas</th>
@@ -260,6 +220,6 @@
                 </div>
             @endif
         </div>
-    </div>
-</body>
-</html>
+</div>
+</div>
+@endsection

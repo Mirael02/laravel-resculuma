@@ -1,14 +1,17 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\LaporanWarga;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\LaporanWarga;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\View\\View;
+use Illuminate\\Support\\Facades\\Storage;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Validation\\Rule;
+use App\\Models\\Posko;
+use Symfony\\Component\\HttpFoundation\\StreamedResponse;
 
 class LaporanWargaController extends Controller
 {
@@ -48,14 +51,65 @@ class LaporanWargaController extends Controller
 
         $laporans = $query->paginate(15)->withQueryString();
 
-        return view('admin.laporan-warga.index', compact('laporans', 'ringkasanStatus'));
+        $daftarPosko = Posko::withoutGlobalScopes()
+            ->where('status_verifikasi', 'disetujui')
+            ->orderBy('nama_posko')
+            ->get(['id', 'nama_posko', 'status_operasional']);
+
+        return view('admin.laporan-warga.index', compact(
+            'laporans',
+            'ringkasanStatus',
+            'daftarPosko'
+        ));
     }
 
+    public function assignPosko(Request $request, LaporanWarga $laporanWarga): RedirectResponse
+    {
+        $validated = $request->validate([
+            'id_posko' => [
+                'required',
+                'integer',
+                Rule::exists('posko', 'id')->where(
+                    fn ($query) => $query->where('status_verifikasi', 'disetujui')
+                ),
+            ],
+        ], [
+            'id_posko.exists' => 'Posko tujuan tidak ditemukan atau belum disetujui.',
+        ]);
+
+        DB::transaction(function () use ($laporanWarga, $validated) {
+            $laporan = LaporanWarga::query()
+                ->lockForUpdate()
+                ->findOrFail($laporanWarga->id);
+
+            abort_if($laporan->id_posko !== null, 409, 'Laporan sudah memiliki posko tujuan.');
+
+            $laporan->update(['id_posko' => $validated['id_posko']]);
+        });
+
+        return back()->with(
+            'status',
+            "Laporan {$laporanWarga->kode_laporan} berhasil ditugaskan ke Posko. Notifikasi WhatsApp sementara dinonaktifkan."
+        );
+    }
     public function downloadPhoto(LaporanWarga $laporanWarga): StreamedResponse
     {
-        abort_unless($laporanWarga->foto_bukti && Storage::disk('local')->exists($laporanWarga->foto_bukti), 404);
+        $path = $laporanWarga->foto_bukti;
 
-        return Storage::disk('local')->download($laporanWarga->foto_bukti);
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        $stream = Storage::disk('local')->readStream($path);
+        abort_if($stream === false, 404);
+
+        return response()->streamDownload(function () use ($stream): void {
+            try {
+                fpassthru($stream);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
+        }, basename($path));
     }
 
     public function updateStatus(Request $request, LaporanWarga $laporanWarga): RedirectResponse
