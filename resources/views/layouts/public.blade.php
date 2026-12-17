@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if (request()->routeIs('laporan-warga.create'))
+        <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+        <meta name="theme-color" content="#1f2937">
+    @endif
     <title>@yield('title', 'RescuLuma') · RescuLuma</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
