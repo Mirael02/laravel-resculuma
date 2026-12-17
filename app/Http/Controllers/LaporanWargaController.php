@@ -39,6 +39,21 @@ class LaporanWargaController extends Controller
             'foto_bukti' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
+        $existingReport = LaporanWarga::with('posko')
+            ->where('client_submission_id', $validated['client_submission_id'])
+            ->first();
+
+        if ($existingReport) {
+            $message = 'Laporan berhasil dikirim. Simpan kode laporan Anda: ' . $existingReport->kode_laporan . '.';
+            $message .= $existingReport->posko
+                ? ' Laporan diarahkan ke ' . $existingReport->posko->nama_posko . '.'
+                : ' Laporan tersimpan untuk ditinjau Super Admin.';
+
+            return redirect()->route('laporan-warga.create')
+                ->with('status', $message)
+                ->with('kode_laporan', $existingReport->kode_laporan);
+        }
+
         $bencana = Bencana::query()
             ->whereKey($validated['id_bencana'])
             ->where('is_active', true)
@@ -118,6 +133,6 @@ class LaporanWargaController extends Controller
         return redirect()
             ->route('laporan-warga.create')
             ->with('status', $message)
-            ->with('kode_laporan', $kodeLaporan);
+            ->with('kode_laporan', $laporan->kode_laporan);
     }
 }
