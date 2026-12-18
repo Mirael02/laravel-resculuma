@@ -1,0 +1,43 @@
+@extends('layouts.auth')
+
+@section('title', 'Masuk')
+@section('content')
+<div class="w-full max-w-md bg-white rounded-xl shadow-md p-8">
+        <div class="mb-6 text-center">
+            <h1 class="text-2xl font-bold text-slate-800">RescuLuma</h1>
+            <p class="text-sm text-slate-500 mt-1">Sistem Tanggap Darurat & Logistik Bencana Lumajang</p>
+        </div><form method="POST" action="{{ route('login.attempt') }}" class="space-y-4">
+            @csrf
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
+                    class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none">
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between">
+                    <label for="password" class="block text-sm font-medium text-slate-700">Kata Sandi</label>
+                    <a href="{{ route('password.request') }}" class="text-xs text-orange-600 hover:underline">
+                        Lupa kata sandi?
+                    </a>
+                </div>
+                <input id="password" type="password" name="password" required
+                    class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none">
+            </div>
+
+            <div class="flex items-center justify-between">
+                <label class="inline-flex items-center text-sm text-slate-600">
+                    <input type="checkbox" name="remember" class="rounded border-slate-300 text-orange-600 mr-2">
+                    Ingat sesi saya
+                </label>
+                <a href="{{ route('home') }}" class="text-sm text-orange-600 hover:underline">Kembali ke Peta Publik</a>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition">
+                Masuk ke Sistem
+            </button>
+        </form>
+    </div>
+@endsection
