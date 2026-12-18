@@ -18,8 +18,8 @@ class KategoriLogistikController extends Controller
         if ($request->filled('search')) {
             $search = $request->string('search')->trim();
             $query->where(function ($q) use ($search) {
-                $q->where('nama_kategori', 'ilike', "%{$search}%")
-                    ->orWhere('deskripsi', 'ilike', "%{$search}%");
+                $q->where('nama_kategori', 'like', "%{$search}%")
+                    ->orWhere('deskripsi', 'like', "%{$search}%");
             });
         }
 
